@@ -1,4 +1,4 @@
-import 'package:feverdream_frontend/pages/home.dart';
+import 'package:feverdream_frontend/home.dart';
 import 'package:flutter/material.dart';
 
 
