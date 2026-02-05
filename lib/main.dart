@@ -1,4 +1,4 @@
-import 'package:feverdream_frontend/home.dart';
+import 'package:feverdream_frontend/pages/home.dart';
 import 'package:flutter/material.dart';
 
 
@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Fever Dream',
-      
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
