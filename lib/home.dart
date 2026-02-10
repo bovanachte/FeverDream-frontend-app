@@ -1,6 +1,9 @@
 import "package:feverdream_frontend/pages/add_sensor_screen.dart";
 import "package:flutter/material.dart";
 
+/// ----------------------------------------------
+/// MAIN HOME SHELL WITH NAVBAR
+/// ----------------------------------------------
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -11,19 +14,25 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
+  void _onNavTapped(int index) {
+    setState(() => _selectedIndex = index);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF121212),
+    return AppScaffoldWithNav(
+      selectedIndex: _selectedIndex,
+      onDestinationSelected: _onNavTapped,
       body: IndexedStack(
         index: _selectedIndex,
         children: const [
-          _FeverMonitorPage(),
-          _AddPlaceholderPage(title: "Add"),
-          _AddPlaceholderPage(title: "Chatbot"),
-          _AddPlaceholderPage(title: "Profile"),
+          FeverMonitorPage(),
+          AddPlaceholderPage(title: "Add"),
+          AddPlaceholderPage(title: "Chatbot"),
+          AddPlaceholderPage(title: "Profile"),
         ],
       ),
+      // Alleen op Home-tab een floating action button om sensor toe te voegen
       floatingActionButton: _selectedIndex == 0
           ? FloatingActionButton(
               backgroundColor: const Color(0xFFFF4FD8),
@@ -37,14 +46,39 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const Icon(Icons.add),
             )
           : null,
+    );
+  }
+}
+
+/// ----------------------------------------------
+/// HERBRUIKBARE SCAFFOLD MET NAVBAR
+/// ----------------------------------------------
+class AppScaffoldWithNav extends StatelessWidget {
+  final int selectedIndex;
+  final Widget body;
+  final void Function(int) onDestinationSelected;
+  final FloatingActionButton? floatingActionButton;
+
+  const AppScaffoldWithNav({
+    super.key,
+    required this.selectedIndex,
+    required this.body,
+    required this.onDestinationSelected,
+    this.floatingActionButton,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF121212),
+      body: body,
+      floatingActionButton: floatingActionButton,
       bottomNavigationBar: NavigationBar(
         backgroundColor: const Color(0xFF1E1E1E),
-        selectedIndex: _selectedIndex,
+        selectedIndex: selectedIndex,
         indicatorColor: Colors.transparent,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        onDestinationSelected: (int index) {
-          setState(() => _selectedIndex = index);
-        },
+        onDestinationSelected: onDestinationSelected,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -74,10 +108,20 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// ---------- HOME LIST (FIRST SCREEN) ----------
+/// Helper om vanaf subpagina's terug te keren naar het juiste
+/// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
+void _openRootHome(BuildContext context, {int index = 0}) {
+  Navigator.of(context).pushAndRemoveUntil(
+    MaterialPageRoute(builder: (_) => const HomeScreen()),
+    (route) => false,
+  );
+}
 
-class _FeverMonitorPage extends StatelessWidget {
-  const _FeverMonitorPage();
+/// ----------------------------------------------
+/// HOME LIST (FEVER MONITOR) – TAB 0
+/// ----------------------------------------------
+class FeverMonitorPage extends StatelessWidget {
+  const FeverMonitorPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +165,7 @@ class _FeverMonitorPage extends StatelessWidget {
                       ),
                     );
                   },
-                  child: const _PatientCard(
+                  child: const PatientCard(
                     name: "Emma",
                     lastUpdated: "12 min ago",
                     temperature: 37.6,
@@ -130,14 +174,14 @@ class _FeverMonitorPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const _PatientCard(
+                const PatientCard(
                   name: "Sophia",
                   lastUpdated: "8 min ago",
                   temperature: 36.5,
                   trendIcon: Icons.arrow_forward,
                 ),
                 const SizedBox(height: 12),
-                const _PatientCard(
+                const PatientCard(
                   name: "Oliver",
                   lastUpdated: "5 min ago",
                   temperature: 38.7,
@@ -152,14 +196,15 @@ class _FeverMonitorPage extends StatelessWidget {
   }
 }
 
-class _PatientCard extends StatelessWidget {
+class PatientCard extends StatelessWidget {
   final String name;
   final String lastUpdated;
   final double temperature;
   final IconData trendIcon;
   final bool isSelected;
 
-  const _PatientCard({
+  const PatientCard({
+    super.key,
     required this.name,
     required this.lastUpdated,
     required this.temperature,
@@ -247,15 +292,17 @@ class _PatientCard extends StatelessWidget {
   }
 }
 
-/// ---------- DETAIL PAGE FOR EMMA ----------
-
+/// ----------------------------------------------
+/// CHILD DETAIL PAGE (WORDT GEOPEND VAN EMMA)
+/// ----------------------------------------------
 class ChildSensorDetailPage extends StatelessWidget {
   const ChildSensorDetailPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF121212),
+    return AppScaffoldWithNav(
+      selectedIndex: 0,
+      onDestinationSelected: (i) => _openRootHome(context, index: i),
       body: SafeArea(
         child: Column(
           children: [
@@ -281,7 +328,6 @@ class ChildSensorDetailPage extends StatelessWidget {
                 ],
               ),
             ),
-
             Expanded(
               child: ListView(
                 padding:
@@ -393,11 +439,11 @@ class ChildSensorDetailPage extends StatelessWidget {
                           mainAxisAlignment:
                               MainAxisAlignment.spaceBetween,
                           children: const [
-                            _RangeChip(label: "1 h"),
-                            _RangeChip(label: "6 h"),
-                            _RangeChip(label: "24 h", selected: true),
-                            _RangeChip(label: "3 d"),
-                            _RangeChip(label: "1 week"),
+                            RangeChip(label: "1 h"),
+                            RangeChip(label: "6 h"),
+                            RangeChip(label: "24 h", selected: true),
+                            RangeChip(label: "3 d"),
+                            RangeChip(label: "1 week"),
                           ],
                         )
                       ],
@@ -405,16 +451,13 @@ class ChildSensorDetailPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // Medication card
-                  _InfoCard(
+                  InfoCard(
                     icon: Icons.medication_outlined,
                     title: "Nurofen 7.5 ml – 17:00",
                     color: const Color(0xFFFFC94D),
                   ),
                   const SizedBox(height: 8),
-
-                  // Symptom card
-                  const _InfoCard(
+                  const InfoCard(
                     icon: Icons.warning_amber_rounded,
                     title:
                         "Twitching arms and legs – 1 min, child sleepy afterwards",
@@ -455,7 +498,11 @@ class ChildSensorDetailPage extends StatelessWidget {
                                 vertical: 14),
                           ),
                           onPressed: () {
-                            // TODO: add event
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const AddEventPage(),
+                              ),
+                            );
                           },
                           child: const Text(
                             "Add event",
@@ -476,11 +523,11 @@ class ChildSensorDetailPage extends StatelessWidget {
   }
 }
 
-class _RangeChip extends StatelessWidget {
+class RangeChip extends StatelessWidget {
   final String label;
   final bool selected;
 
-  const _RangeChip({required this.label, this.selected = false});
+  const RangeChip({super.key, required this.label, this.selected = false});
 
   @override
   Widget build(BuildContext context) {
@@ -495,12 +542,13 @@ class _RangeChip extends StatelessWidget {
   }
 }
 
-class _InfoCard extends StatelessWidget {
+class InfoCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final Color? color;
 
-  const _InfoCard({
+  const InfoCard({
+    super.key,
     required this.icon,
     required this.title,
     this.color,
@@ -536,12 +584,409 @@ class _InfoCard extends StatelessWidget {
   }
 }
 
-/// ---------- GENERIC PLACEHOLDER TABS ----------
+/// ----------------------------------------------
+/// ADD EVENT PAGE
+/// ----------------------------------------------
+class AddEventPage extends StatefulWidget {
+  const AddEventPage({super.key});
 
-class _AddPlaceholderPage extends StatelessWidget {
+  @override
+  State<AddEventPage> createState() => _AddEventPageState();
+}
+
+enum EventType { medication, seizure, note }
+
+class _AddEventPageState extends State<AddEventPage> {
+  EventType _selectedType = EventType.medication;
+  String _selectedMedication = "Paracetamol";
+
+  final TextEditingController _doseController =
+      TextEditingController(text: "138");
+  final TextEditingController _timeController =
+      TextEditingController(text: "Now");
+  final TextEditingController _noteController = TextEditingController();
+
+  @override
+  void dispose() {
+    _doseController.dispose();
+    _timeController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppScaffoldWithNav(
+      selectedIndex: 0,
+      onDestinationSelected: (i) => _openRootHome(context, index: i),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const SizedBox(height: 4),
+            const Text(
+              "Add event",
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Type select
+            Row(
+              children: [
+                _EventTypeCard(
+                  label: "Medication",
+                  icon: Icons.medication_liquid_sharp,
+                  selected: _selectedType == EventType.medication,
+                  onTap: () =>
+                      setState(() => _selectedType = EventType.medication),
+                ),
+                const SizedBox(width: 8),
+                _EventTypeCard(
+                  label: "Seizure",
+                  icon: Icons.bolt_rounded,
+                  selected: _selectedType == EventType.seizure,
+                  onTap: () =>
+                      setState(() => _selectedType = EventType.seizure),
+                ),
+                const SizedBox(width: 8),
+                _EventTypeCard(
+                  label: "Note",
+                  icon: Icons.sticky_note_2_outlined,
+                  selected: _selectedType == EventType.note,
+                  onTap: () =>
+                      setState(() => _selectedType = EventType.note),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            if (_selectedType == EventType.medication)
+              _buildMedicationContent()
+            else if (_selectedType == EventType.seizure)
+              _buildSeizureContent()
+            else
+              _buildNoteOnlyContent(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMedicationContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Medication bubbles
+        Row(
+          children: [
+            _MedicationBubble(
+              label: "Paracetamol",
+              selected: _selectedMedication == "Paracetamol",
+              onTap: () =>
+                  setState(() => _selectedMedication = "Paracetamol"),
+            ),
+            const SizedBox(width: 8),
+            _MedicationBubble(
+              label: "Ibuprofen",
+              selected: _selectedMedication == "Ibuprofen",
+              onTap: () =>
+                  setState(() => _selectedMedication = "Ibuprofen"),
+            ),
+            const SizedBox(width: 8),
+            _MedicationBubble(
+              label: "Other",
+              selected: _selectedMedication == "Other",
+              onTap: () => setState(() => _selectedMedication = "Other"),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+
+        const Text(
+          "Dose (mg)",
+          style: TextStyle(color: Colors.white70, fontSize: 12),
+        ),
+        const SizedBox(height: 6),
+        _RoundedField(controller: _doseController),
+
+        const SizedBox(height: 16),
+        const Text(
+          "Time",
+          style: TextStyle(color: Colors.white70, fontSize: 12),
+        ),
+        const SizedBox(height: 6),
+        _RoundedField(controller: _timeController),
+
+        const SizedBox(height: 16),
+        const Text(
+          "Optional Note",
+          style: TextStyle(color: Colors.white70, fontSize: 12),
+        ),
+        const SizedBox(height: 6),
+        _RoundedField(
+          controller: _noteController,
+          minLines: 3,
+          maxLines: 5,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          "This information helps your doctor see patterns.",
+          style: TextStyle(color: Colors.white54, fontSize: 11),
+        ),
+
+        const SizedBox(height: 20),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFFC1E5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            onPressed: () {
+              // TODO: Save event logic
+              Navigator.of(context).pop();
+            },
+            child: const Text(
+              "Save event",
+              style: TextStyle(color: Colors.black),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSeizureContent() {
+    // Voor nu simpel: enkel note + tijd, je kunt later uitbreiden
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Time",
+          style: TextStyle(color: Colors.white70, fontSize: 12),
+        ),
+        const SizedBox(height: 6),
+        _RoundedField(controller: _timeController),
+        const SizedBox(height: 16),
+        const Text(
+          "Description",
+          style: TextStyle(color: Colors.white70, fontSize: 12),
+        ),
+        const SizedBox(height: 6),
+        _RoundedField(
+          controller: _noteController,
+          minLines: 3,
+          maxLines: 5,
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFFC1E5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            onPressed: () {
+              // TODO: Save seizure event
+              Navigator.of(context).pop();
+            },
+            child: const Text(
+              "Save event",
+              style: TextStyle(color: Colors.black),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNoteOnlyContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Time",
+          style: TextStyle(color: Colors.white70, fontSize: 12),
+        ),
+        const SizedBox(height: 6),
+        _RoundedField(controller: _timeController),
+        const SizedBox(height: 16),
+        const Text(
+          "Note",
+          style: TextStyle(color: Colors.white70, fontSize: 12),
+        ),
+        const SizedBox(height: 6),
+        _RoundedField(
+          controller: _noteController,
+          minLines: 3,
+          maxLines: 5,
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFFC1E5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            onPressed: () {
+              // TODO: Save note event
+              Navigator.of(context).pop();
+            },
+            child: const Text(
+              "Save event",
+              style: TextStyle(color: Colors.black),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EventTypeCard extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _EventTypeCard({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = selected ? const Color(0xFF30313A) : const Color(0xFF1E1E1E);
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 70,
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(12),
+            border: selected
+                ? Border.all(color: const Color(0xFFFF4FD8), width: 1.3)
+                : null,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: Colors.white),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MedicationBubble extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _MedicationBubble({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = selected ? const Color(0xFF8EC3FF) : const Color(0xFF476B8E);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: bg,
+          shape: BoxShape.circle,
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: Colors.black,
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RoundedField extends StatelessWidget {
+  final TextEditingController controller;
+  final int minLines;
+  final int maxLines;
+
+  const _RoundedField({
+    super.key,
+    required this.controller,
+    this.minLines = 1,
+    this.maxLines = 1,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      minLines: minLines,
+      maxLines: maxLines,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: const Color(0xFF1E1E1E),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Color(0xFFFF4FD8), width: 1),
+        ),
+      ),
+    );
+  }
+}
+
+/// ----------------------------------------------
+/// PLACEHOLDER PAGES VOOR OVERIGE TABS
+/// ----------------------------------------------
+class AddPlaceholderPage extends StatelessWidget {
   final String title;
 
-  const _AddPlaceholderPage({required this.title});
+  const AddPlaceholderPage({super.key, required this.title});
 
   @override
   Widget build(BuildContext context) {
