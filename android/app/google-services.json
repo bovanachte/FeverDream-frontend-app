@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "701710045183",
+    "project_id": "feverdream-firebase-81c9d",
+    "storage_bucket": "feverdream-firebase-81c9d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:701710045183:android:bf19c174866d440204e1ca",
+        "android_client_info": {
+          "package_name": "com.example.feverdream_frontend"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZo5P2Vh4A0MXxlT1ZXpytkvSptiHMcKw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
