@@ -1,13 +1,22 @@
 import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/pages/add_event_page.dart";
+import "package:feverdream_frontend/pages/child_profile_page.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:flutter/material.dart";
 
 /// ----------------------------------------------
-/// CHILD DETAIL PAGE (WORDT GEOPEND VAN EMMA)
+/// Helper om vanaf subpagina's terug te keren naar Home
 /// ----------------------------------------------
-/// 
+void _openRootHome(BuildContext context, {int index = 0}) {
+  Navigator.of(context).pushAndRemoveUntil(
+    MaterialPageRoute(builder: (_) => const HomeScreen()),
+    (route) => false,
+  );
+}
 
+/// ----------------------------------------------
+/// Kleine helper‑widgets
+/// ----------------------------------------------
 class RangeChip extends StatelessWidget {
   final String label;
   final bool selected;
@@ -69,16 +78,9 @@ class InfoCard extends StatelessWidget {
   }
 }
 
-
-/// Helper om vanaf subpagina's terug te keren naar het juiste
-/// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
-void _openRootHome(BuildContext context, {int index = 0}) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => const HomeScreen()),
-    (route) => false,
-  );
-}
-
+/// ----------------------------------------------
+/// CHILD DETAIL PAGE (WORDT GEOPEND VAN EMMA)
+/// ----------------------------------------------
 class ChildSensorDetailPage extends StatelessWidget {
   const ChildSensorDetailPage({super.key});
 
@@ -97,8 +99,8 @@ class ChildSensorDetailPage extends StatelessWidget {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back,
-                        color: Colors.white),
+                    icon:
+                        const Icon(Icons.arrow_back, color: Colors.white),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 4),
@@ -114,8 +116,8 @@ class ChildSensorDetailPage extends StatelessWidget {
             ),
             Expanded(
               child: ListView(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 16, vertical: 4),
                 children: [
                   // Header card
                   Container(
@@ -126,10 +128,9 @@ class ChildSensorDetailPage extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
-                          children: const [
+                        const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
                               "Emma Johnson",
                               style: TextStyle(
@@ -149,9 +150,9 @@ class ChildSensorDetailPage extends StatelessWidget {
                           ],
                         ),
                         const Spacer(),
-                        Column(
+                        const Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
-                          children: const [
+                          children: [
                             Text(
                               "Connected",
                               style: TextStyle(
@@ -161,7 +162,7 @@ class ChildSensorDetailPage extends StatelessWidget {
                               ),
                             ),
                           ],
-                        )
+                        ),
                       ],
                     ),
                   ),
@@ -175,8 +176,8 @@ class ChildSensorDetailPage extends StatelessWidget {
                     ),
                     padding: const EdgeInsets.symmetric(
                         vertical: 24, horizontal: 16),
-                    child: Column(
-                      children: const [
+                    child: const Column(
+                      children: [
                         Text(
                           "37.6°C",
                           style: TextStyle(
@@ -219,17 +220,17 @@ class ChildSensorDetailPage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Row(
+                        const Row(
                           mainAxisAlignment:
                               MainAxisAlignment.spaceBetween,
-                          children: const [
+                          children: [
                             RangeChip(label: "1 h"),
                             RangeChip(label: "6 h"),
                             RangeChip(label: "24 h", selected: true),
                             RangeChip(label: "3 d"),
                             RangeChip(label: "1 week"),
                           ],
-                        )
+                        ),
                       ],
                     ),
                   ),
@@ -250,6 +251,7 @@ class ChildSensorDetailPage extends StatelessWidget {
 
                   Row(
                     children: [
+                      // Child profile button – OP JUISTE PLEK GEKOPPELD
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
@@ -262,7 +264,12 @@ class ChildSensorDetailPage extends StatelessWidget {
                                 vertical: 14),
                           ),
                           onPressed: () {
-                            // TODO: open child profile
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const ChildProfilePage(),
+                              ),
+                            );
                           },
                           child: const Text(
                             "Child Profile",
@@ -271,10 +278,12 @@ class ChildSensorDetailPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 12),
+                      // Add event button
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFFFC1E5),
+                            backgroundColor:
+                                const Color(0xFFFFC1E5),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(24),
                             ),

@@ -1,6 +1,7 @@
 import "package:feverdream_frontend/pages/add_sensor_screen.dart";
 import "package:feverdream_frontend/pages/fever_monitor.dart";
 import "package:feverdream_frontend/pages/chatbot_page.dart";
+import "package:feverdream_frontend/pages/parent_profile_page.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:flutter/material.dart";
 
@@ -32,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
           FeverMonitorPage(),
           AddSensorSetupPage(), 
           ChatbotPage(),
-          AddPlaceholderPage(title: "Profile"),
+          ParentProfilePage(),
         ],
       )
     );
