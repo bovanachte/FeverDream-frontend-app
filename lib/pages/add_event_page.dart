@@ -1,86 +1,12 @@
 import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
+import "package:feverdream_frontend/widgets/event_type_card.dart";
+import "package:feverdream_frontend/widgets/medication_bubble.dart";
+import "package:feverdream_frontend/widgets/rounded_field.dart";
 import "package:flutter/material.dart";
 /// ----------------------------------------------
 /// ADD EVENT PAGE
 /// ----------------------------------------------
-
-
-class _MedicationBubble extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _MedicationBubble({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = selected ? const Color(0xFF8EC3FF) : const Color(0xFF476B8E);
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          color: bg,
-          shape: BoxShape.circle,
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: Colors.black,
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RoundedField extends StatelessWidget {
-  final TextEditingController controller;
-  final int minLines;
-  final int maxLines;
-
-  const _RoundedField({
-    super.key,
-    required this.controller,
-    this.minLines = 1,
-    this.maxLines = 1,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      minLines: minLines,
-      maxLines: maxLines,
-      style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: const Color(0xFF1E1E1E),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
-          borderSide: const BorderSide(color: Color(0xFFFF4FD8), width: 1),
-        ),
-      ),
-    );
-  }
-}
-
 class AddEventPage extends StatefulWidget {
   const AddEventPage({super.key});
 
@@ -90,54 +16,7 @@ class AddEventPage extends StatefulWidget {
 
 enum EventType { medication, seizure, note }
 
-class _EventTypeCard extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
 
-  const _EventTypeCard({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = selected ? const Color(0xFF30313A) : const Color(0xFF1E1E1E);
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          height: 70,
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(12),
-            border: selected
-                ? Border.all(color: const Color(0xFFFF4FD8), width: 1.3)
-                : null,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: Colors.white),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// Helper om vanaf subpagina's terug te keren naar het juiste
 /// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
@@ -188,7 +67,7 @@ class _AddEventPageState extends State<AddEventPage> {
             // Type select
             Row(
               children: [
-                _EventTypeCard(
+                EventTypeCard(
                   label: "Medication",
                   icon: Icons.medication_liquid_sharp,
                   selected: _selectedType == EventType.medication,
@@ -196,7 +75,7 @@ class _AddEventPageState extends State<AddEventPage> {
                       setState(() => _selectedType = EventType.medication),
                 ),
                 const SizedBox(width: 8),
-                _EventTypeCard(
+                EventTypeCard(
                   label: "Seizure",
                   icon: Icons.bolt_rounded,
                   selected: _selectedType == EventType.seizure,
@@ -204,7 +83,7 @@ class _AddEventPageState extends State<AddEventPage> {
                       setState(() => _selectedType = EventType.seizure),
                 ),
                 const SizedBox(width: 8),
-                _EventTypeCard(
+                EventTypeCard(
                   label: "Note",
                   icon: Icons.sticky_note_2_outlined,
                   selected: _selectedType == EventType.note,
@@ -234,21 +113,21 @@ class _AddEventPageState extends State<AddEventPage> {
         // Medication bubbles
         Row(
           children: [
-            _MedicationBubble(
+            MedicationBubble(
               label: "Paracetamol",
               selected: _selectedMedication == "Paracetamol",
               onTap: () =>
                   setState(() => _selectedMedication = "Paracetamol"),
             ),
             const SizedBox(width: 8),
-            _MedicationBubble(
+            MedicationBubble(
               label: "Ibuprofen",
               selected: _selectedMedication == "Ibuprofen",
               onTap: () =>
                   setState(() => _selectedMedication = "Ibuprofen"),
             ),
             const SizedBox(width: 8),
-            _MedicationBubble(
+            MedicationBubble(
               label: "Other",
               selected: _selectedMedication == "Other",
               onTap: () => setState(() => _selectedMedication = "Other"),
@@ -262,7 +141,7 @@ class _AddEventPageState extends State<AddEventPage> {
           style: TextStyle(color: Colors.white70, fontSize: 12),
         ),
         const SizedBox(height: 6),
-        _RoundedField(controller: _doseController),
+        RoundedField(controller: _doseController),
 
         const SizedBox(height: 16),
         const Text(
@@ -270,7 +149,7 @@ class _AddEventPageState extends State<AddEventPage> {
           style: TextStyle(color: Colors.white70, fontSize: 12),
         ),
         const SizedBox(height: 6),
-        _RoundedField(controller: _timeController),
+        RoundedField(controller: _timeController),
 
         const SizedBox(height: 16),
         const Text(
@@ -278,7 +157,7 @@ class _AddEventPageState extends State<AddEventPage> {
           style: TextStyle(color: Colors.white70, fontSize: 12),
         ),
         const SizedBox(height: 6),
-        _RoundedField(
+        RoundedField(
           controller: _noteController,
           minLines: 3,
           maxLines: 5,
@@ -324,14 +203,14 @@ class _AddEventPageState extends State<AddEventPage> {
           style: TextStyle(color: Colors.white70, fontSize: 12),
         ),
         const SizedBox(height: 6),
-        _RoundedField(controller: _timeController),
+        RoundedField(controller: _timeController),
         const SizedBox(height: 16),
         const Text(
           "Description",
           style: TextStyle(color: Colors.white70, fontSize: 12),
         ),
         const SizedBox(height: 6),
-        _RoundedField(
+        RoundedField(
           controller: _noteController,
           minLines: 3,
           maxLines: 5,
@@ -370,14 +249,14 @@ class _AddEventPageState extends State<AddEventPage> {
           style: TextStyle(color: Colors.white70, fontSize: 12),
         ),
         const SizedBox(height: 6),
-        _RoundedField(controller: _timeController),
+        RoundedField(controller: _timeController),
         const SizedBox(height: 16),
         const Text(
           "Note",
           style: TextStyle(color: Colors.white70, fontSize: 12),
         ),
         const SizedBox(height: 6),
-        _RoundedField(
+        RoundedField(
           controller: _noteController,
           minLines: 3,
           maxLines: 5,

@@ -1,3 +1,6 @@
+import "package:feverdream_frontend/widgets/dropdown_row.dart";
+import "package:feverdream_frontend/widgets/labeled_field.dart";
+import "package:feverdream_frontend/widgets/toggle_row.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/pages/child_profile_page.dart";
 
@@ -143,7 +146,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
             title: "Care Preferences",
             child: Column(
               children: [
-                _DropdownRow(
+                DropdownRow(
                   label: "Preferred Language",
                   value: preferredLanguage,
                   onTap: () {
@@ -151,7 +154,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                   },
                 ),
                 const SizedBox(height: 8),
-                _DropdownRow(
+                DropdownRow(
                   label: "Temperature Unit",
                   value: temperatureUnit,
                   onTap: () {
@@ -159,7 +162,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                   },
                 ),
                 const SizedBox(height: 8),
-                _LabeledField(
+                LabeledField(
                   label: "Emergency Contact",
                   trailingText: "Contact Name",
                   onTap: () {
@@ -167,7 +170,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                   },
                 ),
                 const SizedBox(height: 8),
-                _ToggleRow(
+                ToggleRow(
                   label: "Summary Emails",
                   value: summaryEmails,
                   onChanged: (v) =>
@@ -183,19 +186,19 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
             title: "Notifications for Me",
             child: Column(
               children: [
-                _ToggleRow(
+                ToggleRow(
                   label: "Push",
                   value: pushNotif,
                   onChanged: (v) => setState(() => pushNotif = v),
                 ),
                 const SizedBox(height: 4),
-                _ToggleRow(
+                ToggleRow(
                   label: "Email",
                   value: emailNotif,
                   onChanged: (v) => setState(() => emailNotif = v),
                 ),
                 const SizedBox(height: 8),
-                _LabeledField(
+                LabeledField(
                   label: "Quiet Hours",
                   trailingText: quietHours,
                   onTap: () {
@@ -322,146 +325,8 @@ class _AboutMeBox extends StatelessWidget {
 }
 
 /// Helpers – eventueel delen met Settings‑pagina
-class _DropdownRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final VoidCallback onTap;
 
-  const _DropdownRow({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
 
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: const Color(0xFF121212),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-            Text(
-              value,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-              ),
-            ),
-            const SizedBox(width: 4),
-            const Icon(
-              Icons.arrow_drop_down,
-              color: Colors.white70,
-              size: 18,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
-class _LabeledField extends StatelessWidget {
-  final String label;
-  final String trailingText;
-  final VoidCallback onTap;
 
-  const _LabeledField({
-    required this.label,
-    required this.trailingText,
-    required this.onTap,
-  });
 
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: const Color(0xFF121212),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 6,
-              ),
-              decoration: BoxDecoration(
-                color: const Color(0xFF2B2C32),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                trailingText,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ToggleRow extends StatelessWidget {
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  const _ToggleRow({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 11,
-            ),
-          ),
-        ),
-        Switch(
-          value: value,
-          activeColor: const Color(0xFFFFC1E5),
-          onChanged: onChanged,
-        ),
-      ],
-    );
-  }
-}

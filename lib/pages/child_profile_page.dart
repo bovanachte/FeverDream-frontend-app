@@ -1,3 +1,6 @@
+import "package:feverdream_frontend/widgets/bullet_text.dart";
+import "package:feverdream_frontend/widgets/child_section.dart";
+import "package:feverdream_frontend/widgets/child_tag.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
@@ -74,8 +77,8 @@ class ChildProfilePage extends StatelessWidget {
                 const Wrap(
                   spacing: 8,
                   children: [
-                    _ChildTag(label: "History of febrile seizures"),
-                    _ChildTag(label: "Premature birth"),
+                    ChildTag(label: "History of febrile seizures"),
+                    ChildTag(label: "Premature birth"),
                   ],
                 ),
               ],
@@ -83,21 +86,21 @@ class ChildProfilePage extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            const _ChildSection(
+            const ChildSection(
               title: "Fever Profile",
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _BulletText(
+                  BulletText(
                     text: "Tends to spike in the evening (17–22 h).",
                   ),
                   SizedBox(height: 4),
-                  _BulletText(
+                  BulletText(
                     text:
                         "Temperature often drops about 20 minutes after medication.",
                   ),
                   SizedBox(height: 4),
-                  _BulletText(
+                  BulletText(
                     text: "Higher risk days after vaccination.",
                   ),
                 ],
@@ -106,7 +109,7 @@ class ChildProfilePage extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            const _ChildSection(
+            const ChildSection(
               title: "Last Week's Statistics",
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,92 +171,8 @@ class ChildProfilePage extends StatelessWidget {
   }
 }
 
-class _ChildTag extends StatelessWidget {
-  final String label;
 
-  const _ChildTag({required this.label});
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFC1E5),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Colors.black,
-          fontSize: 11,
-        ),
-      ),
-    );
-  }
-}
 
-class _ChildSection extends StatelessWidget {
-  final String title;
-  final Widget child;
 
-  const _ChildSection({required this.title, required this.child});
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _BulletText extends StatelessWidget {
-  final String text;
-
-  const _BulletText({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          "• ",
-          style: TextStyle(
-            color: Colors.white70,
-            fontSize: 13,
-          ),
-        ),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 13,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}

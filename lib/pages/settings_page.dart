@@ -1,3 +1,5 @@
+import "package:feverdream_frontend/widgets/dropdown_row.dart";
+import "package:feverdream_frontend/widgets/toggle_row.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
@@ -101,21 +103,21 @@ class _SettingsPageState extends State<SettingsPage> {
                     onTap: () {},
                   ),
                   const SizedBox(height: 8),
-                  _ToggleRow(
+                  ToggleRow(
                     label: "Rapid rise alert",
                     value: rapidRiseAlert,
                     onChanged: (v) =>
                         setState(() => rapidRiseAlert = v),
                   ),
                   const SizedBox(height: 4),
-                  _ToggleRow(
+                  ToggleRow(
                     label: "Rapid drop alert",
                     value: rapidDropAlert,
                     onChanged: (v) =>
                         setState(() => rapidDropAlert = v),
                   ),
                   const SizedBox(height: 8),
-                  _DropdownRow(
+                  DropdownRow(
                     label: "Repeat alerts while abnormal",
                     value: repeatAlerts,
                     onTap: () {
@@ -177,7 +179,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _DropdownRow(
+                  DropdownRow(
                     label: "Data storage",
                     value: dataStorage,
                     onTap: () {
@@ -185,7 +187,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     },
                   ),
                   const SizedBox(height: 8),
-                  _ToggleRow(
+                  ToggleRow(
                     label: "Backup to secure cloud",
                     value: backupToCloud,
                     onChanged: (v) =>
@@ -201,21 +203,21 @@ class _SettingsPageState extends State<SettingsPage> {
               title: "Appearance",
               child: Column(
                 children: [
-                  _ToggleRow(
+                  ToggleRow(
                     label: "Dark mode",
                     value: darkMode,
                     onChanged: (v) =>
                         setState(() => darkMode = v),
                   ),
                   const SizedBox(height: 4),
-                  _ToggleRow(
+                  ToggleRow(
                     label: "Follow system theme",
                     value: followSystemTheme,
                     onChanged: (v) =>
                         setState(() => followSystemTheme = v),
                   ),
                   const SizedBox(height: 8),
-                  _DropdownRow(
+                  DropdownRow(
                     label: "Font size",
                     value: fontSize,
                     onTap: () {
@@ -232,14 +234,14 @@ class _SettingsPageState extends State<SettingsPage> {
               title: "AI & privacy",
               child: Column(
                 children: [
-                  _ToggleRow(
+                  ToggleRow(
                     label: "Use AI for pattern detection",
                     value: useAiDetection,
                     onChanged: (v) =>
                         setState(() => useAiDetection = v),
                   ),
                   const SizedBox(height: 4),
-                  _ToggleRow(
+                  ToggleRow(
                     label: "Use my data anonymously",
                     value: useDataAnonymously,
                     onChanged: (v) =>
@@ -396,90 +398,6 @@ class _LabeledField extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _DropdownRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-
-  const _DropdownRow({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: const Color(0xFF121212),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-            Text(
-              value,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-              ),
-            ),
-            const SizedBox(width: 4),
-            const Icon(Icons.arrow_drop_down,
-                color: Colors.white70, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ToggleRow extends StatelessWidget {
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  const _ToggleRow({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 11,
-            ),
-          ),
-        ),
-        Switch(
-          value: value,
-          activeColor: const Color(0xFFFFC1E5),
-          onChanged: onChanged,
-        ),
-      ],
     );
   }
 }
