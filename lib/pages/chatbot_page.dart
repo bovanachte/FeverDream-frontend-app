@@ -72,9 +72,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffoldWithNav(
-      selectedIndex: 2,
-      onDestinationSelected: (i) => _openRootHome(context, index: i),
+    return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
