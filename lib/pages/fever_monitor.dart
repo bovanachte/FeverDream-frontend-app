@@ -1,6 +1,9 @@
 import "package:feverdream_frontend/pages/child_sensor_detail.dart";
+import "package:feverdream_frontend/pages/help_guidance.dart";
 import "package:feverdream_frontend/widgets/patient_card.dart";
+import "package:feverdream_frontend/pages/settings_page.dart";
 import "package:flutter/material.dart";
+
 /// ----------------------------------------------
 /// HOME LIST (FEVER MONITOR) – TAB 0
 /// ----------------------------------------------
@@ -14,28 +17,46 @@ class FeverMonitorPage extends StatelessWidget {
         children: [
           // Header
           Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             color: const Color(0xFF1E1E1E),
-            child: Row(
-              children: const [
-                Icon(Icons.thermostat, color: Colors.white),
-                SizedBox(width: 8),
-                Text(
-                  "Fever Monitor",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Spacer(),
-                Icon(Icons.help_outline, color: Colors.white),
-                SizedBox(width: 16),
-                Icon(Icons.settings, color: Colors.white),
-              ],
-            ),
+            child:Row(
+  children: [
+    const Icon(Icons.thermostat, color: Colors.white),
+    const SizedBox(width: 8),
+    const Text(
+      "Fever Monitor",
+      style: TextStyle(
+        color: Colors.white,
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    const Spacer(),
+    IconButton(
+      icon: const Icon(Icons.help_outline, color: Colors.white),
+      onPressed: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => const HelpGuidancePage(),
           ),
+        );
+      },
+    ),
+    const SizedBox(width: 4),
+    IconButton(
+      icon: const Icon(Icons.settings, color: Colors.white),
+      onPressed: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => const SettingsPage(),
+          ),
+        );
+      },
+    ),
+  ],
+),
+          ),
+
           const SizedBox(height: 8),
           Expanded(
             child: ListView(

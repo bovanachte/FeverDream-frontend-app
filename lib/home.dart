@@ -33,21 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
           AddPlaceholderPage(title: "Chatbot"),
           AddPlaceholderPage(title: "Profile"),
         ],
-      ),
-      // Alleen op Home-tab een floating action button om sensor toe te voegen
-      floatingActionButton: _selectedIndex == 0
-          ? FloatingActionButton(
-              backgroundColor: const Color(0xFFFF4FD8),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const AddSensorSetupPage(),
-                  ),
-                );
-              },
-              child: const Icon(Icons.add),
-            )
-          : null,
+      )
     );
   }
 }

@@ -120,9 +120,8 @@ class _AddSensorSetupPageState extends State<AddSensorSetupPage> {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffoldWithNav(
-      selectedIndex: 1,
-      onDestinationSelected: (i) => _openRootHome(context, index: i),
+    return Scaffold(
+      backgroundColor: const Color(0xFF121212),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
