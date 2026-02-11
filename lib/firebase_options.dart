@@ -58,8 +58,8 @@ class DefaultFirebaseOptions {
   // uit Google's documentatie: https://firebase.google.com/docs/projects/api-keys?authuser=1
   // "Unlike how API keys are typically used, API keys for Firebase services are not used to control access to backend resources; that can only be done with Firebase Security Rules (to control which end users can access resources) and Firebase App Check (to control which apps can access resources)."
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: '<AIzaSyAZo5P2Vh4A0MXxlT1ZXpytkvSptiHMcKw>',
-    appId: '1:701710045183:android:bf19c174866d440204e1ca',
+    apiKey: 'AIzaSyAZo5P2Vh4A0MXxlT1ZXpytkvSptiHMcKw',
+    appId: '1:701710045183:android:71e5254e52960d9704e1ca',
     messagingSenderId: '701710045183',
     projectId: 'feverdream-firebase-81c9d',
     storageBucket: 'feverdream-firebase-81c9d.firebasestorage.app',

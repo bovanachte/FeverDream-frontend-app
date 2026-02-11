@@ -1,1 +1,31 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"feverdream-firebase-81c9d","appId":"1:701710045183:android:bf19c174866d440204e1ca","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"feverdream-firebase-81c9d","configurations":{"android":"1:701710045183:android:bf19c174866d440204e1ca","ios":"1:701710045183:ios:573520fc3f2e6f3904e1ca"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "feverdream-firebase-81c9d",
+          "appId": "1:701710045183:android:bf19c174866d440204e1ca",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "feverdream-firebase-81c9d",
+          "configurations": {
+            "android": "1:701710045183:android:bf19c174866d440204e1ca",
+            "ios": "1:701710045183:ios:573520fc3f2e6f3904e1ca"
+          }
+        }
+      }
+    }
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "ui": {
+      "enabled": true
+    },
+    "singleProjectMode": true
+  }
+}

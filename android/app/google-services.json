@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:701710045183:android:bf19c174866d440204e1ca",
+        "mobilesdk_app_id": "1:701710045183:android:71e5254e52960d9704e1ca",
         "android_client_info": {
-          "package_name": "com.example.feverdream_frontend"
+          "package_name": "com.triplebytecollective.feverdream_frontend"
         }
       },
       "oauth_client": [],

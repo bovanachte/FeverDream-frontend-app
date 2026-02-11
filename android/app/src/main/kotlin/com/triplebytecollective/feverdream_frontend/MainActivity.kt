@@ -1,4 +1,4 @@
-package com.example.feverdream_frontend
+package com.triplebytecollective.feverdream_frontend
 
 import io.flutter.embedding.android.FlutterActivity
 
