@@ -68,6 +68,10 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
 
+  # Icon and splash screen generation
+  flutter_launcher_icons: ^0.14.2
+  flutter_native_splash: ^2.4.3
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
@@ -80,9 +84,9 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
+  assets:
+    - assets/icon/
+    - assets/splash/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -109,3 +113,27 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# App Icon Configuration
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  # Optional: adaptive icons for Android (recommended)
+  # adaptive_icon_background: "#121212"  # Your dark theme background
+  # adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+
+# Splash Screen Configuration
+flutter_native_splash:
+  color: "#121212"  # Background color (matches your dark theme)
+  image: "assets/splash/splash_logo.png"  # Your logo/image
+  android: true
+  ios: true
+  # Optional: different colors for light/dark mode
+  color_dark: "#121212"
+  color_android: "#121212"
+  color_ios: "#121212"
+  # Optional: full screen mode
+  fullscreen: true
+  # Optional: branding image at bottom
+  # branding: "assets/splash/branding.png"
