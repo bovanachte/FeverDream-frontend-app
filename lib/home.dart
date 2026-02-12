@@ -1,6 +1,7 @@
 import "package:feverdream_frontend/pages/add_sensor_screen.dart";
 import "package:feverdream_frontend/pages/fever_monitor.dart";
 import "package:feverdream_frontend/pages/chatbot_page.dart";
+import "package:feverdream_frontend/pages/help_guidance.dart";
 import "package:feverdream_frontend/pages/parent_profile_page.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:flutter/material.dart";
@@ -10,6 +11,12 @@ import "package:flutter/material.dart";
 /// ----------------------------------------------
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  static final navigatorKey = GlobalKey<_HomeScreenState>();
+
+  static void navigateToTab(int index) {
+    navigatorKey.currentState?.navigateToTab(index);
+  }
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -22,6 +29,10 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _selectedIndex = index);
   }
 
+  void navigateToTab(int index) {
+    _onNavTapped(index);
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppScaffoldWithNav(
@@ -31,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
         index: _selectedIndex,
         children: const [
           FeverMonitorPage(),
-          AddSensorSetupPage(), 
+          HelpGuidancePage(),
           ChatbotPage(),
           ParentProfilePage(),
         ],
@@ -39,37 +50,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /// ----------------------------------------------

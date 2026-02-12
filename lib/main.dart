@@ -76,7 +76,7 @@ class MyApp extends StatelessWidget {
           }
 
           if (snapshot.hasData) {
-            return const HomeScreen();
+            return HomeScreen(key: HomeScreen.navigatorKey);
           }
 
           return const LoginPage();
