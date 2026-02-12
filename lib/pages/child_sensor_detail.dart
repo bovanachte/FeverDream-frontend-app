@@ -10,17 +10,24 @@ import "package:flutter/material.dart";
 /// Helper om vanaf subpagina's terug te keren naar Home
 /// ----------------------------------------------
 void _openRootHome(BuildContext context, {int index = 0}) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => const HomeScreen()),
-    (route) => false,
-  );
+  // Navigate to the selected tab first
+  HomeScreen.navigateToTab(index);
+  // Then pop back to the HomeScreen
+  Navigator.of(context).popUntil((route) => route.isFirst);
 }
 
 /// ----------------------------------------------
 /// CHILD DETAIL PAGE (WORDT GEOPEND VAN EMMA)
 /// ----------------------------------------------
-class ChildSensorDetailPage extends StatelessWidget {
+class ChildSensorDetailPage extends StatefulWidget {
   const ChildSensorDetailPage({super.key});
+
+  @override
+  State<ChildSensorDetailPage> createState() => _ChildSensorDetailPageState();
+}
+
+class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
+  String _selectedRange = "24 h";
 
   @override
   Widget build(BuildContext context) {
@@ -30,23 +37,23 @@ class ChildSensorDetailPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            // Top bar
-            Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            // Header
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              color: const Color(0xFF1E1E1E),
               child: Row(
                 children: [
                   IconButton(
-                    icon:
-                        const Icon(Icons.arrow_back, color: Colors.white),
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 8),
                   const Text(
                     "Child Sensor Detail",
                     style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -158,15 +165,35 @@ class ChildSensorDetailPage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const Row(
+                        Row(
                           mainAxisAlignment:
                               MainAxisAlignment.spaceBetween,
                           children: [
-                            RangeChip(label: "1 h"),
-                            RangeChip(label: "6 h"),
-                            RangeChip(label: "24 h", selected: true),
-                            RangeChip(label: "3 d"),
-                            RangeChip(label: "1 week"),
+                            RangeChip(
+                              label: "1 h",
+                              selected: _selectedRange == "1 h",
+                              onTap: () => setState(() => _selectedRange = "1 h"),
+                            ),
+                            RangeChip(
+                              label: "6 h",
+                              selected: _selectedRange == "6 h",
+                              onTap: () => setState(() => _selectedRange = "6 h"),
+                            ),
+                            RangeChip(
+                              label: "24 h",
+                              selected: _selectedRange == "24 h",
+                              onTap: () => setState(() => _selectedRange = "24 h"),
+                            ),
+                            RangeChip(
+                              label: "3 d",
+                              selected: _selectedRange == "3 d",
+                              onTap: () => setState(() => _selectedRange = "3 d"),
+                            ),
+                            RangeChip(
+                              label: "1 week",
+                              selected: _selectedRange == "1 week",
+                              onTap: () => setState(() => _selectedRange = "1 week"),
+                            ),
                           ],
                         ),
                       ],
