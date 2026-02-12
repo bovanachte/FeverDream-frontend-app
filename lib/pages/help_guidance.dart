@@ -1,4 +1,3 @@
-import "package:feverdream_frontend/widgets/helptile.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
@@ -8,36 +7,46 @@ import "package:feverdream_frontend/home.dart";
 /// ----------------------------------------------
 /// 
 
-/// Helper om vanaf subpagina's terug te keren naar het juiste
-/// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
-void _openRootHome(BuildContext context, {int index = 0}) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => const HomeScreen()),
-    (route) => false,
-  );
-}
-
-class HelpGuidancePage extends StatelessWidget {
+class HelpGuidancePage extends StatefulWidget {
   const HelpGuidancePage({super.key});
 
   @override
+  State<HelpGuidancePage> createState() => _HelpGuidancePageState();
+}
+
+class _HelpGuidancePageState extends State<HelpGuidancePage> {
+  int? _expandedTileIndex;
+
+  @override
   Widget build(BuildContext context) {
-    return AppScaffoldWithNav(
-      selectedIndex: 0,
-      onDestinationSelected: (i) => _openRootHome(context, index: i),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const SizedBox(height: 4),
-            const Text(
-              "Help & Guidance Screen",
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 14,
-              ),
+    return SafeArea(
+      child: Column(
+        children: [
+          // Header
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            color: const Color(0xFF1E1E1E),
+            child: const Row(
+              children: [
+                Icon(Icons.help_outline, color: Colors.white),
+                SizedBox(width: 8),
+                Text(
+                  "Help & Guidance",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
+          ),
+
+          const SizedBox(height: 8),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
 
             Container(
               padding: const EdgeInsets.all(12),
@@ -56,31 +65,43 @@ class HelpGuidancePage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            HelpTile(
+            _buildExpandableTile(
+              index: 0,
               icon: Icons.warning_amber_rounded,
               iconColor: Colors.orangeAccent,
               title: "Urgent help",
-              onTap: () {
-                // TODO: open urgent help info
-              },
+              content: "In case of emergency, always call emergency services (112/911).\n\n"
+                  "Signs that require immediate medical attention:\n"
+                  "• Temperature above 40°C (104°F)\n"
+                  "• Seizure lasting more than 5 minutes\n"
+                  "• Difficulty breathing\n"
+                  "• Unusual drowsiness or confusion",
             ),
             const SizedBox(height: 10),
-            HelpTile(
+            _buildExpandableTile(
+              index: 1,
               icon: Icons.show_chart,
               iconColor: Colors.lightBlueAccent,
               title: "How to read the graphs",
-              onTap: () {
-                // TODO: open graphs help
-              },
+              content: "Temperature graphs show your child's temperature over time.\n\n"
+                  "• Orange dots: Temperature readings\n"
+                  "• Time ranges: Select 1h, 6h, 24h, 3d, or 1 week\n"
+                  "• Trend arrows: Show if temperature is rising, falling, or stable\n\n"
+                  "Tap on any data point for more details.",
             ),
             const SizedBox(height: 10),
-            HelpTile(
+            _buildExpandableTile(
+              index: 2,
               icon: Icons.help_outline,
               iconColor: Colors.pinkAccent,
               title: "About fever & seizures",
-              onTap: () {
-                // TODO: open info
-              },
+              content: "Fever is the body's natural response to infection.\n\n"
+                  "Normal temperature: 36.5-37.5°C (97.7-99.5°F)\n"
+                  "Mild fever: 37.5-38.5°C (99.5-101.3°F)\n"
+                  "High fever: Above 38.5°C (101.3°F)\n\n"
+                  "Febrile seizures occur in some children with high fever. "
+                  "They usually last less than 5 minutes and are not harmful, "
+                  "but should always be discussed with a doctor.",
             ),
             const SizedBox(height: 24),
 
@@ -96,7 +117,8 @@ class HelpGuidancePage extends StatelessWidget {
                       const EdgeInsets.symmetric(vertical: 14),
                 ),
                 onPressed: () {
-                  // TODO: open chatbot / assistant
+                  // Navigate to chatbot tab (index 2)
+                  HomeScreen.navigateToTab(2);
                 },
                 child: const Text(
                   "Ask the assistant",
@@ -120,6 +142,70 @@ class HelpGuidancePage extends StatelessWidget {
                 ),
               ),
             ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+  }
+
+  Widget _buildExpandableTile({
+    required int index,
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String content,
+  }) {
+    final isExpanded = _expandedTileIndex == index;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _expandedTileIndex = isExpanded ? null : index;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF2A2A2A),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: iconColor, size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Icon(
+                  isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                  color: Colors.white70,
+                ),
+              ],
+            ),
+            if (isExpanded) ...[
+              const SizedBox(height: 12),
+              Text(
+                content,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
+              ),
+            ],
           ],
         ),
       ),

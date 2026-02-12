@@ -20,16 +20,16 @@ class MedicationBubble extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         decoration: BoxDecoration(
           color: bg,
-          shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(30),
         ),
         child: Text(
           label,
           style: const TextStyle(
             color: Colors.black,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
         ),

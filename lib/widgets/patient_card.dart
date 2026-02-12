@@ -15,6 +15,46 @@ class PatientCard extends StatelessWidget {
     this.isSelected = false,
   });
 
+  /// Determine the circle gradient based on temperature thresholds
+  LinearGradient _getTemperatureGradient() {
+    if (temperature >= 38.5) {
+      // High fever: above 38.5 °C - Red
+      return const LinearGradient(
+        colors: [Color(0xFFFF4444), Color(0xFFCC0000)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      );
+    } else if (temperature >= 38.0) {
+      // Fever: above 38 °C - Orange/Red
+      return const LinearGradient(
+        colors: [Color(0xFFFF6B4A), Color(0xFFFF4444)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      );
+    } else if (temperature >= 37.5) {
+      // Attention: rising and above 37.5 °C - Yellow/Orange
+      return const LinearGradient(
+        colors: [Color(0xFFFFAA44), Color(0xFFFF8844)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      );
+    } else if (temperature < 35.0) {
+      // Low temperature: below 35 °C - Blue
+      return const LinearGradient(
+        colors: [Color(0xFF4A90E2), Color(0xFF357ABD)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      );
+    } else {
+      // Normal range - Green
+      return const LinearGradient(
+        colors: [Color(0xFF7ED957), Color(0xFF5FB83D)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cardColor =
@@ -53,40 +93,26 @@ class PatientCard extends StatelessWidget {
             ],
           ),
           const Spacer(),
+          Text(
+            "${temperature.toStringAsFixed(1)}°C",
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(width: 12),
           Container(
             width: 56,
             height: 56,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [Color(0xFFFF4FD8), Color(0xFFB067FF)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              gradient: _getTemperatureGradient(),
             ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(
-                  trendIcon,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      "${temperature.toStringAsFixed(1)}°C",
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            child: Icon(
+              trendIcon,
+              color: Colors.white,
+              size: 24,
             ),
           ),
         ],

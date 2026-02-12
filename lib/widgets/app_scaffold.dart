@@ -58,13 +58,13 @@ class AppScaffoldWithNav extends StatelessWidget {
               label: "Home",
             ),
             NavigationDestination(
-              icon: Icon(Icons.add_circle_outline),
-              selectedIcon: Icon(Icons.add_circle, color: Color(0xFFFF4FD8)),
-              label: "Add",
+              icon: Icon(Icons.question_mark_rounded),
+              selectedIcon: Icon(Icons.question_mark_rounded, color: Color(0xFFFF4FD8)),
+              label: "Help",
             ),
             NavigationDestination(
-              icon: Icon(Icons.chat_bubble_outline),
-              selectedIcon: Icon(Icons.chat_bubble, color: Color(0xFFFF4FD8)),
+              icon: Icon(Icons.chat_rounded),
+              selectedIcon: Icon(Icons.chat_rounded, color: Color(0xFFFF4FD8)),
               label: "Chatbot",
             ),
             NavigationDestination(

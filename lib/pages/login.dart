@@ -75,30 +75,42 @@ class _LoginPageState extends State<LoginPage> {
               key: _formKey,
               child: Column(
                 children: [
-                  const SizedBox(height: 60),
-                  // App Logo and Title
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFF4FD8).withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.favorite,
-                      size: 40,
-                      color: Color(0xFFFF4FD8),
-                    ),
+                  const SizedBox(height: 40),
+                  // App Logo
+                  Image.asset(
+                    'assets/images/clouds.png',
+                    width: 250,
+                    height: 120,
                   ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Fever Dream',
-                    style: TextStyle(
-                      fontSize: 42,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      letterSpacing: 1.2,
-                    ),
+                  const SizedBox(height: 24),
+                  // App Title with icon
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.favorite,
+                          size: 24,
+                          color: Colors.red,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Fever',
+                        style: TextStyle(
+                          fontSize: 42,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                    ],
                   ),
 
                   const SizedBox(height: 80),
@@ -200,7 +212,7 @@ class _LoginPageState extends State<LoginPage> {
                             onPressed: _login,
                             text: 
                               'Login',
-                            backgroundColor: Color(0xFFFF4FD8),
+                            backgroundColor: Color(0xFFFFC1E5),
                           ),
                   ),
 

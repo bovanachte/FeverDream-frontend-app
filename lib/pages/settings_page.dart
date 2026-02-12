@@ -3,18 +3,19 @@ import "package:feverdream_frontend/widgets/toggle_row.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/pages/sensor_assignment_page.dart";
 
 /// ----------------------------------------------
 /// SETTINGS PAGE  (via settings icoontje Home)
 /// ----------------------------------------------
 
-/// Helper om vanaf subpagina's terug te keren naar het juiste
+/// Helper om vanaf subpagina's terug to keren naar het juiste
 /// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
 void _openRootHome(BuildContext context, {int index = 0}) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => const HomeScreen()),
-    (route) => false,
-  );
+  // Navigate to the selected tab first
+  HomeScreen.navigateToTab(index);
+  // Then pop back to the HomeScreen
+  Navigator.of(context).popUntil((route) => route.isFirst);
 }
 
 class SettingsPage extends StatefulWidget {
@@ -47,24 +48,133 @@ class _SettingsPageState extends State<SettingsPage> {
   bool useAiDetection = true;
   bool useDataAnonymously = true;
 
+  // Show temperature input dialog
+  Future<void> _showTemperatureDialog(String title, double currentValue, Function(double) onSave) async {
+    final controller = TextEditingController(text: currentValue.toStringAsFixed(1));
+
+    return showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: Text(
+          title,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: TextField(
+          controller: controller,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(
+            suffixText: "°C",
+            suffixStyle: const TextStyle(color: Colors.white70),
+            enabledBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Colors.white54),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Color(0xFF8EC3FF)),
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(
+              "Cancel",
+              style: TextStyle(color: Colors.white70),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              final value = double.tryParse(controller.text);
+              if (value != null) {
+                onSave(value);
+                Navigator.pop(context);
+              }
+            },
+            child: const Text(
+              "Save",
+              style: TextStyle(color: Color(0xFF8EC3FF)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Show dropdown selection dialog
+  Future<void> _showDropdownDialog(String title, String currentValue, List<String> options, Function(String) onSave) async {
+    return showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: Text(
+          title,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: options.map((option) {
+            final isSelected = option == currentValue;
+            return ListTile(
+              title: Text(
+                option,
+                style: TextStyle(
+                  color: isSelected ? const Color(0xFF8EC3FF) : Colors.white,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+              trailing: isSelected
+                  ? const Icon(Icons.check, color: Color(0xFF8EC3FF))
+                  : null,
+              onTap: () {
+                onSave(option);
+                Navigator.pop(context);
+              },
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppScaffoldWithNav(
       selectedIndex: 0,
       onDestinationSelected: (i) => _openRootHome(context, index: i),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+        child: Column(
           children: [
-            const SizedBox(height: 4),
-            const Text(
-              "Settings",
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 14,
+            // Header
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              color: const Color(0xFF1E1E1E),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    "Settings",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
+
+            const SizedBox(height: 8),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
 
             _SettingsSection(
               title: "Alerts & thresholds",
@@ -76,7 +186,11 @@ class _SettingsPageState extends State<SettingsPage> {
                     trailingText:
                         "${attentionTemp.toStringAsFixed(1)} °C",
                     onTap: () {
-                      // TODO: open slider dialog
+                      _showTemperatureDialog(
+                        "Attention Temperature",
+                        attentionTemp,
+                        (value) => setState(() => attentionTemp = value),
+                      );
                     },
                   ),
                   const SizedBox(height: 8),
@@ -85,7 +199,13 @@ class _SettingsPageState extends State<SettingsPage> {
                         "Fever: above ${feverTemp.toStringAsFixed(1)} °C",
                     trailingText:
                         "${feverTemp.toStringAsFixed(1)} °C",
-                    onTap: () {},
+                    onTap: () {
+                      _showTemperatureDialog(
+                        "Fever Temperature",
+                        feverTemp,
+                        (value) => setState(() => feverTemp = value),
+                      );
+                    },
                   ),
                   const SizedBox(height: 8),
                   _LabeledField(
@@ -93,14 +213,26 @@ class _SettingsPageState extends State<SettingsPage> {
                         "High fever: above ${highFeverTemp.toStringAsFixed(1)} °C",
                     trailingText:
                         "${highFeverTemp.toStringAsFixed(1)} °C",
-                    onTap: () {},
+                    onTap: () {
+                      _showTemperatureDialog(
+                        "High Fever Temperature",
+                        highFeverTemp,
+                        (value) => setState(() => highFeverTemp = value),
+                      );
+                    },
                   ),
                   const SizedBox(height: 8),
                   _LabeledField(
                     label:
                         "Low temperature: below ${lowTemp.toStringAsFixed(1)} °C",
                     trailingText: "${lowTemp.toStringAsFixed(1)} °C",
-                    onTap: () {},
+                    onTap: () {
+                      _showTemperatureDialog(
+                        "Low Temperature",
+                        lowTemp,
+                        (value) => setState(() => lowTemp = value),
+                      );
+                    },
                   ),
                   const SizedBox(height: 8),
                   ToggleRow(
@@ -121,7 +253,12 @@ class _SettingsPageState extends State<SettingsPage> {
                     label: "Repeat alerts while abnormal",
                     value: repeatAlerts,
                     onTap: () {
-                      // TODO: kies interval
+                      _showDropdownDialog(
+                        "Repeat Alerts",
+                        repeatAlerts,
+                        ["Never", "Every 5 minutes", "Every 15 minutes", "Every 30 minutes", "Every hour"],
+                        (value) => setState(() => repeatAlerts = value),
+                      );
                     },
                   ),
                   const SizedBox(height: 8),
@@ -170,7 +307,11 @@ class _SettingsPageState extends State<SettingsPage> {
                             vertical: 10),
                       ),
                       onPressed: () {
-                        // TODO: assign/unassign sensors
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const SensorAssignmentPage(),
+                          ),
+                        );
                       },
                       child: const Text(
                         "Assign/unassign to children",
@@ -183,7 +324,12 @@ class _SettingsPageState extends State<SettingsPage> {
                     label: "Data storage",
                     value: dataStorage,
                     onTap: () {
-                      // TODO: kies retention
+                      _showDropdownDialog(
+                        "Data Storage",
+                        dataStorage,
+                        ["1 week", "2 weeks", "1 month", "3 months", "6 months", "1 year"],
+                        (value) => setState(() => dataStorage = value),
+                      );
                     },
                   ),
                   const SizedBox(height: 8),
@@ -221,7 +367,12 @@ class _SettingsPageState extends State<SettingsPage> {
                     label: "Font size",
                     value: fontSize,
                     onTap: () {
-                      // TODO: kies font size
+                      _showDropdownDialog(
+                        "Font Size",
+                        fontSize,
+                        ["Small", "Medium", "Large"],
+                        (value) => setState(() => fontSize = value),
+                      );
                     },
                   ),
                 ],
@@ -304,6 +455,9 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
             const SizedBox(height: 12),
+                ],
+              ),
+            ),
           ],
         ),
       ),

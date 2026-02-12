@@ -3,6 +3,9 @@ import "package:feverdream_frontend/widgets/labeled_field.dart";
 import "package:feverdream_frontend/widgets/toggle_row.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/pages/child_profile_page.dart";
+import "package:feverdream_frontend/pages/add_child_profile_screen.dart";
+import "package:feverdream_frontend/pages/settings_page.dart";
+import "package:firebase_auth/firebase_auth.dart";
 
 class ParentProfilePage extends StatefulWidget {
   const ParentProfilePage({super.key});
@@ -23,83 +26,123 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(16),
+      child: Column(
         children: [
-          const SizedBox(height: 4),
-          const Text(
-            "Parent Profile",
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 14,
+          // Header
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            color: const Color(0xFF1E1E1E),
+            child: const Row(
+              children: [
+                Icon(Icons.person, color: Colors.white),
+                SizedBox(width: 8),
+                Text(
+                  "Parent Profile",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 16),
 
-          // Header met avatar
+          const SizedBox(height: 8),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                // Header met avatar
           Container(
             padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             decoration: BoxDecoration(
               color: const Color(0xFF1E1E1E),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 52,
-                  height: 52,
+                  width: 64,
+                  height: 64,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Color(0xFF8EC3FF),
+                    color: Color(0xFFB8D4FF),
                   ),
                   alignment: Alignment.center,
                   child: const Text(
                     "EJ",
                     style: TextStyle(
                       color: Colors.black,
-                      fontSize: 20,
+                      fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                const Expanded(
+                const SizedBox(width: 16),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         "Erika Johnson",
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                      SizedBox(height: 2),
-                      Text(
+                      const SizedBox(height: 4),
+                      const Text(
                         "Mother",
                         style: TextStyle(
-                          color: Colors.white70,
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        "Phone: (123) 456-7890",
+                        style: TextStyle(
+                          color: Color(0xFFFF8EC3),
                           fontSize: 12,
                         ),
                       ),
-                      SizedBox(height: 4),
-                      Text(
-                        "Phone: (123) 456-7890",
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 11,
-                        ),
-                      ),
-                      Text(
+                      const SizedBox(height: 2),
+                      const Text(
                         "Email: erika.j@example.com",
                         style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 11,
+                          color: Color(0xFFFF8EC3),
+                          fontSize: 12,
                         ),
                       ),
                     ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    try {
+                      await FirebaseAuth.instance.signOut();
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Error signing out: $e'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  child: const Text(
+                    "Log Out",
+                    style: TextStyle(
+                      color: Color(0xFFFF8EC3),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -124,17 +167,30 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                     },
                     child: const _ChildCardSmall(
                       name: "Emma",
-                      age: "Age 4",
+                      age: "Age: 4",
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 const Expanded(
-                  child: _ChildCardSmall(name: "Sophia", age: "Age 7"),
+                  child: _ChildCardSmall(name: "Sophia", age: "Age: 7"),
                 ),
                 const SizedBox(width: 8),
                 const Expanded(
-                  child: _ChildCardSmall(name: "Oliver", age: "Age 7"),
+                  child: _ChildCardSmall(name: "Oliver", age: "Age: 7"),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const AddChildProfileScreen(),
+                        ),
+                      );
+                    },
+                    child: const _AddChildCard(),
+                  ),
                 ),
               ],
             ),
@@ -217,6 +273,41 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
           ),
 
           const SizedBox(height: 16),
+
+          // Settings Button
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Colors.white54),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const SettingsPage(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.settings, color: Colors.white),
+              label: const Text(
+                "Settings",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -275,7 +366,7 @@ class _ChildCardSmall extends StatelessWidget {
       padding:
           const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF121212),
+        color: const Color(0xFF2A2A2A),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -292,7 +383,42 @@ class _ChildCardSmall extends StatelessWidget {
           Text(
             age,
             style: const TextStyle(
-              color: Colors.white70,
+              color: Color(0xFFFF8EC3),
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AddChildCard extends StatelessWidget {
+  const _AddChildCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding:
+          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF2A2A2A),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.add,
+            color: Colors.white,
+            size: 20,
+          ),
+          SizedBox(height: 4),
+          Text(
+            "Add\nChild",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white,
               fontSize: 11,
             ),
           ),
@@ -308,16 +434,25 @@ class _AboutMeBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF121212),
-        borderRadius: BorderRadius.circular(10),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: const Text(
-        "Anxious about seizures, needs clear instructions.",
+      child: const TextField(
+        maxLines: 4,
+        decoration: InputDecoration(
+          hintText: "Anxious about seizures, needs clear instructions",
+          hintStyle: TextStyle(
+            color: Colors.black38,
+            fontSize: 13,
+          ),
+          border: InputBorder.none,
+          contentPadding: EdgeInsets.zero,
+        ),
         style: TextStyle(
-          color: Colors.white70,
-          fontSize: 12,
+          color: Colors.black,
+          fontSize: 13,
         ),
       ),
     );
