@@ -22,7 +22,7 @@ enum EventType { medication, seizure, note }
 /// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
 void _openRootHome(BuildContext context, {int index = 0}) {
   Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => const HomeScreen()),
+    MaterialPageRoute(builder: (_) => HomeScreen()),
     (route) => false,
   );
 }
