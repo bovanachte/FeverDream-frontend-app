@@ -156,7 +156,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                     lastUpdated: "12 min ago",
                     temperature: 37.6,
                     trendIcon: Icons.arrow_upward,
-                    isSelected: true,
+                    isSelected: false,
                   ),
                 ),
                 const SizedBox(height: 12),

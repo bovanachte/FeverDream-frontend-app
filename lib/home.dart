@@ -1,4 +1,3 @@
-import "package:feverdream_frontend/pages/add_sensor_screen.dart";
 import "package:feverdream_frontend/pages/fever_monitor.dart";
 import "package:feverdream_frontend/pages/chatbot_page.dart";
 import "package:feverdream_frontend/pages/help_guidance.dart";

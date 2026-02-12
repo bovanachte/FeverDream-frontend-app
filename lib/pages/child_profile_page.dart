@@ -24,7 +24,7 @@ class ChildProfilePage extends StatefulWidget {
 
 class _ChildProfilePageState extends State<ChildProfilePage> {
   // TODO: Replace with actual backend logic later
-  bool hasLinkedSensor = true; // Set to false to see the add sensor button
+  bool hasLinkedSensor = false; // Set to false to see the add sensor button
 
   @override
   Widget build(BuildContext context) {
