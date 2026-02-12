@@ -9,10 +9,10 @@ import "package:flutter/material.dart";
 /// Helper om vanaf subpagina's terug te keren naar het juiste
 /// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
 void _openRootHome(BuildContext context, {int index = 0}) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => const HomeScreen()),
-    (route) => false,
-  );
+  // Navigate to the selected tab first
+  HomeScreen.navigateToTab(index);
+  // Then pop back to the HomeScreen
+  Navigator.of(context).popUntil((route) => route.isFirst);
 }
 class ChatbotPage extends StatefulWidget {
   const ChatbotPage({super.key});
@@ -72,30 +72,51 @@ class _ChatbotPageState extends State<ChatbotPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Disclaimer bovenaan
-            Container(
-              padding: const EdgeInsets.all(12),
-              margin:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E1E1E),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text(
-                "This assistant uses general guidelines and your child's data. "
-                "It does not replace your doctor or emergency services.",
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
+    return SafeArea(
+      child: Column(
+        children: [
+          // Header
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            color: const Color(0xFF1E1E1E),
+            child: const Row(
+              children: [
+                Icon(Icons.chat_rounded, color: Colors.white),
+                SizedBox(width: 8),
+                Text(
+                  "Chatbot",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          // Disclaimer
+          Container(
+            padding: const EdgeInsets.all(12),
+            margin:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1E1E1E),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Text(
+              "This assistant uses general guidelines and your child's data. "
+              "It does not replace your doctor or emergency services.",
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 11,
               ),
             ),
+          ),
 
-            Expanded(
+          Expanded(
               child: ListView.builder(
                 controller: _scrollController,
                 padding:
@@ -223,8 +244,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
             const SizedBox(height: 4),
           ],
         ),
-      ),
-    );
+      );
   }
 }
 
