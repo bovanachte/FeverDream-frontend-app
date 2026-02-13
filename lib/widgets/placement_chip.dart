@@ -5,7 +5,7 @@ class PlacementChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const PlacementChip({
+  const PlacementChip({super.key, 
     required this.label,
     required this.selected,
     required this.onTap,

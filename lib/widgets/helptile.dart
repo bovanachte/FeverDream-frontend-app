@@ -6,7 +6,7 @@ class HelpTile extends StatelessWidget {
   final String title;
   final VoidCallback onTap;
 
-  const HelpTile({
+  const HelpTile({super.key, 
     required this.icon,
     required this.iconColor,
     required this.title,

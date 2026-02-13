@@ -3,7 +3,7 @@ class ChildSection extends StatelessWidget {
   final String title;
   final Widget child;
 
-  const ChildSection({required this.title, required this.child});
+  const ChildSection({super.key, required this.title, required this.child});
 
   @override
   Widget build(BuildContext context) {

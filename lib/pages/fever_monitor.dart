@@ -1,5 +1,4 @@
 import "package:feverdream_frontend/pages/child_sensor_detail.dart";
-import "package:feverdream_frontend/pages/help_guidance.dart";
 import "package:feverdream_frontend/widgets/patient_card.dart";
 import "package:feverdream_frontend/pages/settings_page.dart";
 import "package:flutter/material.dart";

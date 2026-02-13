@@ -5,7 +5,7 @@ class LabeledField extends StatelessWidget {
   final String trailingText;
   final VoidCallback onTap;
 
-  const LabeledField({
+  const LabeledField({super.key, 
     required this.label,
     required this.trailingText,
     required this.onTap,

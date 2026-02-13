@@ -5,7 +5,7 @@ class ToggleRow extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
 
-  const ToggleRow({
+  const ToggleRow({super.key, 
     required this.label,
     required this.value,
     required this.onChanged,
@@ -26,7 +26,7 @@ class ToggleRow extends StatelessWidget {
         ),
         Switch(
           value: value,
-          activeColor: const Color(0xFFFFC1E5),
+          activeThumbColor: const Color(0xFFFFC1E5),
           onChanged: onChanged,
         ),
       ],

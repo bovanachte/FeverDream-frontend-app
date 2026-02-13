@@ -5,7 +5,7 @@ class DropdownRow extends StatelessWidget {
   final String value;
   final VoidCallback onTap;
 
-  const DropdownRow({
+  const DropdownRow({super.key, 
     required this.label,
     required this.value,
     required this.onTap,

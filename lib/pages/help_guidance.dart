@@ -1,5 +1,4 @@
 import "package:flutter/material.dart";
-import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
 
 /// ----------------------------------------------

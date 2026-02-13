@@ -4,7 +4,7 @@ class StepHeader extends StatelessWidget {
   final String number;
   final String title;
 
-  const StepHeader({required this.number, required this.title});
+  const StepHeader({super.key, required this.number, required this.title});
 
   @override
   Widget build(BuildContext context) {

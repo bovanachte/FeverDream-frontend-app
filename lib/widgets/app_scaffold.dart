@@ -26,9 +26,9 @@ class AppScaffoldWithNav extends StatelessWidget {
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
           // Define text style based on the state (selected vs unselected)
-          labelTextStyle: MaterialStateProperty.resolveWith<TextStyle>(
-            (Set<MaterialState> states) {
-              if (states.contains(MaterialState.selected)) {
+          labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>(
+            (Set<WidgetState> states) {
+              if (states.contains(WidgetState.selected)) {
                 // Selected Text Color (Pink)
                 return const TextStyle(
                   color: Color(0xFFFF4FD8), 

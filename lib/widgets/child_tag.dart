@@ -3,7 +3,7 @@ import "package:flutter/material.dart";
 class ChildTag extends StatelessWidget {
   final String label;
 
-  const ChildTag({required this.label});
+  const ChildTag({super.key, required this.label});
 
   @override
   Widget build(BuildContext context) {

@@ -5,7 +5,7 @@ class SuggestionChip extends StatelessWidget {
   final Color? color;
   final VoidCallback onTap;
 
-  const SuggestionChip({
+  const SuggestionChip({super.key, 
     required this.label,
     this.color,
     required this.onTap,

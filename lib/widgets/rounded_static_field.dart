@@ -3,7 +3,7 @@ import "package:flutter/material.dart";
 class RoundedStaticField extends StatelessWidget {
   final String text;
 
-  const RoundedStaticField({required this.text});
+  const RoundedStaticField({super.key, required this.text});
 
   @override
   Widget build(BuildContext context) {

@@ -3,7 +3,7 @@ import "package:flutter/material.dart";
 class BulletText extends StatelessWidget {
   final String text;
 
-  const BulletText({required this.text});
+  const BulletText({super.key, required this.text});
 
   @override
   Widget build(BuildContext context) {
