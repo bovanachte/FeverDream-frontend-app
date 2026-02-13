@@ -1,5 +1,6 @@
 import 'package:feverdream_frontend/pages/signup_page.dart';
 import 'package:feverdream_frontend/pages/forgot_password_page.dart';
+import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:feverdream_frontend/widgets/big_button.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -56,15 +57,18 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF1A1A2E),
-              Color(0xFF0F0F1E),
+              c.loginGradientTop,
+              c.loginGradientBottom,
             ],
           ),
         ),
@@ -90,8 +94,8 @@ class _LoginPageState extends State<LoginPage> {
                       Container(
                         width: 40,
                         height: 40,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
+                        decoration: BoxDecoration(
+                          color: isDark ? Colors.white : Colors.white,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -101,12 +105,12 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'Fever',
                         style: TextStyle(
                           fontSize: 42,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: isDark ? Colors.white : c.textPrimary,
                           letterSpacing: 1.2,
                         ),
                       ),
@@ -119,12 +123,14 @@ class _LoginPageState extends State<LoginPage> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: isDark ? Colors.white : c.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Email',
-                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                      hintStyle: TextStyle(color: c.textTertiary),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.1),
+                      fillColor: isDark
+                          ? Colors.white.withValues(alpha: 0.1)
+                          : Colors.white.withValues(alpha: 0.7),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 18,
@@ -139,8 +145,8 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(28),
-                        borderSide: const BorderSide(
-                          color: Color(0xFFFF4FD8),
+                        borderSide: BorderSide(
+                          color: c.accentPink,
                           width: 2,
                         ),
                       ),
@@ -162,12 +168,14 @@ class _LoginPageState extends State<LoginPage> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: isDark ? Colors.white : c.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Password',
-                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                      hintStyle: TextStyle(color: c.textTertiary),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.1),
+                      fillColor: isDark
+                          ? Colors.white.withValues(alpha: 0.1)
+                          : Colors.white.withValues(alpha: 0.7),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 18,
@@ -182,8 +190,8 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(28),
-                        borderSide: const BorderSide(
-                          color: Color(0xFFFF4FD8),
+                        borderSide: BorderSide(
+                          color: c.accentPink,
                           width: 2,
                         ),
                       ),
@@ -203,16 +211,15 @@ class _LoginPageState extends State<LoginPage> {
                     width: double.infinity,
                     height: 56,
                     child: _isLoading
-                        ? const Center(
+                        ? Center(
                             child: CircularProgressIndicator(
-                              color: Color(0xFF5DD3F3),
+                              color: c.progressIndicator,
                             ),
                           )
                         : BigButton(
                             onPressed: _login,
-                            text: 
-                              'Login',
-                            backgroundColor: Color(0xFFFFC1E5),
+                            text: 'Login',
+                            backgroundColor: c.buttonPink,
                           ),
                   ),
 
@@ -231,7 +238,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         );
                       },
-                      backgroundColor: const Color(0xFF8EC3FF),
+                      backgroundColor: c.buttonBlue,
                     ),
                   ),
 
@@ -247,10 +254,10 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       );
                     },
-                    child: const Text(
+                    child: Text(
                       'Forgot Password?',
                       style: TextStyle(
-                        color: Color(0xFF4FC3F7),
+                        color: c.linkCyan,
                         fontSize: 16,
                       ),
                     ),
@@ -266,7 +273,7 @@ class _LoginPageState extends State<LoginPage> {
                     child: Text(
                       'Privacy Policy',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.6),
+                        color: c.textTertiary,
                         fontSize: 14,
                       ),
                     ),

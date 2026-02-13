@@ -1,5 +1,6 @@
 import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/widgets/suggestion_chip.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 /// ----------------------------------------------
@@ -7,7 +8,7 @@ import "package:flutter/material.dart";
 /// ----------------------------------------------
 
 /// Helper om vanaf subpagina's terug te keren naar het juiste
-/// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
+/// bottom-nav-item: bouwt gewoon opnieuw een HomeScreen.
 void _openRootHome(BuildContext context, {int index = 0}) {
   // Navigate to the selected tab first
   HomeScreen.navigateToTab(index);
@@ -72,21 +73,22 @@ class _ChatbotPageState extends State<ChatbotPage> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return SafeArea(
       child: Column(
         children: [
           // Header
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-            color: const Color(0xFF1E1E1E),
-            child: const Row(
+            color: c.headerBackground,
+            child: Row(
               children: [
-                Icon(Icons.chat_rounded, color: Colors.white),
-                SizedBox(width: 8),
+                Icon(Icons.chat_rounded, color: c.textPrimary),
+                const SizedBox(width: 8),
                 Text(
                   "Chatbot",
                   style: TextStyle(
-                    color: Colors.white,
+                    color: c.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
@@ -103,14 +105,14 @@ class _ChatbotPageState extends State<ChatbotPage> {
             margin:
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
+              color: c.cardBackground,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Text(
+            child: Text(
               "This assistant uses general guidelines and your child's data. "
               "It does not replace your doctor or emergency services.",
               style: TextStyle(
-                color: Colors.white70,
+                color: c.textSecondary,
                 fontSize: 11,
               ),
             ),
@@ -138,14 +140,14 @@ class _ChatbotPageState extends State<ChatbotPage> {
                       ),
                       decoration: BoxDecoration(
                         color: isUser
-                            ? const Color(0xFF8EC3FF)
-                            : const Color(0xFF1E1E1E),
+                            ? c.buttonBlue
+                            : c.cardBackground,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(
                         msg.text,
                         style: TextStyle(
-                          color: isUser ? Colors.black : Colors.white,
+                          color: isUser ? Colors.black : c.textPrimary,
                           fontSize: 13,
                         ),
                       ),
@@ -173,7 +175,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   ),
                   SuggestionChip(
                     label: "When to give medication?",
-                    color: const Color(0xFFFFC1E5),
+                    color: c.buttonPink,
                     onTap: () {
                       _controller.text = "When to give medication?";
                       _sendMessage();
@@ -188,7 +190,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   ),
                   SuggestionChip(
                     label: "Explain this graph",
-                    color: const Color(0xFFFFC1E5),
+                    color: c.buttonPink,
                     onTap: () {
                       _controller.text = "Explain this graph";
                       _sendMessage();
@@ -207,16 +209,16 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   Expanded(
                     child: TextField(
                       controller: _controller,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: c.textPrimary),
                       onSubmitted: (_) => _sendMessage(),
                       decoration: InputDecoration(
                         hintText: "Type your message...",
-                        hintStyle: const TextStyle(
-                          color: Colors.white54,
+                        hintStyle: TextStyle(
+                          color: c.textTertiary,
                           fontSize: 13,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFF1E1E1E),
+                        fillColor: c.cardBackground,
                         contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 10),
                         enabledBorder: OutlineInputBorder(
@@ -225,8 +227,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFFFC1E5),
+                          borderSide: BorderSide(
+                            color: c.buttonPink,
                           ),
                         ),
                       ),
@@ -234,8 +236,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   ),
                   const SizedBox(width: 8),
                   IconButton(
-                    icon: const Icon(Icons.send,
-                        color: Color(0xFFFFC1E5)),
+                    icon: Icon(Icons.send,
+                        color: c.buttonPink),
                     onPressed: _sendMessage,
                   ),
                 ],
@@ -247,5 +249,3 @@ class _ChatbotPageState extends State<ChatbotPage> {
       );
   }
 }
-
-

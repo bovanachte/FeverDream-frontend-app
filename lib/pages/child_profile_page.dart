@@ -5,9 +5,10 @@ import "package:feverdream_frontend/pages/sensor_details_page.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 
 /// Helper om vanaf subpagina's terug te keren naar het juiste
-/// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
+/// bottom-nav-item: bouwt gewoon opnieuw een HomeScreen.
 void _openRootHome(BuildContext context, {int index = 0}) {
   // Navigate to the selected tab first
   HomeScreen.navigateToTab(index);
@@ -24,10 +25,11 @@ class ChildProfilePage extends StatefulWidget {
 
 class _ChildProfilePageState extends State<ChildProfilePage> {
   // TODO: Replace with actual backend logic later
-  bool hasLinkedSensor = false; // Set to false to see the add sensor button
+  bool hasLinkedSensor = true; // Set to false to see the add sensor button
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return AppScaffoldWithNav(
       selectedIndex: 0,
       onDestinationSelected: (i) => _openRootHome(context, index: i),
@@ -37,18 +39,18 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
             // Header
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: const Color(0xFF1E1E1E),
+              color: c.headerBackground,
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    icon: Icon(Icons.arrow_back, color: c.textPrimary),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     "Child Profile",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
@@ -67,7 +69,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E1E1E),
+                color: c.cardBackground,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -82,27 +84,27 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     "Emma Johnson",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     "Code: emmaJohnson_189118919",
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: c.textSecondary,
                       fontSize: 13,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     "Age: 4 years | Weight: 16 kg",
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: c.textSecondary,
                       fontSize: 13,
                     ),
                   ),
@@ -151,7 +153,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF8EC3FF),
+                  backgroundColor: c.buttonBlue,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24),
                   ),
@@ -180,24 +182,24 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                 spacing: 16,
                 runSpacing: 8,
                 children: [
-                  const Text(
+                  Text(
                     "Fever Days: 3",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 13,
                     ),
                   ),
-                  const Text(
+                  Text(
                     "Seizures: 1",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 13,
                     ),
                   ),
-                  const Text(
+                  Text(
                     "Medication Doses: 5",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 13,
                     ),
                   ),
@@ -212,7 +214,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
               title: "Linked Accounts",
               child: Row(
                 children: [
-                  _buildAccountCircle("EJ", const Color(0xFFFFC1E5)),
+                  _buildAccountCircle("EJ", c.buttonPink),
                   const SizedBox(width: 12),
                   _buildAccountCircle("AJ", const Color(0xFFB8D4FF)),
                 ],
@@ -297,6 +299,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
 
   // Helper method for fever profile items with icons
   Widget _buildFeverProfileItem(IconData icon, String text) {
+    final c = AppColors.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -309,8 +312,8 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: c.textPrimary,
               fontSize: 13,
             ),
           ),
@@ -340,9 +343,3 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
     );
   }
 }
-
-
-
-
-
-

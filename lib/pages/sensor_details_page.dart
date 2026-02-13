@@ -1,6 +1,7 @@
 import "package:feverdream_frontend/home.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 
 /// Helper to navigate back to HomeScreen
 void _openRootHome(BuildContext context, {int index = 0}) {
@@ -15,6 +16,7 @@ class SensorDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return AppScaffoldWithNav(
       selectedIndex: 0,
       onDestinationSelected: (i) => _openRootHome(context, index: i),
@@ -24,18 +26,18 @@ class SensorDetailsPage extends StatelessWidget {
             // Header
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: const Color(0xFF1E1E1E),
+              color: c.headerBackground,
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    icon: Icon(Icons.arrow_back, color: c.textPrimary),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     "Sensor Details",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
@@ -53,16 +55,16 @@ class SensorDetailsPage extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2A2A2A),
+                      color: c.inputFieldBackground,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           "Temperature Sensor",
                           style: TextStyle(
-                            color: Colors.white,
+                            color: c.textPrimary,
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                           ),
@@ -76,10 +78,10 @@ class SensorDetailsPage extends StatelessWidget {
                               size: 28,
                             ),
                             const SizedBox(width: 8),
-                            const Text(
+                            Text(
                               "Battery: 75%",
                               style: TextStyle(
-                                color: Colors.white,
+                                color: c.textPrimary,
                                 fontSize: 16,
                               ),
                             ),
@@ -123,7 +125,7 @@ class SensorDetailsPage extends StatelessWidget {
                               child: Container(
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFFC1E5),
+                                  color: c.buttonPink,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Column(
@@ -161,26 +163,26 @@ class SensorDetailsPage extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2A2A2A),
+                      color: c.inputFieldBackground,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           "Sensor Data",
                           style: TextStyle(
-                            color: Colors.white,
+                            color: c.textPrimary,
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 16),
-                        _buildDataRow("Average Temp:", "36.8°C"),
+                        _buildDataRow("Average Temp:", "36.8°C", c),
                         const SizedBox(height: 12),
-                        _buildDataRow("Max Temp:", "38.2°C"),
+                        _buildDataRow("Max Temp:", "38.2°C", c),
                         const SizedBox(height: 12),
-                        _buildDataRow("Min Temp:", "36.0°C"),
+                        _buildDataRow("Min Temp:", "36.0°C", c),
                       ],
                     ),
                   ),
@@ -193,21 +195,21 @@ class SensorDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildDataRow(String label, String value) {
+  Widget _buildDataRow(String label, String value, AppColors c) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Colors.white70,
+          style: TextStyle(
+            color: c.textSecondary,
             fontSize: 16,
           ),
         ),
         Text(
           value,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: c.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),

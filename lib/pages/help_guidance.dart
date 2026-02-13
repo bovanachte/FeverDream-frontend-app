@@ -1,10 +1,11 @@
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 
 /// ----------------------------------------------
 /// HELP & GUIDANCE PAGE  (via ?-icon op Home)
 /// ----------------------------------------------
-/// 
+///
 
 class HelpGuidancePage extends StatefulWidget {
   const HelpGuidancePage({super.key});
@@ -18,21 +19,22 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return SafeArea(
       child: Column(
         children: [
           // Header
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-            color: const Color(0xFF1E1E1E),
-            child: const Row(
+            color: c.headerBackground,
+            child: Row(
               children: [
-                Icon(Icons.help_outline, color: Colors.white),
-                SizedBox(width: 8),
+                Icon(Icons.help_outline, color: c.textPrimary),
+                const SizedBox(width: 8),
                 Text(
                   "Help & Guidance",
                   style: TextStyle(
-                    color: Colors.white,
+                    color: c.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
@@ -50,14 +52,14 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E1E1E),
+                color: c.cardBackground,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text(
+              child: Text(
                 "This app helps you track fever and seizures. "
                 "It does not replace your doctor or emergency services.",
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: c.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -108,7 +110,7 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF8EC3FF),
+                  backgroundColor: c.buttonBlue,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24),
                   ),
@@ -156,6 +158,7 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
     required String title,
     required String content,
   }) {
+    final c = AppColors.of(context);
     final isExpanded = _expandedTileIndex == index;
 
     return GestureDetector(
@@ -168,7 +171,7 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
         duration: const Duration(milliseconds: 300),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF2A2A2A),
+          color: c.inputFieldBackground,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -181,8 +184,8 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: c.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
                     ),
@@ -190,7 +193,7 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
                 ),
                 Icon(
                   isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                  color: Colors.white70,
+                  color: c.textSecondary,
                 ),
               ],
             ),
@@ -198,8 +201,8 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
               const SizedBox(height: 12),
               Text(
                 content,
-                style: const TextStyle(
-                  color: Colors.white70,
+                style: TextStyle(
+                  color: c.textSecondary,
                   fontSize: 13,
                   height: 1.5,
                 ),
@@ -211,4 +214,3 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
     );
   }
 }
-

@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 class BulletText extends StatelessWidget {
@@ -7,21 +8,22 @@ class BulletText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           "• ",
           style: TextStyle(
-            color: Colors.white70,
+            color: c.textSecondary,
             fontSize: 13,
           ),
         ),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              color: Colors.white70,
+            style: TextStyle(
+              color: c.textSecondary,
               fontSize: 13,
             ),
           ),

@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 /// ----------------------------------------------
 /// HERBRUIKBARE SCAFFOLD MET NAVBAR
@@ -18,8 +19,9 @@ class AppScaffoldWithNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF121212),
+      backgroundColor: c.scaffoldBackground,
       body: body,
       floatingActionButton: floatingActionButton,
       // Wrap NavigationBar in a Theme to override text colors
@@ -30,46 +32,46 @@ class AppScaffoldWithNav extends StatelessWidget {
             (Set<WidgetState> states) {
               if (states.contains(WidgetState.selected)) {
                 // Selected Text Color (Pink)
-                return const TextStyle(
-                  color: Color(0xFFFF4FD8), 
-                  fontSize: 12, 
+                return TextStyle(
+                  color: c.accentPink,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 );
               }
-              // Unselected Text Color (White/Grey)
-              return const TextStyle(
-                color: Colors.white70, 
-                fontSize: 12, 
+              // Unselected Text Color
+              return TextStyle(
+                color: c.textSecondary,
+                fontSize: 12,
                 fontWeight: FontWeight.normal,
               );
             },
           ),
         ),
         child: NavigationBar(
-          backgroundColor: const Color(0xFF1E1E1E),
+          backgroundColor: c.navBarBackground,
           selectedIndex: selectedIndex,
           indicatorColor: Colors.transparent,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           onDestinationSelected: onDestinationSelected,
-          destinations: const [
+          destinations: [
             NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home, color: Color(0xFFFF4FD8)),
+              icon: Icon(Icons.home_outlined, color: c.textSecondary),
+              selectedIcon: Icon(Icons.home, color: c.accentPink),
               label: "Home",
             ),
             NavigationDestination(
-              icon: Icon(Icons.question_mark_rounded),
-              selectedIcon: Icon(Icons.question_mark_rounded, color: Color(0xFFFF4FD8)),
+              icon: Icon(Icons.question_mark_rounded, color: c.textSecondary),
+              selectedIcon: Icon(Icons.question_mark_rounded, color: c.accentPink),
               label: "Help",
             ),
             NavigationDestination(
-              icon: Icon(Icons.chat_rounded),
-              selectedIcon: Icon(Icons.chat_rounded, color: Color(0xFFFF4FD8)),
+              icon: Icon(Icons.chat_rounded, color: c.textSecondary),
+              selectedIcon: Icon(Icons.chat_rounded, color: c.accentPink),
               label: "Chatbot",
             ),
             NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person, color: Color(0xFFFF4FD8)),
+              icon: Icon(Icons.person_outline, color: c.textSecondary),
+              selectedIcon: Icon(Icons.person, color: c.accentPink),
               label: "Profile",
             ),
           ],

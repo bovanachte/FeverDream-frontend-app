@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 
 class SensorAssignmentPage extends StatefulWidget {
   const SensorAssignmentPage({super.key});
@@ -28,85 +29,89 @@ class _SensorAssignmentPageState extends State<SensorAssignmentPage> {
   void _showAssignmentDialog(String sensorId) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        title: Text(
-          "Assign $sensorId",
-          style: const TextStyle(color: Colors.white),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Unassign option
-            ListTile(
-              title: const Text(
-                "Unassigned",
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-              trailing: sensorAssignments[sensorId] == null
-                  ? const Icon(Icons.check, color: Color(0xFF8EC3FF))
-                  : null,
-              onTap: () {
-                setState(() {
-                  sensorAssignments[sensorId] = null;
-                });
-                Navigator.pop(context);
-              },
-            ),
-            const Divider(color: Colors.white24),
-            // Children options
-            ...children.map((child) {
-              final isAssigned = sensorAssignments[sensorId] == child;
-              return ListTile(
+      builder: (context) {
+        final c = AppColors.of(context);
+        return AlertDialog(
+          backgroundColor: c.cardBackground,
+          title: Text(
+            "Assign $sensorId",
+            style: TextStyle(color: c.textPrimary),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Unassign option
+              ListTile(
                 title: Text(
-                  child,
+                  "Unassigned",
                   style: TextStyle(
-                    color: isAssigned ? const Color(0xFF8EC3FF) : Colors.white,
-                    fontWeight: isAssigned ? FontWeight.bold : FontWeight.normal,
+                    color: c.textSecondary,
+                    fontStyle: FontStyle.italic,
                   ),
                 ),
-                trailing: isAssigned
-                    ? const Icon(Icons.check, color: Color(0xFF8EC3FF))
+                trailing: sensorAssignments[sensorId] == null
+                    ? Icon(Icons.check, color: c.buttonBlue)
                     : null,
                 onTap: () {
                   setState(() {
-                    sensorAssignments[sensorId] = child;
+                    sensorAssignments[sensorId] = null;
                   });
                   Navigator.pop(context);
                 },
-              );
-            }),
-          ],
-        ),
-      ),
+              ),
+              const Divider(color: Colors.white24),
+              // Children options
+              ...children.map((child) {
+                final isAssigned = sensorAssignments[sensorId] == child;
+                return ListTile(
+                  title: Text(
+                    child,
+                    style: TextStyle(
+                      color: isAssigned ? c.buttonBlue : c.textPrimary,
+                      fontWeight: isAssigned ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                  trailing: isAssigned
+                      ? Icon(Icons.check, color: c.buttonBlue)
+                      : null,
+                  onTap: () {
+                    setState(() {
+                      sensorAssignments[sensorId] = child;
+                    });
+                    Navigator.pop(context);
+                  },
+                );
+              }),
+            ],
+          ),
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF121212),
+      backgroundColor: c.scaffoldBackground,
       body: SafeArea(
         child: Column(
           children: [
             // Header
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: const Color(0xFF1E1E1E),
+              color: c.headerBackground,
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    icon: Icon(Icons.arrow_back, color: c.textPrimary),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     "Sensor Assignment",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
@@ -122,13 +127,13 @@ class _SensorAssignmentPageState extends State<SensorAssignmentPage> {
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E1E1E),
+                color: c.cardBackground,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text(
+              child: Text(
                 "Tap on a sensor to assign or unassign it to a child.",
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: c.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -149,7 +154,7 @@ class _SensorAssignmentPageState extends State<SensorAssignmentPage> {
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E1E),
+                      color: c.cardBackground,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: ListTile(
@@ -159,13 +164,13 @@ class _SensorAssignmentPageState extends State<SensorAssignmentPage> {
                       ),
                       leading: Icon(
                         Icons.sensors,
-                        color: isOnline ? const Color(0xFF8EC3FF) : Colors.white30,
+                        color: isOnline ? c.buttonBlue : Colors.white30,
                         size: 32,
                       ),
                       title: Text(
                         sensorId,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: c.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -177,7 +182,7 @@ class _SensorAssignmentPageState extends State<SensorAssignmentPage> {
                           Text(
                             "${info["status"]} • Battery: $battery%",
                             style: TextStyle(
-                              color: isOnline ? Colors.white70 : Colors.white30,
+                              color: isOnline ? c.textSecondary : Colors.white30,
                               fontSize: 12,
                             ),
                           ),
@@ -199,7 +204,7 @@ class _SensorAssignmentPageState extends State<SensorAssignmentPage> {
                         ],
                       ),
                       trailing: IconButton(
-                        icon: const Icon(Icons.edit, color: Color(0xFF8EC3FF)),
+                        icon: Icon(Icons.edit, color: c.buttonBlue),
                         onPressed: () => _showAssignmentDialog(sensorId),
                       ),
                     ),

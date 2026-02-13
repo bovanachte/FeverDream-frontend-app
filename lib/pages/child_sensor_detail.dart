@@ -4,6 +4,7 @@ import "package:feverdream_frontend/pages/child_profile_page.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/widgets/info_card.dart";
 import "package:feverdream_frontend/widgets/range_chip.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 /// ----------------------------------------------
@@ -31,6 +32,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return AppScaffoldWithNav(
       selectedIndex: 0,
       onDestinationSelected: (i) => _openRootHome(context, index: i),
@@ -40,18 +42,18 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
             // Header
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: const Color(0xFF1E1E1E),
+              color: c.headerBackground,
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    icon: Icon(Icons.arrow_back, color: c.textPrimary),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     "Child Sensor Detail",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
@@ -67,28 +69,28 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                   // Header card
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E1E),
+                      color: c.cardBackground,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        const Column(
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               "Emma Johnson",
                               style: TextStyle(
-                                color: Colors.white,
+                                color: c.textPrimary,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Text(
                               "Age 4 · Romper: Torso",
                               style: TextStyle(
-                                color: Colors.white70,
+                                color: c.textSecondary,
                                 fontSize: 12,
                               ),
                             ),
@@ -116,26 +118,26 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                   // Temperature big card
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E1E),
+                      color: c.cardBackground,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     padding: const EdgeInsets.symmetric(
                         vertical: 24, horizontal: 16),
-                    child: const Column(
+                    child: Column(
                       children: [
                         Text(
                           "37.6°C",
                           style: TextStyle(
-                            color: Colors.white,
+                            color: c.textPrimary,
                             fontSize: 32,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
                           "Rising slowly",
                           style: TextStyle(
-                            color: Colors.white70,
+                            color: c.textSecondary,
                             fontSize: 14,
                           ),
                         ),
@@ -147,7 +149,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                   // Graph placeholder
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E1E),
+                      color: c.cardBackground,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     padding: const EdgeInsets.all(16),
@@ -216,12 +218,11 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
 
                   Row(
                     children: [
-                      // Child profile button – OP JUISTE PLEK GEKOPPELD
+                      // Child profile button
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                const Color(0xFFFF4FD8),
+                            backgroundColor: c.accentPink,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(24),
                             ),
@@ -247,8 +248,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                const Color(0xFFFFC1E5),
+                            backgroundColor: c.buttonPink,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(24),
                             ),

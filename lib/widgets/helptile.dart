@@ -1,3 +1,4 @@
+import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class HelpTile extends StatelessWidget {
@@ -6,7 +7,7 @@ class HelpTile extends StatelessWidget {
   final String title;
   final VoidCallback onTap;
 
-  const HelpTile({super.key, 
+  const HelpTile({super.key,
     required this.icon,
     required this.iconColor,
     required this.title,
@@ -15,13 +16,14 @@ class HelpTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E1E1E),
+          color: c.cardBackground,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -35,14 +37,14 @@ class HelpTile extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: c.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
               ),
             ),
-            const Icon(Icons.chevron_right, color: Colors.white70),
+            Icon(Icons.chevron_right, color: c.textSecondary),
           ],
         ),
       ),

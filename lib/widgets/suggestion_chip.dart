@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 class SuggestionChip extends StatelessWidget {
@@ -5,7 +6,7 @@ class SuggestionChip extends StatelessWidget {
   final Color? color;
   final VoidCallback onTap;
 
-  const SuggestionChip({super.key, 
+  const SuggestionChip({super.key,
     required this.label,
     this.color,
     required this.onTap,
@@ -13,7 +14,8 @@ class SuggestionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = color ?? const Color(0xFF8EC3FF);
+    final c = AppColors.of(context);
+    final bg = color ?? c.buttonBlue;
 
     return GestureDetector(
       onTap: onTap,

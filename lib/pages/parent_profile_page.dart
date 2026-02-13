@@ -5,6 +5,7 @@ import "package:flutter/material.dart";
 import "package:feverdream_frontend/pages/child_profile_page.dart";
 import "package:feverdream_frontend/pages/add_child_profile_screen.dart";
 import "package:feverdream_frontend/pages/settings_page.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:firebase_auth/firebase_auth.dart";
 
 class ParentProfilePage extends StatefulWidget {
@@ -25,21 +26,22 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return SafeArea(
       child: Column(
         children: [
           // Header
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-            color: const Color(0xFF1E1E1E),
-            child: const Row(
+            color: c.headerBackground,
+            child: Row(
               children: [
-                Icon(Icons.person, color: Colors.white),
-                SizedBox(width: 8),
+                Icon(Icons.person, color: c.textPrimary),
+                const SizedBox(width: 8),
                 Text(
                   "Parent Profile",
                   style: TextStyle(
-                    color: Colors.white,
+                    color: c.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
@@ -58,7 +60,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
             padding:
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
+              color: c.cardBackground,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -86,19 +88,19 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         "Erika Johnson",
                         style: TextStyle(
-                          color: Colors.white,
+                          color: c.textPrimary,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         "Mother",
                         style: TextStyle(
-                          color: Colors.white,
+                          color: c.textPrimary,
                           fontSize: 13,
                         ),
                       ),
@@ -279,7 +281,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
             width: double.infinity,
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Colors.white54),
+                side: BorderSide(color: c.textTertiary),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -292,11 +294,11 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                   ),
                 );
               },
-              icon: const Icon(Icons.settings, color: Colors.white),
-              label: const Text(
+              icon: Icon(Icons.settings, color: c.textPrimary),
+              label: Text(
                 "Settings",
                 style: TextStyle(
-                  color: Colors.white,
+                  color: c.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                 ),
@@ -325,11 +327,12 @@ class _ParentSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Container(
       padding:
           const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: c.cardBackground,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -337,8 +340,8 @@ class _ParentSection extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: c.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -362,19 +365,20 @@ class _ChildCardSmall extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Container(
       padding:
           const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF2A2A2A),
+        color: c.inputFieldBackground,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
         children: [
           Text(
             name,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: c.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -398,27 +402,28 @@ class _AddChildCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Container(
       padding:
           const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF2A2A2A),
+        color: c.inputFieldBackground,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: const Column(
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.add,
-            color: Colors.white,
+            color: c.textPrimary,
             size: 20,
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
             "Add\nChild",
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white,
+              color: c.textPrimary,
               fontSize: 11,
             ),
           ),
@@ -459,9 +464,4 @@ class _AboutMeBox extends StatelessWidget {
   }
 }
 
-/// Helpers – eventueel delen met Settings‑pagina
-
-
-
-
-
+/// Helpers – eventueel delen met Settings-pagina

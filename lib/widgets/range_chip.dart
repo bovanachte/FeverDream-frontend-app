@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 /// ----------------------------------------------
@@ -17,6 +18,7 @@ class RangeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -28,7 +30,7 @@ class RangeChip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.orange : Colors.white70,
+            color: selected ? Colors.orange : c.textSecondary,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             fontSize: 12,
           ),

@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 class InfoCard extends StatelessWidget {
@@ -14,12 +15,12 @@ class InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = const Color(0xFF1E1E1E);
-    final iconColor = color ?? Colors.white70;
+    final c = AppColors.of(context);
+    final iconColor = color ?? c.textSecondary;
 
     return Container(
       decoration: BoxDecoration(
-        color: bg,
+        color: c.cardBackground,
         borderRadius: BorderRadius.circular(12),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -30,8 +31,8 @@ class InfoCard extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: c.textPrimary,
                 fontSize: 13,
               ),
             ),

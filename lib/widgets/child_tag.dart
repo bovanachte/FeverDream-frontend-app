@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 class ChildTag extends StatelessWidget {
@@ -7,11 +8,12 @@ class ChildTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Container(
       padding:
           const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFC1E5),
+        color: c.buttonPink,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(

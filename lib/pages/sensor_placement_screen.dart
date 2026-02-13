@@ -1,5 +1,6 @@
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 /// Helper to navigate back to root home
@@ -23,6 +24,7 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return AppScaffoldWithNav(
       selectedIndex: 1, // "Add" tab
       onDestinationSelected: (i) => _openRootHome(context, index: i),
@@ -33,18 +35,18 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
             // Header
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: const Color(0xFF1E1E1E),
+              color: c.headerBackground,
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    icon: Icon(Icons.arrow_back, color: c.textPrimary),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     "Placement",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
@@ -65,7 +67,7 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E1E1E),
+                          color: c.cardBackground,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Column(
@@ -75,10 +77,10 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
+                                Text(
                                   "2. Placement",
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: c.textPrimary,
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -86,9 +88,9 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
                                 Container(
                                   width: 24,
                                   height: 24,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: Color(0xFFFFC1E5),
+                                    color: c.buttonPink,
                                   ),
                                   child: const Icon(
                                     Icons.check,
@@ -109,14 +111,12 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
                                   child: Image.asset(
                                     "assets/images/baby_placement.png",
                                     fit: BoxFit.contain,
-                                    // If you need to tint the image to grey/white, uncomment below:
-                                    // color: Colors.white38, 
                                   ),
                                 ),
                               ),
                             ),
                             // --- IMAGE REPLACEMENT END ---
-                            
+
                             const SizedBox(height: 20),
 
                             // Placement Selection Buttons
@@ -137,16 +137,16 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
                               children: [
                                 Switch(
                                   value: _seizureDetection,
-                                  activeTrackColor: const Color(0xFFFFC1E5),
+                                  activeTrackColor: c.buttonPink,
                                   onChanged: (val) =>
                                       setState(() => _seizureDetection = val),
                                 ),
                                 const SizedBox(width: 8),
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     "Use this sensor for seizure motion detection\n(24/7 monitoring)",
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: c.textPrimary,
                                       fontSize: 12,
                                     ),
                                   ),
@@ -156,10 +156,10 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
                             const SizedBox(height: 20),
 
                             // Disclaimer
-                            const Text(
+                            Text(
                               "This app supports parents, but does not replace emergency medical care.",
                               style: TextStyle(
-                                color: Colors.white,
+                                color: c.textPrimary,
                                 fontSize: 11,
                               ),
                               textAlign: TextAlign.center,
@@ -171,7 +171,7 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
                               width: double.infinity,
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFFFC1E5),
+                                  backgroundColor: c.buttonPink,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(24),
                                   ),
@@ -206,19 +206,20 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
   }
 
   Widget _buildPlacementButton(String label) {
+    final c = AppColors.of(context);
     final isSelected = _placement == label;
     return GestureDetector(
       onTap: () => setState(() => _placement = label),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFB8D4FF) : const Color(0xFF2A2A2A),
+          color: isSelected ? const Color(0xFFB8D4FF) : c.inputFieldBackground,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.black : Colors.white,
+            color: isSelected ? Colors.black : c.textPrimary,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),

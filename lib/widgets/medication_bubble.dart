@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 class MedicationBubble extends StatelessWidget {
@@ -14,7 +15,8 @@ class MedicationBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = selected ? const Color(0xFF8EC3FF) : const Color(0xFF476B8E);
+    final c = AppColors.of(context);
+    final bg = selected ? c.buttonBlue : c.medicationBubble;
 
     return GestureDetector(
       onTap: onTap,

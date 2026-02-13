@@ -1,3 +1,5 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
+import "package:feverdream_frontend/theme/theme_notifier.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/toggle_row.dart";
 import "package:flutter/material.dart";
@@ -41,8 +43,6 @@ class _SettingsPageState extends State<SettingsPage> {
   String dataStorage = "1 week";
   bool backupToCloud = true;
 
-  bool darkMode = true;
-  bool followSystemTheme = false;
   String fontSize = "Small";
 
   bool useAiDetection = true;
@@ -50,29 +50,30 @@ class _SettingsPageState extends State<SettingsPage> {
 
   // Show temperature input dialog
   Future<void> _showTemperatureDialog(String title, double currentValue, Function(double) onSave) async {
+    final c = AppColors.of(context);
     final controller = TextEditingController(text: currentValue.toStringAsFixed(1));
 
     return showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: c.dialogBackground,
         title: Text(
           title,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: c.textPrimary),
         ),
         content: TextField(
           controller: controller,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: c.textPrimary),
           decoration: InputDecoration(
             suffixText: "°C",
-            suffixStyle: const TextStyle(color: Colors.white70),
+            suffixStyle: TextStyle(color: c.textSecondary),
             enabledBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.white54),
+              borderSide: BorderSide(color: c.textTertiary),
               borderRadius: BorderRadius.circular(8),
             ),
             focusedBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Color(0xFF8EC3FF)),
+              borderSide: BorderSide(color: c.buttonBlue),
               borderRadius: BorderRadius.circular(8),
             ),
           ),
@@ -80,9 +81,9 @@ class _SettingsPageState extends State<SettingsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
+            child: Text(
               "Cancel",
-              style: TextStyle(color: Colors.white70),
+              style: TextStyle(color: c.textSecondary),
             ),
           ),
           TextButton(
@@ -93,9 +94,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 Navigator.pop(context);
               }
             },
-            child: const Text(
+            child: Text(
               "Save",
-              style: TextStyle(color: Color(0xFF8EC3FF)),
+              style: TextStyle(color: c.buttonBlue),
             ),
           ),
         ],
@@ -105,13 +106,15 @@ class _SettingsPageState extends State<SettingsPage> {
 
   // Show dropdown selection dialog
   Future<void> _showDropdownDialog(String title, String currentValue, List<String> options, Function(String) onSave) async {
+    final c = AppColors.of(context);
+
     return showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: c.dialogBackground,
         title: Text(
           title,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: c.textPrimary),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -121,12 +124,12 @@ class _SettingsPageState extends State<SettingsPage> {
               title: Text(
                 option,
                 style: TextStyle(
-                  color: isSelected ? const Color(0xFF8EC3FF) : Colors.white,
+                  color: isSelected ? c.buttonBlue : c.textPrimary,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 ),
               ),
               trailing: isSelected
-                  ? const Icon(Icons.check, color: Color(0xFF8EC3FF))
+                  ? Icon(Icons.check, color: c.buttonBlue)
                   : null,
               onTap: () {
                 onSave(option);
@@ -141,6 +144,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    final themeNotifier = ThemeNotifier.instance;
+
     return AppScaffoldWithNav(
       selectedIndex: 0,
       onDestinationSelected: (i) => _openRootHome(context, index: i),
@@ -150,18 +156,18 @@ class _SettingsPageState extends State<SettingsPage> {
             // Header
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: const Color(0xFF1E1E1E),
+              color: c.headerBackground,
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    icon: Icon(Icons.arrow_back, color: c.textPrimary),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     "Settings",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
@@ -299,7 +305,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     width: double.infinity,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF8EC3FF),
+                        backgroundColor: c.buttonBlue,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
                         ),
@@ -351,16 +357,30 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: [
                   ToggleRow(
                     label: "Dark mode",
-                    value: darkMode,
-                    onChanged: (v) =>
-                        setState(() => darkMode = v),
+                    value: !themeNotifier.isSystem && themeNotifier.isDark,
+                    onChanged: (v) {
+                      setState(() {
+                        if (v) {
+                          themeNotifier.setDark();
+                        } else {
+                          themeNotifier.setLight();
+                        }
+                      });
+                    },
                   ),
                   const SizedBox(height: 4),
                   ToggleRow(
                     label: "Follow system theme",
-                    value: followSystemTheme,
-                    onChanged: (v) =>
-                        setState(() => followSystemTheme = v),
+                    value: themeNotifier.isSystem,
+                    onChanged: (v) {
+                      setState(() {
+                        if (v) {
+                          themeNotifier.setSystem();
+                        } else {
+                          themeNotifier.setDark();
+                        }
+                      });
+                    },
                   ),
                   const SizedBox(height: 8),
                   DropdownRow(
@@ -399,10 +419,10 @@ class _SettingsPageState extends State<SettingsPage> {
                         setState(() => useDataAnonymously = v),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     "Your data helps improve the app, but your personal info is never shared.",
                     style: TextStyle(
-                      color: Colors.white54,
+                      color: c.textTertiary,
                       fontSize: 11,
                     ),
                   ),
@@ -420,10 +440,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   onPressed: () {
                     // TODO: open terms
                   },
-                  child: const Text(
+                  child: Text(
                     "Terms",
                     style: TextStyle(
-                      color: Colors.white54,
+                      color: c.textTertiary,
                       fontSize: 11,
                     ),
                   ),
@@ -432,10 +452,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   onPressed: () {
                     // TODO: open privacy
                   },
-                  child: const Text(
+                  child: Text(
                     "Privacy policy",
                     style: TextStyle(
-                      color: Colors.white54,
+                      color: c.textTertiary,
                       fontSize: 11,
                     ),
                   ),
@@ -475,11 +495,12 @@ class _SettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Container(
       padding:
           const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: c.cardBackground,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -487,8 +508,8 @@ class _SettingsSection extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: c.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -514,13 +535,14 @@ class _LabeledField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF121212),
+          color: c.scaffoldBackground,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -528,8 +550,8 @@ class _LabeledField extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
-                  color: Colors.white70,
+                style: TextStyle(
+                  color: c.textSecondary,
                   fontSize: 11,
                 ),
               ),
@@ -538,13 +560,13 @@ class _LabeledField extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                   horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF2B2C32),
+                color: c.inputBorder,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 trailingText,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: c.textPrimary,
                   fontSize: 11,
                 ),
               ),
@@ -564,21 +586,22 @@ class _TwoColumnTextRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Row(
       children: [
         Expanded(
           child: Text(
             left,
-            style: const TextStyle(
-              color: Colors.white70,
+            style: TextStyle(
+              color: c.textSecondary,
               fontSize: 11,
             ),
           ),
         ),
         Text(
           right,
-          style: const TextStyle(
-            color: Colors.white70,
+          style: TextStyle(
+            color: c.textSecondary,
             fontSize: 11,
           ),
         ),

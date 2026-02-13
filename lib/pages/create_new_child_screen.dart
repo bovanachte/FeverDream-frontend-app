@@ -1,5 +1,6 @@
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 /// Helper to navigate back to root home
@@ -41,6 +42,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return AppScaffoldWithNav(
       selectedIndex: 0,
       onDestinationSelected: (i) => _openRootHome(context, index: i),
@@ -50,17 +52,17 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
             // Header with back button
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              color: const Color(0xFF1E1E1E),
+              color: c.headerBackground,
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    icon: Icon(Icons.arrow_back, color: c.textPrimary),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
-                  const Text(
+                  Text(
                     "Add Child",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
@@ -74,7 +76,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                 margin: const EdgeInsets.all(16),
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2A2A2A),
+                  color: c.inputFieldBackground,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: SingleChildScrollView(
@@ -89,10 +91,10 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                       const SizedBox(height: 24),
 
                       // Child's name
-                      const Text(
+                      Text(
                         "Child's name",
                         style: TextStyle(
-                          color: Colors.white,
+                          color: c.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                         ),
@@ -111,7 +113,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                             color: Colors.white38,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFF1E1E1E),
+                          fillColor: c.cardBackground,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
@@ -125,10 +127,10 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                       const SizedBox(height: 20),
 
                       // Date of birth
-                      const Text(
+                      Text(
                         "Date of birth",
                         style: TextStyle(
-                          color: Colors.white,
+                          color: c.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                         ),
@@ -137,8 +139,8 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                       TextField(
                         controller: _dobController,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white70,
+                        style: TextStyle(
+                          color: c.textSecondary,
                           fontSize: 16,
                         ),
                         decoration: InputDecoration(
@@ -147,7 +149,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                             color: Colors.white38,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFF1E1E1E),
+                          fillColor: c.cardBackground,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
@@ -161,10 +163,10 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                       const SizedBox(height: 24),
 
                       // Medical history
-                      const Text(
+                      Text(
                         "Medical history",
                         style: TextStyle(
-                          color: Colors.white,
+                          color: c.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                         ),
@@ -191,7 +193,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                         width: double.infinity,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFFFC1E5),
+                            backgroundColor: c.buttonPink,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(24),
                             ),
@@ -223,19 +225,20 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
   }
 
   Widget _buildConditionChip(String label) {
+    final c = AppColors.of(context);
     final isSelected = _selectedConditions.contains(label);
     return GestureDetector(
       onTap: () => _toggleCondition(label),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFB8D4FF) : const Color(0xFF1E1E1E),
+          color: isSelected ? const Color(0xFFB8D4FF) : c.cardBackground,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.black : Colors.white,
+            color: isSelected ? Colors.black : c.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.w500,
           ),
@@ -252,8 +255,8 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
       child: Container(
         width: 40,
         height: 40,
-        decoration: BoxDecoration(
-          color: const Color(0xFFB8D4FF),
+        decoration: const BoxDecoration(
+          color: Color(0xFFB8D4FF),
           shape: BoxShape.circle,
         ),
         child: const Icon(

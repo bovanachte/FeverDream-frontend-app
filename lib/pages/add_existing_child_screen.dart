@@ -1,5 +1,6 @@
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 /// Helper to navigate back to root home
@@ -28,6 +29,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return AppScaffoldWithNav(
       selectedIndex: 0,
       onDestinationSelected: (i) => _openRootHome(context, index: i),
@@ -37,17 +39,17 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
             // Header with back button
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              color: const Color(0xFF1E1E1E),
+              color: c.headerBackground,
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    icon: Icon(Icons.arrow_back, color: c.textPrimary),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
-                  const Text(
+                  Text(
                     "Add Child",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
@@ -61,7 +63,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                 margin: const EdgeInsets.all(16),
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2A2A2A),
+                  color: c.inputFieldBackground,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
@@ -75,10 +77,10 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                     ),
                     const SizedBox(height: 32),
 
-                    const Text(
+                    Text(
                       "Enter 8-digit code",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: c.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                       ),
@@ -102,7 +104,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                           letterSpacing: 4,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFF1E1E1E),
+                        fillColor: c.cardBackground,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
@@ -117,11 +119,11 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                     ),
                     const SizedBox(height: 24),
 
-                    const Text(
+                    Text(
                       "Get code from childs account on\nanother device",
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Colors.white60,
+                        color: c.textTertiary,
                         fontSize: 13,
                       ),
                     ),
@@ -132,7 +134,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFFC1E5),
+                          backgroundColor: c.buttonPink,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(24),
                           ),

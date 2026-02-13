@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 class PlacementChip extends StatelessWidget {
@@ -5,7 +6,7 @@ class PlacementChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const PlacementChip({super.key, 
+  const PlacementChip({super.key,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -13,8 +14,9 @@ class PlacementChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = selected ? const Color(0xFF8EC3FF) : const Color(0xFF1E1E1E);
-    final textColor = selected ? Colors.black : Colors.white70;
+    final c = AppColors.of(context);
+    final bg = selected ? c.buttonBlue : c.cardBackground;
+    final textColor = selected ? Colors.black : c.textSecondary;
 
     return GestureDetector(
       onTap: onTap,

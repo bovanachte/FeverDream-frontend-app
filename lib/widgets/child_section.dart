@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 class ChildSection extends StatelessWidget {
   final String title;
@@ -7,11 +8,12 @@ class ChildSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Container(
       padding:
           const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: c.cardBackground,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -19,8 +21,8 @@ class ChildSection extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: c.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),

@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 class EventTypeCard extends StatelessWidget {
@@ -16,7 +17,8 @@ class EventTypeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = selected ? const Color(0xFF30313A) : const Color(0xFF1E1E1E);
+    final c = AppColors.of(context);
+    final bg = selected ? c.chipBackground : c.cardBackground;
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
@@ -26,18 +28,18 @@ class EventTypeCard extends StatelessWidget {
             color: bg,
             borderRadius: BorderRadius.circular(12),
             border: selected
-                ? Border.all(color: const Color(0xFFFF4FD8), width: 1.3)
+                ? Border.all(color: c.accentPink, width: 1.3)
                 : null,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: Colors.white),
+              Icon(icon, color: c.textPrimary),
               const SizedBox(height: 4),
               Text(
                 label,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: c.textPrimary,
                   fontSize: 12,
                 ),
               ),

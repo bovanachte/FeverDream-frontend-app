@@ -1,6 +1,7 @@
 import "package:feverdream_frontend/pages/child_sensor_detail.dart";
 import "package:feverdream_frontend/widgets/patient_card.dart";
 import "package:feverdream_frontend/pages/settings_page.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 /// ----------------------------------------------
@@ -27,12 +28,13 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
     showDialog(
       context: context,
       builder: (BuildContext context) {
+        final c = AppColors.of(context);
         return Dialog(
           backgroundColor: Colors.transparent,
           child: Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
+              color: c.cardBackground,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -42,16 +44,16 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       "Fever Alert",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: c.textPrimary,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, color: Colors.white),
+                      icon: Icon(Icons.close, color: c.textPrimary),
                       onPressed: () => Navigator.of(context).pop(),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -61,10 +63,10 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                 const SizedBox(height: 24),
 
                 // Alert message
-                const Text(
+                Text(
                   "Emma's fever is rising too fast",
                   style: TextStyle(
-                    color: Colors.white,
+                    color: c.textPrimary,
                     fontSize: 16,
                   ),
                 ),
@@ -75,17 +77,17 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4D6BFF),
+                      backgroundColor: c.alertBlue,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text(
+                    child: Text(
                       "Noted",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: c.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -102,21 +104,22 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return SafeArea(
       child: Column(
         children: [
           // Header
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            color: const Color(0xFF1E1E1E),
-            child:Row(
+            color: c.headerBackground,
+            child: Row(
   children: [
-    const Icon(Icons.thermostat, color: Colors.white),
+    Icon(Icons.thermostat, color: c.textPrimary),
     const SizedBox(width: 8),
-    const Text(
+    Text(
       "Fever Monitor",
       style: TextStyle(
-        color: Colors.white,
+        color: c.textPrimary,
         fontSize: 18,
         fontWeight: FontWeight.w600,
       ),
@@ -124,7 +127,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
     const Spacer(),
     const SizedBox(width: 4),
     IconButton(
-      icon: const Icon(Icons.settings, color: Colors.white),
+      icon: Icon(Icons.settings, color: c.textPrimary),
       onPressed: () {
         Navigator.of(context).push(
           MaterialPageRoute(

@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 class RoundedField extends StatelessWidget {
@@ -14,14 +15,15 @@ class RoundedField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return TextField(
       controller: controller,
       minLines: minLines,
       maxLines: maxLines,
-      style: const TextStyle(color: Colors.white),
+      style: TextStyle(color: c.textPrimary),
       decoration: InputDecoration(
         filled: true,
-        fillColor: const Color(0xFF1E1E1E),
+        fillColor: c.cardBackground,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         enabledBorder: OutlineInputBorder(
@@ -30,7 +32,7 @@ class RoundedField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(24),
-          borderSide: const BorderSide(color: Color(0xFFFF4FD8), width: 1),
+          borderSide: BorderSide(color: c.accentPink, width: 1),
         ),
       ),
     );

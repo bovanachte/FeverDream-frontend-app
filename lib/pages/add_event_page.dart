@@ -3,6 +3,7 @@ import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/widgets/event_type_card.dart";
 import "package:feverdream_frontend/widgets/medication_bubble.dart";
 import "package:feverdream_frontend/widgets/rounded_field.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 /// ----------------------------------------------
 /// ADD EVENT PAGE
@@ -19,7 +20,7 @@ enum EventType { medication, seizure, note }
 
 
 /// Helper om vanaf subpagina's terug te keren naar het juiste
-/// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
+/// bottom-nav-item: bouwt gewoon opnieuw een HomeScreen.
 void _openRootHome(BuildContext context, {int index = 0}) {
   Navigator.of(context).pushAndRemoveUntil(
     MaterialPageRoute(builder: (_) => HomeScreen()),
@@ -47,6 +48,7 @@ class _AddEventPageState extends State<AddEventPage> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return AppScaffoldWithNav(
       selectedIndex: 0,
       onDestinationSelected: (i) => _openRootHome(context, index: i),
@@ -55,10 +57,10 @@ class _AddEventPageState extends State<AddEventPage> {
           padding: const EdgeInsets.all(16),
           children: [
             const SizedBox(height: 4),
-            const Text(
+            Text(
               "Add event",
               style: TextStyle(
-                color: Colors.white70,
+                color: c.textSecondary,
                 fontSize: 14,
               ),
             ),
@@ -107,6 +109,7 @@ class _AddEventPageState extends State<AddEventPage> {
   }
 
   Widget _buildMedicationContent() {
+    final c = AppColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -136,25 +139,25 @@ class _AddEventPageState extends State<AddEventPage> {
         ),
         const SizedBox(height: 24),
 
-        const Text(
+        Text(
           "Dose (mg)",
-          style: TextStyle(color: Colors.white70, fontSize: 12),
+          style: TextStyle(color: c.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: 6),
         RoundedField(controller: _doseController),
 
         const SizedBox(height: 16),
-        const Text(
+        Text(
           "Time",
-          style: TextStyle(color: Colors.white70, fontSize: 12),
+          style: TextStyle(color: c.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: 6),
         RoundedField(controller: _timeController),
 
         const SizedBox(height: 16),
-        const Text(
+        Text(
           "Optional Note",
-          style: TextStyle(color: Colors.white70, fontSize: 12),
+          style: TextStyle(color: c.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: 6),
         RoundedField(
@@ -163,9 +166,9 @@ class _AddEventPageState extends State<AddEventPage> {
           maxLines: 5,
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           "This information helps your doctor see patterns.",
-          style: TextStyle(color: Colors.white54, fontSize: 11),
+          style: TextStyle(color: c.textTertiary, fontSize: 11),
         ),
 
         const SizedBox(height: 20),
@@ -173,7 +176,7 @@ class _AddEventPageState extends State<AddEventPage> {
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFC1E5),
+              backgroundColor: c.buttonPink,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(24),
               ),
@@ -194,20 +197,21 @@ class _AddEventPageState extends State<AddEventPage> {
   }
 
   Widget _buildSeizureContent() {
+    final c = AppColors.of(context);
     // Voor nu simpel: enkel note + tijd, je kunt later uitbreiden
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           "Time",
-          style: TextStyle(color: Colors.white70, fontSize: 12),
+          style: TextStyle(color: c.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: 6),
         RoundedField(controller: _timeController),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           "Description",
-          style: TextStyle(color: Colors.white70, fontSize: 12),
+          style: TextStyle(color: c.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: 6),
         RoundedField(
@@ -220,7 +224,7 @@ class _AddEventPageState extends State<AddEventPage> {
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFC1E5),
+              backgroundColor: c.buttonPink,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(24),
               ),
@@ -241,19 +245,20 @@ class _AddEventPageState extends State<AddEventPage> {
   }
 
   Widget _buildNoteOnlyContent() {
+    final c = AppColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           "Time",
-          style: TextStyle(color: Colors.white70, fontSize: 12),
+          style: TextStyle(color: c.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: 6),
         RoundedField(controller: _timeController),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           "Note",
-          style: TextStyle(color: Colors.white70, fontSize: 12),
+          style: TextStyle(color: c.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: 6),
         RoundedField(
@@ -266,7 +271,7 @@ class _AddEventPageState extends State<AddEventPage> {
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFC1E5),
+              backgroundColor: c.buttonPink,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(24),
               ),

@@ -3,6 +3,7 @@ import "package:feverdream_frontend/pages/chatbot_page.dart";
 import "package:feverdream_frontend/pages/help_guidance.dart";
 import "package:feverdream_frontend/pages/parent_profile_page.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 /// ----------------------------------------------
@@ -61,10 +62,11 @@ class AddPlaceholderPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Center(
       child: Text(
         "$title page",
-        style: const TextStyle(color: Colors.white),
+        style: TextStyle(color: c.textPrimary),
       ),
     );
   }

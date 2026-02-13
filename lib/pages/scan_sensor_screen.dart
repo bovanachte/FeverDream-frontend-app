@@ -1,6 +1,7 @@
 import "package:feverdream_frontend/pages/sensor_placement_screen.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 /// Helper to navigate back to root home
@@ -16,6 +17,7 @@ class ScanSensorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return AppScaffoldWithNav(
       selectedIndex: 1, // "Add" tab
       onDestinationSelected: (i) => _openRootHome(context, index: i),
@@ -27,20 +29,18 @@ class ScanSensorScreen extends StatelessWidget {
             // 2. Inserted the Header Container
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: const Color(0xFF1E1E1E),
+              color: c.headerBackground,
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
-                    // If this is the root tab, you might want to remove this button 
-                    // or make it go to Home: _openRootHome(context)
-                    onPressed: () => Navigator.of(context).pop(), 
+                    icon: Icon(Icons.arrow_back, color: c.textPrimary),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     "Add Sensor",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: c.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
@@ -61,7 +61,7 @@ class ScanSensorScreen extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E1E1E),
+                          color: c.cardBackground,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Column(
@@ -71,10 +71,10 @@ class ScanSensorScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
+                                Text(
                                   "1. Scan Sensor",
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: c.textPrimary,
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -82,9 +82,9 @@ class ScanSensorScreen extends StatelessWidget {
                                 Container(
                                   width: 24,
                                   height: 24,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: Color(0xFFFFC1E5),
+                                    color: c.buttonPink,
                                   ),
                                   child: const Icon(
                                     Icons.check,
@@ -101,7 +101,7 @@ class ScanSensorScreen extends StatelessWidget {
                               width: double.infinity,
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFFFC1E5),
+                                  backgroundColor: c.buttonPink,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(24),
                                   ),

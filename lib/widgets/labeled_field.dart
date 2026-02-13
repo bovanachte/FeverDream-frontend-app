@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 class LabeledField extends StatelessWidget {
@@ -5,7 +6,7 @@ class LabeledField extends StatelessWidget {
   final String trailingText;
   final VoidCallback onTap;
 
-  const LabeledField({super.key, 
+  const LabeledField({super.key,
     required this.label,
     required this.trailingText,
     required this.onTap,
@@ -13,13 +14,14 @@ class LabeledField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF121212),
+          color: c.scaffoldBackground,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -27,8 +29,8 @@ class LabeledField extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
-                  color: Colors.white70,
+                style: TextStyle(
+                  color: c.textSecondary,
                   fontSize: 11,
                 ),
               ),
@@ -39,13 +41,13 @@ class LabeledField extends StatelessWidget {
                 vertical: 6,
               ),
               decoration: BoxDecoration(
-                color: const Color(0xFF2B2C32),
+                color: c.inputBorder,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 trailingText,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: c.textPrimary,
                   fontSize: 11,
                 ),
               ),

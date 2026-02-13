@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:feverdream_frontend/theme/app_colors.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -65,15 +66,17 @@ class _SignUpPageState extends State<SignUpPage> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF1A1A2E),
-              Color(0xFF0F0F1E),
+              c.loginGradientTop,
+              c.loginGradientBottom,
             ],
           ),
         ),
@@ -91,9 +94,9 @@ class _SignUpPageState extends State<SignUpPage> {
                     alignment: Alignment.centerLeft,
                     child: IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back,
-                        color: Colors.white,
+                        color: isDark ? Colors.white : c.textPrimary,
                       ),
                     ),
                   ),
@@ -105,22 +108,22 @@ class _SignUpPageState extends State<SignUpPage> {
                     width: 70,
                     height: 70,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFF4FD8).withValues(alpha: 0.2),
+                      color: c.accentPink.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.favorite,
                       size: 35,
-                      color: Color(0xFFFF4FD8),
+                      color: c.accentPink,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Fever',
                     style: TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: isDark ? Colors.white : c.textPrimary,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -128,14 +131,14 @@ class _SignUpPageState extends State<SignUpPage> {
                   const SizedBox(height: 50),
 
                   // Sign In Heading
-                  const Align(
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'Sign In',
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: isDark ? Colors.white : c.textPrimary,
                       ),
                     ),
                   ),
@@ -146,12 +149,12 @@ class _SignUpPageState extends State<SignUpPage> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: isDark ? Colors.white : c.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Email Address',
-                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                      hintStyle: TextStyle(color: isDark ? Colors.white.withValues(alpha: 0.5) : c.textTertiary),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.1),
+                      fillColor: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 18,
@@ -166,8 +169,8 @@ class _SignUpPageState extends State<SignUpPage> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(28),
-                        borderSide: const BorderSide(
-                          color: Color(0xFFFF4FD8),
+                        borderSide: BorderSide(
+                          color: c.accentPink,
                           width: 2,
                         ),
                       ),
@@ -189,12 +192,12 @@ class _SignUpPageState extends State<SignUpPage> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: isDark ? Colors.white : c.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Password',
-                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                      hintStyle: TextStyle(color: isDark ? Colors.white.withValues(alpha: 0.5) : c.textTertiary),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.1),
+                      fillColor: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 18,
@@ -209,8 +212,8 @@ class _SignUpPageState extends State<SignUpPage> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(28),
-                        borderSide: const BorderSide(
-                          color: Color(0xFFFF4FD8),
+                        borderSide: BorderSide(
+                          color: c.accentPink,
                           width: 2,
                         ),
                       ),
@@ -232,12 +235,12 @@ class _SignUpPageState extends State<SignUpPage> {
                   TextFormField(
                     controller: _confirmPasswordController,
                     obscureText: true,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: isDark ? Colors.white : c.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Confirm Password',
-                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                      hintStyle: TextStyle(color: isDark ? Colors.white.withValues(alpha: 0.5) : c.textTertiary),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.1),
+                      fillColor: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 18,
@@ -252,8 +255,8 @@ class _SignUpPageState extends State<SignUpPage> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(28),
-                        borderSide: const BorderSide(
-                          color: Color(0xFFFF4FD8),
+                        borderSide: BorderSide(
+                          color: c.accentPink,
                           width: 2,
                         ),
                       ),
@@ -273,15 +276,15 @@ class _SignUpPageState extends State<SignUpPage> {
                     width: double.infinity,
                     height: 56,
                     child: _isLoading
-                        ? const Center(
+                        ? Center(
                             child: CircularProgressIndicator(
-                              color: Color(0xFFFF4FD8),
+                              color: c.accentPink,
                             ),
                           )
                         : ElevatedButton(
                             onPressed: _signUp,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFFF4FD8),
+                              backgroundColor: c.accentPink,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(28),
