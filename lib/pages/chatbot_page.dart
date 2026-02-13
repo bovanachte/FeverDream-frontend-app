@@ -2,6 +2,9 @@ import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/widgets/suggestion_chip.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
+import "dart:convert";
+import "package:http/http.dart" as http;
+
 
 /// ----------------------------------------------
 /// CHATBOT PAGE  (TAB 2)
@@ -48,18 +51,33 @@ class _ChatbotPageState extends State<ChatbotPage> {
     super.dispose();
   }
 
-  void _sendMessage() {
-    final text = _controller.text.trim();
-    if (text.isEmpty) return;
+void _sendMessage() async {
+  final text = _controller.text.trim();
+  if (text.isEmpty) return;
+
+  setState(() {
+    _messages.add(ChatMessage(text: text, isUser: true));
+    _controller.clear();
+  });
+
+  try {
+    final uri = Uri.parse("http://10.0.2.2:8000/chat"); // adjust for device/emulator
+    final response = await http.post(
+      uri,
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({"message": text}),
+    );
+
+    String botReply = "Sorry, something went wrong.";
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      botReply = data["reply"]?.toString() ?? botReply;
+    }
 
     setState(() {
-      _messages.add(ChatMessage(text: text, isUser: true));
-      _controller.clear();
-      // dummy antwoord
-      _messages.add(ChatMessage(text: "Okay.", isUser: false));
+      _messages.add(ChatMessage(text: botReply, isUser: false));
     });
 
-    // Scroll naar onder
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
@@ -69,7 +87,16 @@ class _ChatbotPageState extends State<ChatbotPage> {
         );
       }
     });
+  } catch (e) {
+    setState(() {
+      _messages.add(ChatMessage(
+        text: "Error contacting server: $e",
+        isUser: false,
+      ));
+    });
   }
+}
+
 
   @override
   Widget build(BuildContext context) {
