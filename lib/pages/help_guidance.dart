@@ -17,6 +17,10 @@ class HelpGuidancePage extends StatefulWidget {
 class _HelpGuidancePageState extends State<HelpGuidancePage> {
   int? _expandedTileIndex;
 
+  _contactSupport() {
+    
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);

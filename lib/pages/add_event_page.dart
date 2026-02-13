@@ -184,6 +184,7 @@ class _AddEventPageState extends State<AddEventPage> {
             ),
             onPressed: () {
               // TODO: Save event logic
+              _saveEvent();
               Navigator.of(context).pop();
             },
             child: const Text(
@@ -194,6 +195,10 @@ class _AddEventPageState extends State<AddEventPage> {
         ),
       ],
     );
+  }
+
+  _saveEvent() {
+
   }
 
   Widget _buildSeizureContent() {

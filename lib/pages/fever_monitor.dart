@@ -15,6 +15,14 @@ class FeverMonitorPage extends StatefulWidget {
 }
 
 class _FeverMonitorPageState extends State<FeverMonitorPage> {
+  _fetchAllChildren() {
+
+  }
+
+  _checkTemperatureColor() {
+
+  }
+
   @override
   void initState() {
     super.initState();

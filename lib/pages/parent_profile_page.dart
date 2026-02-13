@@ -24,6 +24,27 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   bool emailNotif = true;
   String quietHours = "22:00 - 07:00";
 
+  _fetchParentProfile() {
+
+  }
+
+  _fetchParentChildren() {
+
+  }
+
+  _fetchCarePreferences() {
+
+  }
+
+  _fetchNotificationSettings() {
+
+  }
+
+  _fetchAboutMe() {
+
+  }
+  
+
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);

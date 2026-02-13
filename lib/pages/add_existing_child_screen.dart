@@ -142,6 +142,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                         ),
                         onPressed: () {
                           // TODO: validate and add child
+                          _validateChildCode();
                           _openRootHome(context);
                         },
                         child: const Text(
@@ -164,3 +165,8 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
     );
   }
 }
+
+_validateChildCode() {
+  // TODO
+}
+

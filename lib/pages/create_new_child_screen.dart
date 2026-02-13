@@ -30,6 +30,15 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
     super.dispose();
   }
 
+  _createChildProfile() {
+    // TODO
+    // check valid data (bv. date of birth, naam ingevuld, ...)
+  }
+
+  _validateProfileData() {
+
+  }
+
   void _toggleCondition(String condition) {
     setState(() {
       if (_selectedConditions.contains(condition)) {
@@ -182,8 +191,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                           _buildConditionChip("Premature birth"),
                           _buildConditionChip("Febrile seizures"),
                           _buildConditionChip("Diabetese"),
-                          _buildConditionChip("Other"),
-                          _buildAddButton(),
+                          _buildConditionChip("Other")
                         ],
                       ),
                       const SizedBox(height: 32),
@@ -200,7 +208,8 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 16),
                           ),
                           onPressed: () {
-                            // TODO: create child profile
+                            _validateProfileData();
+                            _createChildProfile();
                             _openRootHome(context);
                           },
                           child: const Text(
@@ -247,24 +256,4 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
     );
   }
 
-  Widget _buildAddButton() {
-    return GestureDetector(
-      onTap: () {
-        // TODO: add custom condition
-      },
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: const BoxDecoration(
-          color: Color(0xFFB8D4FF),
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.add,
-          color: Colors.black,
-          size: 20,
-        ),
-      ),
-    );
-  }
 }

@@ -5,7 +5,6 @@ import "package:feverdream_frontend/widgets/toggle_row.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
-import "package:feverdream_frontend/pages/sensor_assignment_page.dart";
 
 /// ----------------------------------------------
 /// SETTINGS PAGE  (via settings icoontje Home)
@@ -28,6 +27,9 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+
+
+
   // Dummy waarden & toggles – je kunt deze later koppelen aan echte state
   double attentionTemp = 37.5;
   double feverTemp = 38.0;
@@ -47,6 +49,69 @@ class _SettingsPageState extends State<SettingsPage> {
 
   bool useAiDetection = true;
   bool useDataAnonymously = true;
+
+  _saveTemperaturePreferenceToBackend() {
+
+  }
+
+  _saveRapidRiseAlerts() {
+
+  }
+
+  _saveRapidDropAlerts() {
+
+  }
+
+  _saveRepeatAlertsWhileAbnormal() {
+  }
+
+  _saveQuietHours() {
+
+  }
+
+  _saveSensorDataStorage() {
+
+  }
+
+  _saveBackupToSecureCloud() {
+
+  }
+
+  _syncToSecureCloud() {
+
+  }
+
+  _toggleDarkMode() {
+
+  }
+
+  _toggleFollowSystemTheme() {
+
+  }
+
+  _changeFontSize() {
+
+  }
+
+  _toggleAIPatternDetection() {
+
+  }
+
+  _toggleAnonymousDataPreference() {
+
+  }
+
+  _deleteAccount() {
+
+  }
+
+  _openTerms() {
+
+  }
+
+  _openPrivacyPolicy() {
+    
+  }
 
   // Show temperature input dialog
   Future<void> _showTemperatureDialog(String title, double currentValue, Function(double) onSave) async {
@@ -88,6 +153,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           TextButton(
             onPressed: () {
+              _saveTemperaturePreferenceToBackend();
               final value = double.tryParse(controller.text);
               if (value != null) {
                 onSave(value);
@@ -300,31 +366,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     left: "Sensor 3: Online",
                     right: "Battery: 65%",
                   ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: c.buttonBlue,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10),
-                      ),
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const SensorAssignmentPage(),
-                          ),
-                        );
-                      },
-                      child: const Text(
-                        "Assign/unassign to children",
-                        style: TextStyle(color: Colors.black),
-                      ),
-                    ),
-                  ),
+                  
+                  
                   const SizedBox(height: 12),
                   DropdownRow(
                     label: "Data storage",

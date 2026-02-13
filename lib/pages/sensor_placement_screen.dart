@@ -19,6 +19,15 @@ class SensorPlacementScreen extends StatefulWidget {
 }
 
 class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
+
+  _finishSetup() {
+    
+  }
+
+  _changeBabyIconForTheme() {
+
+  }
+
   String _placement = "Torso";
   bool _seizureDetection = false;
 

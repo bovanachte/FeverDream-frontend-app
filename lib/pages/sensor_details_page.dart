@@ -1,4 +1,5 @@
 import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/widgets/big_button.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
@@ -13,6 +14,10 @@ void _openRootHome(BuildContext context, {int index = 0}) {
 
 class SensorDetailsPage extends StatelessWidget {
   const SensorDetailsPage({super.key});
+
+  _disconnectSensor() {
+    
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -186,6 +191,10 @@ class SensorDetailsPage extends StatelessWidget {
                       ],
                     ),
                   ),
+                  SizedBox(height: 16),
+                  BigButton(text: "Disconnect Sensor", textColor: Color(0x00000000), onPressed: () {
+
+                  }, backgroundColor: const Color(0xFFB8D4FF))
                 ],
               ),
             ),

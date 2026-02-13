@@ -30,6 +30,31 @@ class ChildSensorDetailPage extends StatefulWidget {
 class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
   String _selectedRange = "24 h";
 
+  _fetchSensorTemperature() {
+
+  }
+
+  _plotTemperatureGraph() {
+
+  }
+
+  _filterTemperatureData() {
+
+  }
+
+  _fetchEvents() {
+
+  }
+
+  _fetchChildInfo() {
+
+  }
+
+  _fetchSensorStatus() {
+    
+  }
+
+
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);

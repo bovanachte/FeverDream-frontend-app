@@ -12,6 +12,18 @@ void _openRootHome(BuildContext context, {int index = 0}) {
   );
 }
 
+_checkBluetoothState() {
+
+}
+
+_discoverSensors() {
+
+}
+
+_connectToSensor() {
+  
+}
+
 class ScanSensorScreen extends StatelessWidget {
   const ScanSensorScreen({super.key});
 
