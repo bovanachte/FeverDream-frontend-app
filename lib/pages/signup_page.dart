@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
+import 'package:feverdream_frontend/pages/create_parent_profile_page.dart'; // Add this import
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -37,13 +38,21 @@ class _SignUpPageState extends State<SignUpPage> {
     setState(() => _isLoading = true);
 
     try {
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      final userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-      // Navigation to home will be handled by auth state listener
+      
+      // Navigate to Create Parent Profile page instead of popping
       if (mounted) {
-        Navigator.pop(context);
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => CreateParentProfilePage(
+              userEmail: _emailController.text.trim(),
+              userId: userCredential.user!.uid,
+            ),
+          ),
+        );
       }
     } on FirebaseAuthException catch (e) {
       String message = 'An error occurred';
@@ -130,11 +139,11 @@ class _SignUpPageState extends State<SignUpPage> {
 
                   const SizedBox(height: 50),
 
-                  // Sign In Heading
+                  // Sign Up Heading (changed from Sign In)
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Sign In',
+                      'Sign Up',
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
@@ -292,7 +301,7 @@ class _SignUpPageState extends State<SignUpPage> {
                               elevation: 0,
                             ),
                             child: const Text(
-                              'Confirm',
+                              'Create Account',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w600,
