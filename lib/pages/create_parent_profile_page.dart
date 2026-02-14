@@ -7,7 +7,6 @@ import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/labeled_field.dart";
 import "package:feverdream_frontend/widgets/toggle_row.dart";
-import "package:feverdream_frontend/home.dart";
 
 /// Zet deze constant in aparte file als je wilt (api_config.dart)
 const String kBackendBaseUrl = "http://10.0.2.2:8000/api/v1";
@@ -60,6 +59,8 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
       final uri =
           Uri.parse("$kBackendBaseUrl/parents/profile/${widget.userId}");
       final response = await http.get(uri);
+
+      print("Response status: ${response.statusCode}");
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -124,11 +125,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
       if (!mounted) return;
 
       if (response.statusCode == 201 || response.statusCode == 200) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (_) => HomeScreen(key: HomeScreen.navigatorKey),
-          ),
-        );
+        Navigator.of(context).popUntil((route) => route.isFirst);
       } else if (response.statusCode == 400) {
         final data = jsonDecode(response.body);
         _showError(data["detail"]?.toString() ?? "Profile already exists");
