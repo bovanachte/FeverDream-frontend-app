@@ -12,6 +12,7 @@ import "package:flutter/material.dart";
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
+  /// Globale key om van buitenaf tabs te kunnen wisselen
   static final navigatorKey = GlobalKey<_HomeScreenState>();
 
   static void navigateToTab(int index) {
@@ -46,11 +47,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ChatbotPage(),
           ParentProfilePage(),
         ],
-      )
+      ),
     );
   }
 }
-
 
 /// ----------------------------------------------
 /// PLACEHOLDER PAGES VOOR OVERIGE TABS

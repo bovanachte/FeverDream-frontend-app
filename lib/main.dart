@@ -7,21 +7,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Firebase with error handling
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
   } catch (e) {
-    // Firebase already initialized - this is fine during hot reload
-    if (e.toString().contains('duplicate-app')) {
-      // Silently continue - app is already initialized
-    } else {
-      // Re-throw other errors
+    if (!e.toString().contains('duplicate-app')) {
       rethrow;
     }
   }
@@ -43,18 +37,23 @@ class MyApp extends StatelessWidget {
           theme: buildLightTheme(),
           darkTheme: buildDarkTheme(),
           themeMode: themeMode,
+          // navigatorKey optioneel; alleen nodig als je van buitenaf wilt navigeren
           home: StreamBuilder<User?>(
             stream: FirebaseAuth.instance.authStateChanges(),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
+                return const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                );
               }
 
-              if (snapshot.hasData) {
-                return HomeScreen(key: HomeScreen.navigatorKey);
+              // Als er GEEN user is (eerste start, of uitgelogd) -> LoginPage
+              if (!snapshot.hasData) {
+                return const LoginPage();
               }
 
-              return const LoginPage();
+              // Als er wél een user is -> HomeScreen
+              return const HomeScreen();
             },
           ),
         );

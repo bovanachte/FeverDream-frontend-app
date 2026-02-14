@@ -1,3 +1,5 @@
+import "dart:convert";
+
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/labeled_field.dart";
 import "package:feverdream_frontend/widgets/toggle_row.dart";
@@ -7,6 +9,10 @@ import "package:feverdream_frontend/pages/add_child_profile_screen.dart";
 import "package:feverdream_frontend/pages/settings_page.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:firebase_auth/firebase_auth.dart";
+import "package:http/http.dart" as http;
+
+// evt. in aparte file api_config.dart
+const String kBackendBaseUrl = "http://10.0.2.2:8000/api/v1";
 
 class ParentProfilePage extends StatefulWidget {
   const ParentProfilePage({super.key});
@@ -19,35 +25,101 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   String preferredLanguage = "English";
   String temperatureUnit = "°C";
   bool summaryEmails = true;
-
   bool pushNotif = true;
   bool emailNotif = true;
   String quietHours = "22:00 - 07:00";
 
-  _fetchParentProfile() {
+  String? _name;
+  String? _email;
+  String? _phone;
+  String? _aboutMe;
 
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchParentProfile();
   }
 
-  _fetchParentChildren() {
+  Future<void> _fetchParentProfile() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
 
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        setState(() {
+          _error = "Not signed in";
+          _loading = false;
+        });
+        return;
+      }
+
+      final userId = user.uid;
+      final uri = Uri.parse("$kBackendBaseUrl/parents/profile/$userId");
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+
+        setState(() {
+          _name = data["name"] as String?;
+          _email = data["user_email"] as String?;
+          _phone = data["phone"] as String?;
+
+          preferredLanguage =
+              data["preferred_language"] as String? ?? preferredLanguage;
+          temperatureUnit =
+              data["temperature_unit"] as String? ?? temperatureUnit;
+          summaryEmails =
+              data["summary_emails"] as bool? ?? summaryEmails;
+          pushNotif =
+              data["push_notifications"] as bool? ?? pushNotif;
+          emailNotif =
+              data["email_notifications"] as bool? ?? emailNotif;
+          quietHours =
+              data["quiet_hours"] as String? ?? quietHours;
+          _aboutMe = data["about_me"] as String?;
+
+          _loading = false;
+        });
+      } else if (response.statusCode == 404) {
+        // Geen profiel -> eventueel redirect naar CreateParentProfilePage
+        setState(() {
+          _error = "No profile found";
+          _loading = false;
+        });
+      } else {
+        setState(() {
+          _error =
+              "Error ${response.statusCode}: ${response.reasonPhrase ?? 'Unknown error'}";
+          _loading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _error = "Could not load profile: $e";
+        _loading = false;
+      });
+    }
   }
-
-  _fetchCarePreferences() {
-
-  }
-
-  _fetchNotificationSettings() {
-
-  }
-
-  _fetchAboutMe() {
-
-  }
-  
 
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
+
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_error != null) {
+      return Center(child: Text(_error!));
+    }
+
     return SafeArea(
       child: Column(
         children: [
@@ -76,258 +148,276 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                // Header met avatar
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            decoration: BoxDecoration(
-              color: c.cardBackground,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+                // Header met avatar en profiel info
                 Container(
-                  width: 64,
-                  height: 64,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Color(0xFFB8D4FF),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 16),
+                  decoration: BoxDecoration(
+                    color: c.cardBackground,
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    "EJ",
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        "Erika Johnson",
-                        style: TextStyle(
-                          color: c.textPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFFB8D4FF),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          (_name != null && _name!.isNotEmpty)
+                              ? _name!
+                                  .trim()
+                                  .split(" ")
+                                  .take(2)
+                                  .map((e) => e[0])
+                                  .join()
+                                  .toUpperCase()
+                              : "P",
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        "Mother",
-                        style: TextStyle(
-                          color: c.textPrimary,
-                          fontSize: 13,
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _name ?? "Parent",
+                              style: TextStyle(
+                                color: c.textPrimary,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              "Parent",
+                              style: TextStyle(
+                                color: c.textPrimary,
+                                fontSize: 13,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              "Phone: ${_phone ?? 'Not set'}",
+                              style: const TextStyle(
+                                color: Color(0xFFFF8EC3),
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              "Email: ${_email ?? 'Unknown'}",
+                              style: const TextStyle(
+                                color: Color(0xFFFF8EC3),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        "Phone: (123) 456-7890",
-                        style: TextStyle(
-                          color: Color(0xFFFF8EC3),
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        "Email: erika.j@example.com",
-                        style: TextStyle(
-                          color: Color(0xFFFF8EC3),
-                          fontSize: 12,
+                      TextButton(
+                        onPressed: () async {
+                          try {
+                            await FirebaseAuth.instance.signOut();
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Error signing out: $e'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
+                        },
+                        child: const Text(
+                          "Log Out",
+                          style: TextStyle(
+                            color: Color(0xFFFF8EC3),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                TextButton(
-                  onPressed: () async {
-                    try {
-                      await FirebaseAuth.instance.signOut();
-                    } catch (e) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Error signing out: $e'),
-                            backgroundColor: Colors.red,
+
+                const SizedBox(height: 16),
+
+                // My Children
+                _ParentSection(
+                  title: "My Children",
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const ChildProfilePage(),
+                              ),
+                            );
+                          },
+                          child: const _ChildCardSmall(
+                            name: "Emma",
+                            age: "Age: 4",
                           ),
-                        );
-                      }
-                    }
-                  },
-                  child: const Text(
-                    "Log Out",
-                    style: TextStyle(
-                      color: Color(0xFFFF8EC3),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: _ChildCardSmall(
+                          name: "Sophia",
+                          age: "Age: 7",
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: _ChildCardSmall(
+                          name: "Oliver",
+                          age: "Age: 7",
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const AddChildProfileScreen(),
+                              ),
+                            );
+                          },
+                          child: const _AddChildCard(),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
 
-          const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-          // My children – Emma klikbaar naar ChildProfilePage
-          _ParentSection(
-            title: "My Children",
-            child: Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () {
+                // Care Preferences
+                _ParentSection(
+                  title: "Care Preferences",
+                  child: Column(
+                    children: [
+                      DropdownRow(
+                        label: "Preferred Language",
+                        value: preferredLanguage,
+                        onTap: () {
+                          // TODO: change language
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      DropdownRow(
+                        label: "Temperature Unit",
+                        value: temperatureUnit,
+                        onTap: () {
+                          // TODO: change unit
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      LabeledField(
+                        label: "Emergency Contact",
+                        trailingText: "Contact Name",
+                        onTap: () {
+                          // TODO: choose contact
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      ToggleRow(
+                        label: "Summary Emails",
+                        value: summaryEmails,
+                        onChanged: (v) =>
+                            setState(() => summaryEmails = v),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Notifications
+                _ParentSection(
+                  title: "Notifications for Me",
+                  child: Column(
+                    children: [
+                      ToggleRow(
+                        label: "Push",
+                        value: pushNotif,
+                        onChanged: (v) =>
+                            setState(() => pushNotif = v),
+                      ),
+                      const SizedBox(height: 4),
+                      ToggleRow(
+                        label: "Email",
+                        value: emailNotif,
+                        onChanged: (v) =>
+                            setState(() => emailNotif = v),
+                      ),
+                      const SizedBox(height: 8),
+                      LabeledField(
+                        label: "Quiet Hours",
+                        trailingText: quietHours,
+                        onTap: () {
+                          // TODO: choose quiet hours
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                _ParentSection(
+                  title: "About Me",
+                  child: _AboutMeBox(aboutMe: _aboutMe),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Settings Button
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: c.textTertiary),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => const ChildProfilePage(),
+                          builder: (_) => const SettingsPage(),
                         ),
                       );
                     },
-                    child: const _ChildCardSmall(
-                      name: "Emma",
-                      age: "Age: 4",
+                    icon: Icon(Icons.settings, color: c.textPrimary),
+                    label: Text(
+                      "Settings",
+                      style: TextStyle(
+                        color: c.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: _ChildCardSmall(name: "Sophia", age: "Age: 7"),
-                ),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: _ChildCardSmall(name: "Oliver", age: "Age: 7"),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const AddChildProfileScreen(),
-                        ),
-                      );
-                    },
-                    child: const _AddChildCard(),
-                  ),
-                ),
-              ],
-            ),
-          ),
 
-          const SizedBox(height: 16),
-
-          _ParentSection(
-            title: "Care Preferences",
-            child: Column(
-              children: [
-                DropdownRow(
-                  label: "Preferred Language",
-                  value: preferredLanguage,
-                  onTap: () {
-                    // TODO: change language
-                  },
-                ),
-                const SizedBox(height: 8),
-                DropdownRow(
-                  label: "Temperature Unit",
-                  value: temperatureUnit,
-                  onTap: () {
-                    // TODO: change unit
-                  },
-                ),
-                const SizedBox(height: 8),
-                LabeledField(
-                  label: "Emergency Contact",
-                  trailingText: "Contact Name",
-                  onTap: () {
-                    // TODO: choose contact
-                  },
-                ),
-                const SizedBox(height: 8),
-                ToggleRow(
-                  label: "Summary Emails",
-                  value: summaryEmails,
-                  onChanged: (v) =>
-                      setState(() => summaryEmails = v),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          _ParentSection(
-            title: "Notifications for Me",
-            child: Column(
-              children: [
-                ToggleRow(
-                  label: "Push",
-                  value: pushNotif,
-                  onChanged: (v) => setState(() => pushNotif = v),
-                ),
-                const SizedBox(height: 4),
-                ToggleRow(
-                  label: "Email",
-                  value: emailNotif,
-                  onChanged: (v) => setState(() => emailNotif = v),
-                ),
-                const SizedBox(height: 8),
-                LabeledField(
-                  label: "Quiet Hours",
-                  trailingText: quietHours,
-                  onTap: () {
-                    // TODO: choose quiet hours
-                  },
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          const _ParentSection(
-            title: "About Me",
-            child: _AboutMeBox(),
-          ),
-
-          const SizedBox(height: 16),
-
-          // Settings Button
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: c.textTertiary),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const SettingsPage(),
-                  ),
-                );
-              },
-              icon: Icon(Icons.settings, color: c.textPrimary),
-              label: Text(
-                "Settings",
-                style: TextStyle(
-                  color: c.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 16),
+                const SizedBox(height: 16),
               ],
             ),
           ),
@@ -350,8 +440,7 @@ class _ParentSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: c.cardBackground,
         borderRadius: BorderRadius.circular(14),
@@ -388,8 +477,7 @@ class _ChildCardSmall extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: c.inputFieldBackground,
         borderRadius: BorderRadius.circular(10),
@@ -425,8 +513,7 @@ class _AddChildCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: c.inputFieldBackground,
         borderRadius: BorderRadius.circular(10),
@@ -455,28 +542,25 @@ class _AddChildCard extends StatelessWidget {
 }
 
 class _AboutMeBox extends StatelessWidget {
-  const _AboutMeBox();
+  final String? aboutMe;
+
+  const _AboutMeBox({this.aboutMe});
 
   @override
   Widget build(BuildContext context) {
+    final text = (aboutMe != null && aboutMe!.isNotEmpty)
+        ? aboutMe!
+        : "Tell us about yourself and your care preferences...";
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const TextField(
-        maxLines: 4,
-        decoration: InputDecoration(
-          hintText: "Anxious about seizures, needs clear instructions",
-          hintStyle: TextStyle(
-            color: Colors.black38,
-            fontSize: 13,
-          ),
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.zero,
-        ),
-        style: TextStyle(
+      child: Text(
+        text,
+        style: const TextStyle(
           color: Colors.black,
           fontSize: 13,
         ),
@@ -484,5 +568,3 @@ class _AboutMeBox extends StatelessWidget {
     );
   }
 }
-
-/// Helpers – eventueel delen met Settings-pagina
