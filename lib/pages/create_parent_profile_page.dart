@@ -1,9 +1,16 @@
+import "dart:convert";
+
 import "package:flutter/material.dart";
+import "package:http/http.dart" as http;
+
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/labeled_field.dart";
 import "package:feverdream_frontend/widgets/toggle_row.dart";
 import "package:feverdream_frontend/home.dart";
+
+/// Zet deze constant in aparte file als je wilt (api_config.dart)
+const String kBackendBaseUrl = "http://10.0.2.2:8000/api/v1";
 
 class CreateParentProfilePage extends StatefulWidget {
   final String userEmail;
@@ -35,6 +42,12 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
   bool _isLoading = false;
 
   @override
+  void initState() {
+    super.initState();
+    _loadExistingProfile();
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
@@ -42,24 +55,97 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
     super.dispose();
   }
 
+  Future<void> _loadExistingProfile() async {
+    try {
+      final uri =
+          Uri.parse("$kBackendBaseUrl/parents/profile/${widget.userId}");
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        setState(() {
+          _nameController.text = data["name"] ?? "";
+          _phoneController.text = data["phone"] ?? "";
+          preferredLanguage =
+              data["preferred_language"] ?? preferredLanguage;
+          temperatureUnit = data["temperature_unit"] ?? temperatureUnit;
+          summaryEmails = data["summary_emails"] ?? summaryEmails;
+          pushNotif = data["push_notifications"] ?? pushNotif;
+          emailNotif = data["email_notifications"] ?? emailNotif;
+          quietHours = data["quiet_hours"] ?? quietHours;
+          _aboutMeController.text = data["about_me"] ?? "";
+        });
+      }
+      // 404 = geen profiel; negeren en leeg formulier tonen
+    } catch (_) {
+      // Eventueel logging/snackbar toevoegen
+    }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
   Future<void> _saveProfile() async {
-    // For now, don't actually persist anything – just validate basic fields
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
 
-    // In the future you can add Firestore write here using widget.userId
+    final name = _nameController.text.trim();
+    final phone = _phoneController.text.trim();
+    final about = _aboutMeController.text.trim();
 
-    if (!mounted) return;
+    final body = jsonEncode({
+      "user_id": widget.userId,
+      "user_email": widget.userEmail,
+      "name": name,
+      "phone": phone.isEmpty ? null : phone,
+      "preferred_language": preferredLanguage,
+      "temperature_unit": temperatureUnit,
+      "summary_emails": summaryEmails,
+      "push_notifications": pushNotif,
+      "email_notifications": emailNotif,
+      "quiet_hours": quietHours,
+      "about_me": about.isEmpty ? null : about,
+    });
 
-    // Go to the already existing account / home page
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => HomeScreen(key: HomeScreen.navigatorKey),
-      ),
-    );
+    try {
+      final uri = Uri.parse("$kBackendBaseUrl/parents/profile");
+      final response = await http.post(
+        uri,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: body,
+      );
 
-    setState(() => _isLoading = false);
+      if (!mounted) return;
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => HomeScreen(key: HomeScreen.navigatorKey),
+          ),
+        );
+      } else if (response.statusCode == 400) {
+        final data = jsonDecode(response.body);
+        _showError(data["detail"]?.toString() ?? "Profile already exists");
+      } else {
+        _showError(
+          "Error ${response.statusCode}: "
+          "${response.reasonPhrase ?? 'Unknown error'}",
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _showError("Could not reach server: $e");
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override
@@ -107,7 +193,9 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                         // Profile header section (name, email, phone)
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 16),
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
                           decoration: BoxDecoration(
                             color: c.cardBackground,
                             borderRadius: BorderRadius.circular(14),
