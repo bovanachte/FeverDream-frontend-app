@@ -11,7 +11,7 @@ import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:http/http.dart" as http;
 
-// evt. in aparte file api_config.dart
+// Android-emulator -> hostmachine
 const String kBackendBaseUrl = "http://10.0.2.2:8000/api/v1";
 
 class ParentProfilePage extends StatefulWidget {
@@ -44,6 +44,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   }
 
   Future<void> _fetchParentProfile() async {
+    debugPrint("ParentProfilePage: _fetchParentProfile start");
     setState(() {
       _loading = true;
       _error = null;
@@ -51,6 +52,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
     try {
       final user = FirebaseAuth.instance.currentUser;
+      debugPrint("ParentProfilePage: currentUser = $user");
+
       if (user == null) {
         setState(() {
           _error = "Not signed in";
@@ -61,10 +64,23 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
       final userId = user.uid;
       final uri = Uri.parse("$kBackendBaseUrl/parents/profile/$userId");
+      debugPrint("ParentProfilePage: GET $uri");
+
       final response = await http.get(uri);
+      debugPrint(
+        "ParentProfilePage: status=${response.statusCode}, body=${response.body}",
+      );
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final dynamic raw = jsonDecode(response.body);
+        if (raw is! Map<String, dynamic>) {
+          setState(() {
+            _error = "Unexpected response format";
+            _loading = false;
+          });
+          return;
+        }
+        final data = raw as Map<String, dynamic>;
 
         setState(() {
           _name = data["name"] as String?;
@@ -72,23 +88,22 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
           _phone = data["phone"] as String?;
 
           preferredLanguage =
-              data["preferred_language"] as String? ?? preferredLanguage;
+              (data["preferred_language"] as String?) ?? preferredLanguage;
           temperatureUnit =
-              data["temperature_unit"] as String? ?? temperatureUnit;
+              (data["temperature_unit"] as String?) ?? temperatureUnit;
           summaryEmails =
-              data["summary_emails"] as bool? ?? summaryEmails;
+              (data["summary_emails"] as bool?) ?? summaryEmails;
           pushNotif =
-              data["push_notifications"] as bool? ?? pushNotif;
+              (data["push_notifications"] as bool?) ?? pushNotif;
           emailNotif =
-              data["email_notifications"] as bool? ?? emailNotif;
+              (data["email_notifications"] as bool?) ?? emailNotif;
           quietHours =
-              data["quiet_hours"] as String? ?? quietHours;
+              (data["quiet_hours"] as String?) ?? quietHours;
           _aboutMe = data["about_me"] as String?;
 
           _loading = false;
         });
       } else if (response.statusCode == 404) {
-        // Geen profiel -> eventueel redirect naar CreateParentProfilePage
         setState(() {
           _error = "No profile found";
           _loading = false;
@@ -100,7 +115,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
           _loading = false;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint("ParentProfilePage: exception: $e\n$st");
       setState(() {
         _error = "Could not load profile: $e";
         _loading = false;
@@ -117,7 +133,21 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     }
 
     if (_error != null) {
-      return Center(child: Text(_error!));
+      return SafeArea(
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_error!),
+              const SizedBox(height: 8),
+              ElevatedButton(
+                onPressed: _fetchParentProfile,
+                child: const Text("Retry"),
+              ),
+            ],
+          ),
+        ),
+      );
     }
 
     return SafeArea(
@@ -150,8 +180,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
               children: [
                 // Header met avatar en profiel info
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   decoration: BoxDecoration(
                     color: c.cardBackground,
                     borderRadius: BorderRadius.circular(14),
@@ -294,7 +324,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (_) => const AddChildProfileScreen(),
+                                builder: (_) =>
+                                    const AddChildProfileScreen(),
                               ),
                             );
                           },
