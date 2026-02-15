@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_colors.dart';
 
+const _pageTransitionsTheme = PageTransitionsTheme(
+  builders: {
+    TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+    TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+  },
+);
+
 ThemeData buildDarkTheme() {
   final colors = AppColors.dark();
   return ThemeData(
@@ -17,6 +24,7 @@ ThemeData buildDarkTheme() {
       foregroundColor: colors.textPrimary,
       systemOverlayStyle: SystemUiOverlayStyle.light,
     ),
+    pageTransitionsTheme: _pageTransitionsTheme,
     extensions: [colors],
   );
 }
@@ -36,6 +44,7 @@ ThemeData buildLightTheme() {
       foregroundColor: colors.textPrimary,
       systemOverlayStyle: SystemUiOverlayStyle.dark,
     ),
+    pageTransitionsTheme: _pageTransitionsTheme,
     extensions: [colors],
   );
 }

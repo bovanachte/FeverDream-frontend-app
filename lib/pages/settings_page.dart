@@ -12,15 +12,24 @@ import "package:feverdream_frontend/home.dart";
 
 /// Helper om vanaf subpagina's terug to keren naar het juiste
 /// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
+/// TODO: move naar 1 file ipv deze methode te hergebruiken in meerdere files
 void _openRootHome(BuildContext context, {int index = 0}) {
-  // Navigate to the selected tab first
   HomeScreen.navigateToTab(index);
-  // Then pop back to the HomeScreen
-  Navigator.of(context).popUntil((route) => route.isFirst);
+  // Replace the entire stack with HomeScreen (no animation, feels like a tab switch)
+  Navigator.of(context).pushAndRemoveUntil(
+    PageRouteBuilder(
+      pageBuilder: (_, __, ___) => HomeScreen(key: HomeScreen.navigatorKey),
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+    ),
+    (_) => false,
+  );
 }
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  final int previousTabIndex;
+
+  const SettingsPage({super.key, this.previousTabIndex = 3});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -214,7 +223,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final themeNotifier = ThemeNotifier.instance;
 
     return AppScaffoldWithNav(
-      selectedIndex: 0,
+      selectedIndex: widget.previousTabIndex,
       onDestinationSelected: (i) => _openRootHome(context, index: i),
       body: SafeArea(
         child: Column(
@@ -227,7 +236,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: [
                   IconButton(
                     icon: Icon(Icons.arrow_back, color: c.textPrimary),
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => _openRootHome(context, index: widget.previousTabIndex),
                   ),
                   const SizedBox(width: 8),
                   Text(
