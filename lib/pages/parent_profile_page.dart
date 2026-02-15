@@ -2,6 +2,7 @@ import "dart:convert";
 
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/labeled_field.dart";
+import "package:feverdream_frontend/widgets/parent_section.dart";
 import "package:feverdream_frontend/widgets/toggle_row.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/pages/child_profile_page.dart";
@@ -80,7 +81,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
           });
           return;
         }
-        final data = raw as Map<String, dynamic>;
+        final data = raw;
 
         setState(() {
           _name = data["name"] as String?;
@@ -121,6 +122,204 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
         _error = "Could not load profile: $e";
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _updatePreference(String key, dynamic value) async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+
+      final userId = user.uid;
+      final uri = Uri.parse("$kBackendBaseUrl/parents/profile/$userId");
+      debugPrint("ParentProfilePage: PATCH $uri with {$key: $value}");
+
+      final response = await http.patch(
+        uri,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({key: value}),
+      );
+
+      debugPrint(
+        "ParentProfilePage: update status=${response.statusCode}, body=${response.body}",
+      );
+
+      if (response.statusCode == 200) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Preference saved'),
+              duration: Duration(seconds: 1),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } else {
+        if (context.mounted) {
+          if (response.statusCode == 405) {
+            ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              // TODO: foutmelding aanpassen later voor productie
+              content: Text('Failed to save preferences: Method not implemented'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          }
+
+          else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text("Failed to save preferences. Try again later."), backgroundColor: Colors.red)
+            );
+          }
+          
+        }
+      }
+    } catch (e) {
+      debugPrint("ParentProfilePage: update exception: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error saving preference: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _showLanguageDialog() async {
+    final languages = ["English", "Spanish", "French", "German", "Chinese"];
+
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Select Language"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: languages.map((lang) {
+              return ListTile(
+                title: Text(lang),
+                selected: lang == preferredLanguage,
+                onTap: () => Navigator.of(context).pop(lang),
+              );
+            }).toList(),
+          ),
+        );
+      },
+    );
+
+    if (selected != null && selected != preferredLanguage) {
+      setState(() => preferredLanguage = selected);
+      await _updatePreference("preferred_language", selected);
+    }
+  }
+
+  Future<void> _showTemperatureUnitDialog() async {
+    final units = ["°C", "°F"];
+
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Select Temperature Unit"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: units.map((unit) {
+              return ListTile(
+                title: Text(unit),
+                selected: unit == temperatureUnit,
+                onTap: () => Navigator.of(context).pop(unit),
+              );
+            }).toList(),
+          ),
+        );
+      },
+    );
+
+    if (selected != null && selected != temperatureUnit) {
+      setState(() => temperatureUnit = selected);
+      await _updatePreference("temperature_unit", selected);
+    }
+  }
+
+  Future<void> _showQuietHoursDialog() async {
+    TimeOfDay startTime = const TimeOfDay(hour: 22, minute: 0);
+    TimeOfDay endTime = const TimeOfDay(hour: 7, minute: 0);
+
+    // Parse existing quiet hours
+    final parts = quietHours.split(" - ");
+    if (parts.length == 2) {
+      final startParts = parts[0].split(":");
+      final endParts = parts[1].split(":");
+      if (startParts.length == 2 && endParts.length == 2) {
+        startTime = TimeOfDay(
+          hour: int.tryParse(startParts[0]) ?? 22,
+          minute: int.tryParse(startParts[1]) ?? 0,
+        );
+        endTime = TimeOfDay(
+          hour: int.tryParse(endParts[0]) ?? 7,
+          minute: int.tryParse(endParts[1]) ?? 0,
+        );
+      }
+    }
+
+    final pickedStart = await showTimePicker(
+      context: context,
+      initialTime: startTime,
+      helpText: "Select quiet hours START",
+    );
+    if (pickedStart == null || !context.mounted) return;
+
+    final pickedEnd = await showTimePicker(
+      context: context,
+      initialTime: endTime,
+      helpText: "Select quiet hours END",
+    );
+    if (pickedEnd == null || !context.mounted) return;
+
+    String format(TimeOfDay t) =>
+        "${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}";
+    final newQuietHours = "${format(pickedStart)} - ${format(pickedEnd)}";
+
+    if (newQuietHours != quietHours) {
+      setState(() => quietHours = newQuietHours);
+      await _updatePreference("quiet_hours", newQuietHours);
+    }
+  }
+
+  Future<void> _showAboutMeDialog() async {
+    final controller = TextEditingController(text: _aboutMe ?? "");
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("About Me"),
+          content: TextField(
+            controller: controller,
+            maxLines: 5,
+            decoration: const InputDecoration(
+              hintText: "Tell us about yourself and your care preferences...",
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text("Cancel"),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(controller.text),
+              child: const Text("Save"),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (result != null && result != _aboutMe) {
+      setState(() => _aboutMe = result);
+      await _updatePreference("about_me", result);
     }
   }
 
@@ -285,7 +484,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                 const SizedBox(height: 16),
 
                 // My Children
-                _ParentSection(
+                ParentSection(
                   title: "My Children",
                   child: Row(
                     children: [
@@ -339,24 +538,20 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                 const SizedBox(height: 16),
 
                 // Care Preferences
-                _ParentSection(
+                ParentSection(
                   title: "Care Preferences",
                   child: Column(
                     children: [
                       DropdownRow(
                         label: "Preferred Language",
                         value: preferredLanguage,
-                        onTap: () {
-                          // TODO: change language
-                        },
+                        onTap: _showLanguageDialog,
                       ),
                       const SizedBox(height: 8),
                       DropdownRow(
                         label: "Temperature Unit",
                         value: temperatureUnit,
-                        onTap: () {
-                          // TODO: change unit
-                        },
+                        onTap: _showTemperatureUnitDialog,
                       ),
                       const SizedBox(height: 8),
                       LabeledField(
@@ -370,39 +565,9 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                       ToggleRow(
                         label: "Summary Emails",
                         value: summaryEmails,
-                        onChanged: (v) =>
-                            setState(() => summaryEmails = v),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                // Notifications
-                _ParentSection(
-                  title: "Notifications for Me",
-                  child: Column(
-                    children: [
-                      ToggleRow(
-                        label: "Push",
-                        value: pushNotif,
-                        onChanged: (v) =>
-                            setState(() => pushNotif = v),
-                      ),
-                      const SizedBox(height: 4),
-                      ToggleRow(
-                        label: "Email",
-                        value: emailNotif,
-                        onChanged: (v) =>
-                            setState(() => emailNotif = v),
-                      ),
-                      const SizedBox(height: 8),
-                      LabeledField(
-                        label: "Quiet Hours",
-                        trailingText: quietHours,
-                        onTap: () {
-                          // TODO: choose quiet hours
+                        onChanged: (v) async {
+                          setState(() => summaryEmails = v);
+                          await _updatePreference("summary_emails", v);
                         },
                       ),
                     ],
@@ -411,9 +576,46 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
                 const SizedBox(height: 16),
 
-                _ParentSection(
+                // Notifications
+                ParentSection(
+                  title: "Notifications for Me",
+                  child: Column(
+                    children: [
+                      ToggleRow(
+                        label: "Push",
+                        value: pushNotif,
+                        onChanged: (v) async {
+                          setState(() => pushNotif = v);
+                          await _updatePreference("push_notifications", v);
+                        },
+                      ),
+                      const SizedBox(height: 4),
+                      ToggleRow(
+                        label: "Email",
+                        value: emailNotif,
+                        onChanged: (v) async {
+                          setState(() => emailNotif = v);
+                          await _updatePreference("email_notifications", v);
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      LabeledField(
+                        label: "Quiet Hours",
+                        trailingText: quietHours,
+                        onTap: _showQuietHoursDialog,
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                ParentSection(
                   title: "About Me",
-                  child: _AboutMeBox(aboutMe: _aboutMe),
+                  child: GestureDetector(
+                    onTap: _showAboutMeDialog,
+                    child: _AboutMeBox(aboutMe: _aboutMe),
+                  ),
                 ),
 
                 const SizedBox(height: 16),
@@ -458,42 +660,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   }
 }
 
-class _ParentSection extends StatelessWidget {
-  final String title;
-  final Widget child;
 
-  const _ParentSection({
-    required this.title,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: c.cardBackground,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: c.textPrimary,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          child,
-        ],
-      ),
-    );
-  }
-}
 
 class _ChildCardSmall extends StatelessWidget {
   final String name;
