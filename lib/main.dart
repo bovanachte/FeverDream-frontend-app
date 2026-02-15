@@ -53,7 +53,7 @@ class MyApp extends StatelessWidget {
               }
 
               // Als er wél een user is -> HomeScreen
-              return const HomeScreen();
+              return HomeScreen(key: HomeScreen.navigatorKey);
             },
           ),
         );

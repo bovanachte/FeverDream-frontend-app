@@ -1,5 +1,6 @@
 import "dart:convert";
 
+import "package:feverdream_frontend/config/api_config.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/labeled_field.dart";
 import "package:feverdream_frontend/widgets/parent_section.dart";
@@ -13,7 +14,7 @@ import "package:firebase_auth/firebase_auth.dart";
 import "package:http/http.dart" as http;
 
 // Android-emulator -> hostmachine
-const String kBackendBaseUrl = "http://10.0.2.2:8000/api/v1";
+
 
 class ParentProfilePage extends StatefulWidget {
   const ParentProfilePage({super.key});
@@ -42,6 +43,11 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   void initState() {
     super.initState();
     _fetchParentProfile();
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
   }
 
   Future<void> _fetchParentProfile() async {
