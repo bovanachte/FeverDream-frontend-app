@@ -139,7 +139,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
       onPressed: () {
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => const SettingsPage(),
+            builder: (_) => const SettingsPage(previousTabIndex: 0),
           ),
         );
       },

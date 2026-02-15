@@ -17,6 +17,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   bool _emailSent = false;
 
   @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
   void dispose() {
     _emailController.dispose();
     super.dispose();

@@ -17,6 +17,16 @@ class HelpGuidancePage extends StatefulWidget {
 class _HelpGuidancePageState extends State<HelpGuidancePage> {
   int? _expandedTileIndex;
 
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
   _contactSupport() {
     
   }
