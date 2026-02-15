@@ -39,6 +39,11 @@ class _AddEventPageState extends State<AddEventPage> {
   final TextEditingController _noteController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
   void dispose() {
     _doseController.dispose();
     _timeController.dispose();

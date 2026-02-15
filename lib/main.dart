@@ -1,4 +1,5 @@
 import 'package:feverdream_frontend/firebase_options.dart';
+import 'package:feverdream_frontend/services/notification_service.dart';
 import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/pages/login.dart';
 import 'package:feverdream_frontend/theme/app_theme.dart';
@@ -20,6 +21,8 @@ Future<void> main() async {
       rethrow;
     }
   }
+
+  await NotificationService.initialize();
 
   runApp(const MyApp());
 }

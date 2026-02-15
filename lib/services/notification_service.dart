@@ -1,0 +1,126 @@
+import 'dart:convert';
+
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Top-level handler — required by FCM for background messages.
+/// Must be outside any class.
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  debugPrint('FCM background message: ${message.messageId}');
+}
+
+class NotificationService {
+  static final FlutterLocalNotificationsPlugin _localNotifications =
+      FlutterLocalNotificationsPlugin();
+
+  static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
+    'fever_dream_default',
+    'Fever Dream Notifications',
+    description: 'Default notification channel for Fever Dream',
+    importance: Importance.high,
+  );
+
+  /// Call once from main.dart after Firebase.initializeApp().
+  static Future<void> initialize() async {
+    // Register background handler
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+    // Request permission (Android 13+ needs runtime permission)
+    final settings = await FirebaseMessaging.instance.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+    debugPrint('FCM permission: ${settings.authorizationStatus}');
+
+    // Create Android notification channel
+    await _localNotifications
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(_channel);
+
+    // Initialize flutter_local_notifications
+    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const initSettings = InitializationSettings(android: androidInit);
+    await _localNotifications.initialize(
+      settings: initSettings,
+      onDidReceiveNotificationResponse: _onNotificationTap,
+    );
+
+    // Get and store FCM token
+    // TODO: store token in back-end (?) 
+    await _saveToken();
+
+    // Listen for token refresh
+    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('fcm_token', newToken);
+      debugPrint('FCM token refreshed: $newToken');
+    });
+
+    // Foreground messages
+    FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
+
+    // Notification tap when app was in background
+    FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationOpen);
+
+    // Notification tap that launched the app from terminated state
+    final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) {
+      _handleNotificationOpen(initialMessage);
+    }
+  }
+
+  static Future<void> _saveToken() async {
+    final token = await FirebaseMessaging.instance.getToken();
+    if (token != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('fcm_token', token);
+      debugPrint('FCM token stored: $token');
+    }
+  }
+
+  /// Show a local notification only if push_notifications is enabled.
+  static Future<void> _handleForegroundMessage(RemoteMessage message) async {
+    final prefs = await SharedPreferences.getInstance();
+    final pushEnabled = prefs.getBool('push_notifications') ?? true;
+
+    if (!pushEnabled) {
+      debugPrint('Push disabled — suppressing foreground notification');
+      return;
+    }
+
+    final notification = message.notification;
+    if (notification == null) return;
+
+    await _localNotifications.show(
+      id: notification.hashCode,
+      title: notification.title,
+      body: notification.body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channel.id,
+          _channel.name,
+          channelDescription: _channel.description,
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+        ),
+      ),
+      payload: jsonEncode(message.data),
+    );
+  }
+
+  static void _handleNotificationOpen(RemoteMessage message) {
+    debugPrint('Notification opened: ${message.data}');
+    // TODO: navigate to a specific page based on message.data
+  }
+
+  static void _onNotificationTap(NotificationResponse response) {
+    debugPrint('Local notification tapped, payload: ${response.payload}');
+    // TODO: parse payload and navigate
+  }
+}

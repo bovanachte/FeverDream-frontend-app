@@ -12,6 +12,7 @@ import "package:feverdream_frontend/pages/settings_page.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:http/http.dart" as http;
+import "package:shared_preferences/shared_preferences.dart";
 
 // Android-emulator -> hostmachine
 
@@ -102,6 +103,10 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
               (data["summary_emails"] as bool?) ?? summaryEmails;
           pushNotif =
               (data["push_notifications"] as bool?) ?? pushNotif;
+          // Sync to shared_preferences for NotificationService
+          SharedPreferences.getInstance().then((prefs) {
+            prefs.setBool('push_notifications', pushNotif);
+          });
           emailNotif =
               (data["email_notifications"] as bool?) ?? emailNotif;
           quietHours =
@@ -592,6 +597,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         value: pushNotif,
                         onChanged: (v) async {
                           setState(() => pushNotif = v);
+                          final prefs = await SharedPreferences.getInstance();
+                          await prefs.setBool('push_notifications', v);
                           await _updatePreference("push_notifications", v);
                         },
                       ),

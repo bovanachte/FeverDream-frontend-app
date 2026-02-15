@@ -22,6 +22,11 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
   final TextEditingController _codeController = TextEditingController();
 
   @override
+  void initState() {
+
+  }
+
+  @override
   void dispose() {
     _codeController.dispose();
     super.dispose();
@@ -69,7 +74,6 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Character illustration
                     Image.asset(
                       'assets/images/char1.png',
                       width: 150,
