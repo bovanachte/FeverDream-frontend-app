@@ -1,4 +1,5 @@
 import "package:feverdream_frontend/theme/app_colors.dart";
+import "package:feverdream_frontend/theme/font_size_notifier.dart";
 import "package:feverdream_frontend/theme/theme_notifier.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/toggle_row.dart";
@@ -53,8 +54,6 @@ class _SettingsPageState extends State<SettingsPage> {
 
   String dataStorage = "1 week";
   bool backupToCloud = true;
-
-  String fontSize = "Small";
 
   bool useAiDetection = true;
   bool useDataAnonymously = true;
@@ -221,6 +220,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final themeNotifier = ThemeNotifier.instance;
+    final fontSizeNotifier = FontSizeNotifier.instance;
 
     return AppScaffoldWithNav(
       selectedIndex: widget.previousTabIndex,
@@ -437,13 +437,16 @@ class _SettingsPageState extends State<SettingsPage> {
                   const SizedBox(height: 8),
                   DropdownRow(
                     label: "Font size",
-                    value: fontSize,
+                    value: fontSizeNotifier.label,
                     onTap: () {
                       _showDropdownDialog(
                         "Font Size",
-                        fontSize,
+                        fontSizeNotifier.label,
                         ["Small", "Medium", "Large"],
-                        (value) => setState(() => fontSize = value),
+                        (value) {
+                          fontSizeNotifier.setByLabel(value);
+                          setState(() {});
+                        },
                       );
                     },
                   ),
