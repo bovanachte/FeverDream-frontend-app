@@ -71,9 +71,10 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                   color: c.inputFieldBackground,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
                     Image.asset(
                       'assets/images/char1.png',
                       width: 150,
@@ -163,6 +164,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                 ),
               ),
             ),
+          ),
           ],
         ),
       ),
