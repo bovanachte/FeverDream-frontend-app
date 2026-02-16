@@ -19,6 +19,10 @@ class SensorDetailsPage extends StatelessWidget {
     
   }
 
+  _readSensorData() {
+    
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
@@ -192,9 +196,12 @@ class SensorDetailsPage extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 16),
-                  BigButton(text: "Disconnect Sensor", textColor: Color(0x00000000), onPressed: () {
-
-                  }, backgroundColor: const Color(0xFFB8D4FF))
+                  BigButton(
+                    text: "Disconnect Sensor",
+                    textColor: Colors.black,
+                    onPressed: _disconnectSensor,
+                    backgroundColor: const Color(0xFFB8D4FF),
+                  )
                 ],
               ),
             ),
