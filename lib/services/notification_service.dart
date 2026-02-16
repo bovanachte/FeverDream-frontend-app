@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -44,14 +45,23 @@ class NotificationService {
 
     // Initialize flutter_local_notifications
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const initSettings = InitializationSettings(android: androidInit);
+
+    // Initialize iOS settings
+    const darwinInit = DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true
+    );
+
+
+    const initSettings = InitializationSettings(android: androidInit, iOS: darwinInit);
     await _localNotifications.initialize(
       settings: initSettings,
       onDidReceiveNotificationResponse: _onNotificationTap,
     );
 
     // Get and store FCM token
-    // TODO: store token in back-end (?) 
+    // TODO: store token in back-end
     await _saveToken();
 
     // Listen for token refresh
@@ -75,6 +85,22 @@ class NotificationService {
   }
 
   static Future<void> _saveToken() async {
+    // On iOS, we must wait for the APNS token to be generated first
+    if (Platform.isIOS) { // Or use Platform.isIOS from 'dart:io'
+      String? apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+      
+      // If the token is null, wait a moment and try again
+      if (apnsToken == null) {
+        debugPrint('APNS token is null. Waiting for APNS token...');
+        await Future.delayed(const Duration(seconds: 3));
+        apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+      }
+      
+      if (apnsToken == null) {
+        debugPrint('APNS token is still null. Push notifications may not work on this device.');
+        return; 
+      }
+    }
     final token = await FirebaseMessaging.instance.getToken();
     if (token != null) {
       final prefs = await SharedPreferences.getInstance();
@@ -109,6 +135,11 @@ class NotificationService {
           priority: Priority.high,
           icon: '@mipmap/ic_launcher',
         ),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true
+        )
       ),
       payload: jsonEncode(message.data),
     );

@@ -1,5 +1,6 @@
 import "dart:convert";
 
+import "package:feverdream_frontend/config/api_config.dart";
 import "package:flutter/material.dart";
 import "package:http/http.dart" as http;
 
@@ -7,9 +8,6 @@ import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/labeled_field.dart";
 import "package:feverdream_frontend/widgets/toggle_row.dart";
-
-/// Zet deze constant in aparte file als je wilt (api_config.dart)
-const String kBackendBaseUrl = "http://10.0.2.2:8000/api/v1";
 
 class CreateParentProfilePage extends StatefulWidget {
   final String userEmail;
@@ -125,6 +123,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
       if (!mounted) return;
 
       if (response.statusCode == 201 || response.statusCode == 200) {
+        // Pop back to home - the parent profile page will auto-refresh
         Navigator.of(context).popUntil((route) => route.isFirst);
       } else if (response.statusCode == 400) {
         final data = jsonDecode(response.body);

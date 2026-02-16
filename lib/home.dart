@@ -25,9 +25,16 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  int _profileRefreshKey = 0;
 
   void _onNavTapped(int index) {
-    setState(() => _selectedIndex = index);
+    setState(() {
+      _selectedIndex = index;
+      // Refresh ParentProfilePage when navigating to it
+      if (index == 3) {
+        _profileRefreshKey++;
+      }
+    });
   }
 
   void navigateToTab(int index) {
@@ -41,11 +48,11 @@ class _HomeScreenState extends State<HomeScreen> {
       onDestinationSelected: _onNavTapped,
       body: IndexedStack(
         index: _selectedIndex,
-        children: const [
-          FeverMonitorPage(),
-          HelpGuidancePage(),
-          ChatbotPage(),
-          ParentProfilePage(),
+        children: [
+          const FeverMonitorPage(),
+          const HelpGuidancePage(),
+          const ChatbotPage(),
+          ParentProfilePage(key: ValueKey(_profileRefreshKey)),
         ],
       ),
     );

@@ -67,10 +67,10 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyAe3USXfbu5sBcNVIymPxerp-zSa4oasFY',
-    appId: '1:701710045183:ios:573520fc3f2e6f3904e1ca',
+    appId: '1:701710045183:ios:c68b8fdda2ada3a604e1ca',
     messagingSenderId: '701710045183',
     projectId: 'feverdream-firebase-81c9d',
     storageBucket: 'feverdream-firebase-81c9d.firebasestorage.app',
-    iosBundleId: 'com.example.feverdreamFrontend',
+    iosBundleId: 'com.triplebytecollective.feverdream',
   );
 }

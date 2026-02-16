@@ -116,10 +116,27 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
           _loading = false;
         });
       } else if (response.statusCode == 404) {
-        setState(() {
-          _error = "No profile found";
-          _loading = false;
-        });
+        // Profile not found - check if this is a brand new user
+        final creationTime = user.metadata.creationTime;
+        final now = DateTime.now();
+        final accountAge = now.difference(creationTime ?? now);
+
+        // Only auto-sign-out if account is older than 30 seconds
+        // (brand new users might still be creating their profile)
+        if (accountAge.inSeconds > 30) {
+          debugPrint("ParentProfilePage: Profile not found (404) for existing user, signing out");
+          await FirebaseAuth.instance.signOut();
+          setState(() {
+            _error = "Profile not found. Signing out...";
+            _loading = false;
+          });
+        } else {
+          debugPrint("ParentProfilePage: Profile not found (404) but user is brand new, showing error");
+          setState(() {
+            _error = "Profile not yet created. Please complete your profile.";
+            _loading = false;
+          });
+        }
       } else {
         setState(() {
           _error =
