@@ -97,7 +97,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
     try {
       // 1) Get children for parent
       final uri = Uri.parse(
-          "$kBackendBaseUrl/parents/$_parentId/children");
+          "$kBackendBaseUrl/children/parents/$_parentId/children");
       final resp = await http.get(uri);
 
       if (resp.statusCode != 200) {

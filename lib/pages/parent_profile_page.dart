@@ -174,7 +174,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   }
 
   Future<void> _fetchChildren(int parentId) async {
-    final uri = Uri.parse("$kBackendBaseUrl/parents/$parentId/children");
+    final uri = Uri.parse("$kBackendBaseUrl/children/parents/$parentId/children");
     debugPrint("ParentProfilePage: GET children $uri");
 
     try {
