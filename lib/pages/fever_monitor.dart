@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import "package:feverdream_frontend/pages/child_sensor_detail.dart";
+import "package:feverdream_frontend/pages/login.dart";
 import "package:feverdream_frontend/widgets/patient_card.dart";
 import "package:feverdream_frontend/pages/settings_page.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 import 'package:feverdream_frontend/config/api_config.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 
 /// ----------------------------------------------
@@ -13,12 +15,7 @@ import 'package:http/http.dart' as http;
 /// ----------------------------------------------
 
 class FeverMonitorPage extends StatefulWidget {
-  final int parentId;
-
-  const FeverMonitorPage({
-    super.key,
-    required this.parentId,
-  });
+  const FeverMonitorPage({super.key});
 
   @override
   State<FeverMonitorPage> createState() => _FeverMonitorPageState();
@@ -27,6 +24,7 @@ class FeverMonitorPage extends StatefulWidget {
 class _FeverMonitorPageState extends State<FeverMonitorPage> {
   bool _loading = true;
   String? _error;
+  int? _parentId;
 
   /// Each child item contains:
   /// { id, name, latest_temp, last_updated, primary_sensor_id }
@@ -35,14 +33,62 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
   @override
   void initState() {
     super.initState();
-    _fetchAllChildren();
+    _loadParentAndChildren();
     // Show alert dialog after the first frame is rendered
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _showFeverAlert();
     });
   }
 
+  Future<void> _loadParentAndChildren() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const LoginPage()),
+        (route) => false,
+      );
+      return;
+    }
+
+    try {
+      // Resolve numeric parentId from Firebase UID
+      final profileUri =
+          Uri.parse("$kBackendBaseUrl/parents/profile/${user.uid}");
+      debugPrint(user.uid);
+      final profileResp = await http.get(profileUri);
+      if (profileResp.statusCode != 200) {
+        throw Exception(
+          "Failed to load parent profile: ${profileResp.statusCode}",
+        );
+      }
+      final profileData = jsonDecode(profileResp.body);
+      final parentId = profileData['id'] as int?;
+      if (parentId == null) {
+        throw Exception("Parent profile missing id");
+      }
+      _parentId = parentId;
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e.toString();
+          _loading = false;
+        });
+      }
+      return;
+    }
+
+    await _fetchAllChildren();
+  }
+
   Future<void> _fetchAllChildren() async {
+    if (_parentId == null) return;
+
     setState(() {
       _loading = true;
       _error = null;
@@ -51,7 +97,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
     try {
       // 1) Get children for parent
       final uri = Uri.parse(
-          "$kBackendBaseUrl/parents/${widget.parentId}/children");
+          "$kBackendBaseUrl/parents/$_parentId/children");
       final resp = await http.get(uri);
 
       if (resp.statusCode != 200) {
@@ -270,7 +316,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
               ),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: _fetchAllChildren,
+                onPressed: _loadParentAndChildren,
                 child: const Text("Retry"),
               ),
             ],

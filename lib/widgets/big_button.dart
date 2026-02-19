@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class BigButton extends StatelessWidget {
   final String text;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final Color backgroundColor;
   final Color textColor;
   final double height;
