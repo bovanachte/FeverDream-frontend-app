@@ -95,9 +95,9 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
     });
 
     try {
-      // 1) Get children for parent
-      final uri = Uri.parse(
-          "$kBackendBaseUrl/children/parents/$_parentId/children");
+      // 1) Get children for parent (correct endpoint)
+      final uri =
+          Uri.parse("$kBackendBaseUrl/children/parents/$_parentId/children");
       final resp = await http.get(uri);
 
       if (resp.statusCode != 200) {
@@ -114,7 +114,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
       final List<Map<String, dynamic>> children =
           raw.whereType<Map<String, dynamic>>().toList();
 
-      // 2) For each child, optionally fetch latest temp + sensors
+      // 2) For each child, fetch latest temp + sensors
       final List<Map<String, dynamic>> enriched = [];
       for (final child in children) {
         final cid = child['id'] as int?;
@@ -127,7 +127,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
         try {
           // latest readings
           final tempUri = Uri.parse(
-              "$kBackendBaseUrl/temperature/child/$cid?range_hours=6");
+              "$kBackendBaseUrl/temperature/child/$cid");
           final tempResp = await http.get(tempUri);
           if (tempResp.statusCode == 200) {
             final tempsRaw = jsonDecode(tempResp.body);
@@ -161,7 +161,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
             }
           }
 
-          // sensors
+          // sensors belonging to this child
           final sensorsUri =
               Uri.parse("$kBackendBaseUrl/sensors/child/$cid");
           final sensorsResp = await http.get(sensorsUri);
@@ -170,8 +170,8 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
             if (sensRaw is List && sensRaw.isNotEmpty) {
               final sensors =
                   sensRaw.whereType<Map<String, dynamic>>().toList();
-              primarySensorId =
-                  sensors.first['id'] as int?;
+              // pick first as primary for now
+              primarySensorId = sensors.first['id'] as int?;
             }
           }
         } catch (_) {
@@ -398,8 +398,9 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                         },
                   child: PatientCard(
                     name: name,
-                    lastUpdated:
-                        lastUpdated.isEmpty ? "No recent data" : lastUpdated,
+                    lastUpdated: lastUpdated.isEmpty
+                        ? "No recent data"
+                        : lastUpdated,
                     temperature: temp ?? 0,
                     trendIcon: Icons.arrow_forward,
                     isSelected: false,
