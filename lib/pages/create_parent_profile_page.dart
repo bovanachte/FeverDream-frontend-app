@@ -3,7 +3,6 @@ import "dart:convert";
 import "package:feverdream_frontend/config/api_config.dart";
 import "package:flutter/material.dart";
 import "package:http/http.dart" as http;
-
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/labeled_field.dart";
@@ -26,6 +25,7 @@ class CreateParentProfilePage extends StatefulWidget {
 
 class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
   final _formKey = GlobalKey<FormState>();
+
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _aboutMeController = TextEditingController();
@@ -36,6 +36,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
   bool pushNotif = true;
   bool emailNotif = true;
   String quietHours = "22:00 - 07:00";
+
   bool _isLoading = false;
 
   @override
@@ -57,8 +58,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
       final uri =
           Uri.parse("$kBackendBaseUrl/parents/profile/${widget.userId}");
       final response = await http.get(uri);
-
-      print("Response status: ${response.statusCode}");
+      debugPrint("CreateParentProfilePage status: ${response.statusCode}");
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -67,17 +67,21 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
           _phoneController.text = data["phone"] ?? "";
           preferredLanguage =
               data["preferred_language"] ?? preferredLanguage;
-          temperatureUnit = data["temperature_unit"] ?? temperatureUnit;
-          summaryEmails = data["summary_emails"] ?? summaryEmails;
-          pushNotif = data["push_notifications"] ?? pushNotif;
-          emailNotif = data["email_notifications"] ?? emailNotif;
+          temperatureUnit =
+              data["temperature_unit"] ?? temperatureUnit;
+          summaryEmails =
+              data["summary_emails"] ?? summaryEmails;
+          pushNotif =
+              data["push_notifications"] ?? pushNotif;
+          emailNotif =
+              data["email_notifications"] ?? emailNotif;
           quietHours = data["quiet_hours"] ?? quietHours;
           _aboutMeController.text = data["about_me"] ?? "";
         });
       }
       // 404 = geen profiel; negeren en leeg formulier tonen
     } catch (_) {
-      // Eventueel logging/snackbar toevoegen
+      // Optional: logging/snackbar
     }
   }
 
@@ -126,8 +130,10 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
         // Pop back to home - the parent profile page will auto-refresh
         Navigator.of(context).popUntil((route) => route.isFirst);
       } else if (response.statusCode == 400) {
-        final data = jsonDecode(response.body);
-        _showError(data["detail"]?.toString() ?? "Profile already exists");
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        _showError(
+          data["detail"]?.toString() ?? "Profile already exists",
+        );
       } else {
         _showError(
           "Error ${response.statusCode}: "
@@ -154,8 +160,10 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
           children: [
             // Header
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 24,
+              ),
               color: c.headerBackground,
               child: Row(
                 children: [
@@ -197,7 +205,8 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
                             children: [
                               // Avatar placeholder
                               Center(
@@ -225,7 +234,8 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                                 decoration: InputDecoration(
                                   labelText: "Full Name",
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius:
+                                        BorderRadius.circular(12),
                                   ),
                                 ),
                                 validator: (value) {
@@ -248,9 +258,11 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                                 controller: _phoneController,
                                 keyboardType: TextInputType.phone,
                                 decoration: InputDecoration(
-                                  labelText: "Phone Number (optional)",
+                                  labelText:
+                                      "Phone Number (optional)",
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius:
+                                        BorderRadius.circular(12),
                                   ),
                                 ),
                               ),
@@ -379,7 +391,8 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                                     backgroundColor: c.accentPink,
                                     foregroundColor: Colors.white,
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(28),
+                                      borderRadius:
+                                          BorderRadius.circular(28),
                                     ),
                                     elevation: 0,
                                   ),
@@ -419,7 +432,8 @@ class _ParentSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding:
+          const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: c.cardBackground,
         borderRadius: BorderRadius.circular(14),

@@ -12,7 +12,8 @@ void _openRootHome(BuildContext context, {int index = 0}) {
 }
 
 class CreateNewChildScreen extends StatefulWidget {
-  const CreateNewChildScreen({super.key});
+  final int parentId;
+  const CreateNewChildScreen({super.key, required this.parentId});
 
   @override
   State<CreateNewChildScreen> createState() => _CreateNewChildScreenState();

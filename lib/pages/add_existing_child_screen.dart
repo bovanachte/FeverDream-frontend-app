@@ -1,7 +1,11 @@
-import "package:feverdream_frontend/widgets/app_scaffold.dart";
-import "package:feverdream_frontend/home.dart";
-import "package:feverdream_frontend/theme/app_colors.dart";
-import "package:flutter/material.dart";
+import 'dart:convert';
+
+import 'package:feverdream_frontend/home.dart';
+import 'package:feverdream_frontend/widgets/app_scaffold.dart';
+import 'package:feverdream_frontend/theme/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:feverdream_frontend/config/api_config.dart';
+import 'package:http/http.dart' as http;
 
 /// Helper to navigate back to root home
 void _openRootHome(BuildContext context, {int index = 0}) {
@@ -12,19 +16,21 @@ void _openRootHome(BuildContext context, {int index = 0}) {
 }
 
 class AddExistingChildScreen extends StatefulWidget {
-  const AddExistingChildScreen({super.key});
+  final int parentId;
+
+  const AddExistingChildScreen({
+    super.key,
+    required this.parentId,
+  });
 
   @override
-  State<AddExistingChildScreen> createState() => _AddExistingChildScreenState();
+  State<AddExistingChildScreen> createState() =>
+      _AddExistingChildScreenState();
 }
 
 class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
   final TextEditingController _codeController = TextEditingController();
-
-  @override
-  void initState() {
-
-  }
+  bool _isLinking = false;
 
   @override
   void dispose() {
@@ -32,9 +38,81 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
     super.dispose();
   }
 
+  Future<void> _linkChild() async {
+    if (_isLinking) return;
+
+    final code = _codeController.text.trim();
+    if (code.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please enter a child code"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isLinking = true);
+
+    try {
+      final uri = Uri.parse("$kBackendBaseUrl/children/link");
+      final body = jsonEncode({
+        "parent_id": widget.parentId,
+        "code": code,
+      });
+
+      final resp = await http.post(
+        uri,
+        headers: {"Content-Type": "application/json"},
+        body: body,
+      );
+
+      if (!mounted) return;
+
+      if (resp.statusCode == 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Child linked successfully"),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      } else if (resp.statusCode == 404) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("No child found with this code"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "Failed to link child: ${resp.statusCode} ${resp.reasonPhrase ?? ''}",
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error linking child: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLinking = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
+
     return AppScaffoldWithNav(
       selectedIndex: 0,
       onDestinationSelected: (i) => _openRootHome(context, index: i),
@@ -43,7 +121,8 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
           children: [
             // Header with back button
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               color: c.headerBackground,
               child: Row(
                 children: [
@@ -51,62 +130,60 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                     icon: Icon(Icons.arrow_back, color: c.textPrimary),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
+                  const SizedBox(width: 8),
                   Text(
-                    "Add Child",
+                    "Add Existing Child",
                     style: TextStyle(
                       color: c.textPrimary,
                       fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
               ),
             ),
 
+            const SizedBox(height: 8),
             Expanded(
-              child: Container(
-                margin: const EdgeInsets.all(16),
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: c.inputFieldBackground,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                    Image.asset(
-                      'assets/images/char1.png',
-                      width: 150,
-                      height: 150,
-                    ),
-                    const SizedBox(height: 32),
-
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      "Enter 8-digit code",
+                      "Link an existing child profile",
                       style: TextStyle(
                         color: c.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      "Enter the child code that was shared with you. "
+                      "This will link the existing child profile to your account.",
+                      style: TextStyle(
+                        color: c.textSecondary,
+                        fontSize: 13,
                       ),
                     ),
                     const SizedBox(height: 24),
-
-                    // Code input field
+                    Text(
+                      "Child code",
+                      style: TextStyle(
+                        color: c.textPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     TextField(
                       controller: _codeController,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Color(0xFFB8D4FF),
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 4,
-                      ),
                       decoration: InputDecoration(
-                        hintText: "AB12CD34",
+                        hintText: "e.g. emmaJohnson_189118919",
                         hintStyle: const TextStyle(
                           color: Colors.white38,
-                          letterSpacing: 4,
                         ),
                         filled: true,
                         fillColor: c.cardBackground,
@@ -115,26 +192,16 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                           borderSide: BorderSide.none,
                         ),
                         contentPadding: const EdgeInsets.symmetric(
-                          vertical: 16,
-                          horizontal: 20,
+                          vertical: 14,
+                          horizontal: 16,
                         ),
                       ),
-                      maxLength: 8,
-                      textCapitalization: TextCapitalization.characters,
-                    ),
-                    const SizedBox(height: 24),
-
-                    Text(
-                      "Get code from childs account on\nanother device",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: c.textTertiary,
-                        fontSize: 13,
+                      style: const TextStyle(
+                        color: Color(0xFFB8D4FF),
+                        fontSize: 16,
                       ),
                     ),
-                    const SizedBox(height: 40),
-
-                    // Add to my account button
+                    const SizedBox(height: 32),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -145,14 +212,10 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
-                        onPressed: () {
-                          // TODO: validate and add child
-                          _validateChildCode();
-                          _openRootHome(context);
-                        },
-                        child: const Text(
-                          "Add to my account",
-                          style: TextStyle(
+                        onPressed: _isLinking ? null : _linkChild,
+                        child: Text(
+                          _isLinking ? "Linking..." : "Link Child",
+                          style: const TextStyle(
                             color: Colors.black,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -160,19 +223,31 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 24),
+                    Text(
+                      "Need help?",
+                      style: TextStyle(
+                        color: c.textPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      "Ask the other caregiver to open the child profile page and share the code with you. "
+                      "Then paste it here to link the profile.",
+                      style: TextStyle(
+                        color: c.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
-          ),
           ],
         ),
       ),
     );
   }
 }
-
-_validateChildCode() {
-  // TODO
-}
-

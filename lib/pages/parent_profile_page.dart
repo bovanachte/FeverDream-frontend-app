@@ -14,9 +14,6 @@ import "package:firebase_auth/firebase_auth.dart";
 import "package:http/http.dart" as http;
 import "package:shared_preferences/shared_preferences.dart";
 
-// Android-emulator -> hostmachine
-
-
 class ParentProfilePage extends StatefulWidget {
   const ParentProfilePage({super.key});
 
@@ -40,40 +37,59 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   bool _loading = true;
   String? _error;
 
+  int? _parentId;
+  List<Map<String, dynamic>> _children = [];
+
   @override
   void initState() {
     super.initState();
-    _fetchParentProfile();
+    _loadAll();
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  Future<void> _fetchParentProfile() async {
-    debugPrint("ParentProfilePage: _fetchParentProfile start");
+  Future<void> _loadAll() async {
     setState(() {
       _loading = true;
       _error = null;
+      _children = [];
     });
 
     try {
-      final user = FirebaseAuth.instance.currentUser;
-      debugPrint("ParentProfilePage: currentUser = $user");
-
-      if (user == null) {
+      final parentLoaded = await _fetchParentProfile();
+      if (parentLoaded && _parentId != null) {
+        await _fetchChildren(_parentId!);
+      }
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    } catch (e, st) {
+      debugPrint("ParentProfilePage: _loadAll exception: $e\n$st");
+      if (mounted) {
         setState(() {
-          _error = "Not signed in";
+          _error = "Could not load profile: $e";
           _loading = false;
         });
-        return;
       }
+    }
+  }
 
-      final userId = user.uid;
-      final uri = Uri.parse("$kBackendBaseUrl/parents/profile/$userId");
-      debugPrint("ParentProfilePage: GET $uri");
+  Future<bool> _fetchParentProfile() async {
+    debugPrint("ParentProfilePage: _fetchParentProfile start");
+    final user = FirebaseAuth.instance.currentUser;
+    debugPrint("ParentProfilePage: currentUser = $user");
 
+    if (user == null) {
+      setState(() {
+        _error = "Not signed in";
+        _loading = false;
+      });
+      return false;
+    }
+
+    final userId = user.uid;
+    final uri = Uri.parse("$kBackendBaseUrl/parents/profile/$userId");
+    debugPrint("ParentProfilePage: GET $uri");
+
+    try {
       final response = await http.get(uri);
       debugPrint(
         "ParentProfilePage: status=${response.statusCode}, body=${response.body}",
@@ -86,11 +102,12 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
             _error = "Unexpected response format";
             _loading = false;
           });
-          return;
+          return false;
         }
-        final data = raw;
 
+        final data = raw;
         setState(() {
+          _parentId = data["id"] as int?;
           _name = data["name"] as String?;
           _email = data["user_email"] as String?;
           _phone = data["phone"] as String?;
@@ -103,46 +120,48 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
               (data["summary_emails"] as bool?) ?? summaryEmails;
           pushNotif =
               (data["push_notifications"] as bool?) ?? pushNotif;
-          // Sync to shared_preferences for NotificationService
+
           SharedPreferences.getInstance().then((prefs) {
             prefs.setBool('push_notifications', pushNotif);
           });
+
           emailNotif =
               (data["email_notifications"] as bool?) ?? emailNotif;
           quietHours =
               (data["quiet_hours"] as String?) ?? quietHours;
           _aboutMe = data["about_me"] as String?;
-
-          _loading = false;
         });
+        return true;
       } else if (response.statusCode == 404) {
-        // Profile not found - check if this is a brand new user
         final creationTime = user.metadata.creationTime;
         final now = DateTime.now();
         final accountAge = now.difference(creationTime ?? now);
 
-        // Only auto-sign-out if account is older than 30 seconds
-        // (brand new users might still be creating their profile)
         if (accountAge.inSeconds > 30) {
-          debugPrint("ParentProfilePage: Profile not found (404) for existing user, signing out");
+          debugPrint(
+              "ParentProfilePage: Profile not found (404) for existing user, signing out");
           await FirebaseAuth.instance.signOut();
           setState(() {
             _error = "Profile not found. Signing out...";
             _loading = false;
           });
         } else {
-          debugPrint("ParentProfilePage: Profile not found (404) but user is brand new, showing error");
+          debugPrint(
+              "ParentProfilePage: Profile not found (404) but user is brand new, showing error");
           setState(() {
-            _error = "Profile not yet created. Please complete your profile.";
+            _error =
+                "Profile not yet created. Please complete your profile.";
             _loading = false;
           });
         }
+        return false;
       } else {
         setState(() {
           _error =
               "Error ${response.statusCode}: ${response.reasonPhrase ?? 'Unknown error'}";
           _loading = false;
         });
+        return false;
       }
     } catch (e, st) {
       debugPrint("ParentProfilePage: exception: $e\n$st");
@@ -150,6 +169,33 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
         _error = "Could not load profile: $e";
         _loading = false;
       });
+      return false;
+    }
+  }
+
+  Future<void> _fetchChildren(int parentId) async {
+    final uri = Uri.parse("$kBackendBaseUrl/parents/$parentId/children");
+    debugPrint("ParentProfilePage: GET children $uri");
+
+    try {
+      final response = await http.get(uri);
+      debugPrint(
+          "ParentProfilePage: children status=${response.statusCode}");
+
+      if (response.statusCode == 200) {
+        final dynamic raw = jsonDecode(response.body);
+        if (raw is List) {
+          setState(() {
+            _children =
+                raw.whereType<Map<String, dynamic>>().toList();
+          });
+        }
+      } else {
+        debugPrint(
+            "ParentProfilePage: failed to load children: ${response.statusCode}");
+      }
+    } catch (e, st) {
+      debugPrint("ParentProfilePage: _fetchChildren exception: $e\n$st");
     }
   }
 
@@ -159,7 +205,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
       if (user == null) return;
 
       final userId = user.uid;
-      final uri = Uri.parse("$kBackendBaseUrl/parents/profile/$userId");
+      final uri =
+          Uri.parse("$kBackendBaseUrl/parents/profile/$userId");
       debugPrint("ParentProfilePage: PATCH $uri with {$key: $value}");
 
       final response = await http.patch(
@@ -186,20 +233,21 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
         if (context.mounted) {
           if (response.statusCode == 405) {
             ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              // TODO: foutmelding aanpassen later voor productie
-              content: Text('Failed to save preferences: Method not implemented'),
-              backgroundColor: Colors.red,
-            ),
-          );
-          }
-
-          else {
+              const SnackBar(
+                content: Text(
+                    'Failed to save preferences: Method not implemented'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text("Failed to save preferences. Try again later."), backgroundColor: Colors.red)
+              const SnackBar(
+                content:
+                    Text("Failed to save preferences. Try again later."),
+                backgroundColor: Colors.red,
+              ),
             );
           }
-          
         }
       }
     } catch (e) {
@@ -217,7 +265,6 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
   Future<void> _showLanguageDialog() async {
     final languages = ["English", "Spanish", "French", "German", "Chinese"];
-
     final selected = await showDialog<String>(
       context: context,
       builder: (context) {
@@ -245,7 +292,6 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
   Future<void> _showTemperatureUnitDialog() async {
     final units = ["°C", "°F"];
-
     final selected = await showDialog<String>(
       context: context,
       builder: (context) {
@@ -275,7 +321,6 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     TimeOfDay startTime = const TimeOfDay(hour: 22, minute: 0);
     TimeOfDay endTime = const TimeOfDay(hour: 7, minute: 0);
 
-    // Parse existing quiet hours
     final parts = quietHours.split(" - ");
     if (parts.length == 2) {
       final startParts = parts[0].split(":");
@@ -308,7 +353,9 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
     String format(TimeOfDay t) =>
         "${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}";
-    final newQuietHours = "${format(pickedStart)} - ${format(pickedEnd)}";
+
+    final newQuietHours =
+        "${format(pickedStart)} - ${format(pickedEnd)}";
 
     if (newQuietHours != quietHours) {
       setState(() => quietHours = newQuietHours);
@@ -327,7 +374,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
             controller: controller,
             maxLines: 5,
             decoration: const InputDecoration(
-              hintText: "Tell us about yourself and your care preferences...",
+              hintText:
+                  "Tell us about yourself and your care preferences...",
               border: OutlineInputBorder(),
             ),
           ),
@@ -337,7 +385,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
               child: const Text("Cancel"),
             ),
             TextButton(
-              onPressed: () => Navigator.of(context).pop(controller.text),
+              onPressed: () =>
+                  Navigator.of(context).pop(controller.text),
               child: const Text("Save"),
             ),
           ],
@@ -356,7 +405,9 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     final c = AppColors.of(context);
 
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const SafeArea(
+        child: Center(child: CircularProgressIndicator()),
+      );
     }
 
     if (_error != null) {
@@ -368,7 +419,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
               Text(_error!),
               const SizedBox(height: 8),
               ElevatedButton(
-                onPressed: _fetchParentProfile,
+                onPressed: _loadAll,
                 child: const Text("Retry"),
               ),
             ],
@@ -382,7 +433,10 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
         children: [
           // Header
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 24,
+            ),
             color: c.headerBackground,
             child: Row(
               children: [
@@ -399,16 +453,17 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
               ],
             ),
           ),
-
           const SizedBox(height: 8),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                // Header met avatar en profiel info
+                // Header with avatar and profile info
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
                   decoration: BoxDecoration(
                     color: c.cardBackground,
                     borderRadius: BorderRadius.circular(14),
@@ -444,7 +499,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
                           children: [
                             Text(
                               _name ?? "Parent",
@@ -487,9 +543,11 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                             await FirebaseAuth.instance.signOut();
                           } catch (e) {
                             if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(
                                 SnackBar(
-                                  content: Text('Error signing out: $e'),
+                                  content:
+                                      Text('Error signing out: $e'),
                                   backgroundColor: Colors.red,
                                 ),
                               );
@@ -511,54 +569,91 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
                 const SizedBox(height: 16),
 
-                // My Children
+                // My Children (dynamic)
                 ParentSection(
                   title: "My Children",
                   child: Row(
                     children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => const ChildProfilePage(),
+                      if (_children.isEmpty)
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              final userId = FirebaseAuth.instance.currentUser?.uid;
+                              if (userId == null) return;
+                              Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => AddChildProfileScreen(userId: userId),
+ ),
+    
+                              );
+                            },
+                            child: const _AddChildCard(),
+                          ),
+                        )
+                      else ...[
+                        ..._children.take(3).map((child) {
+                          final name =
+                              child["name"] as String? ?? "Child";
+                          final dobStr =
+                              child["date_of_birth"] as String?;
+                          String ageLabel = "Age: –";
+                          if (dobStr != null) {
+                            try {
+                              final dob =
+                                  DateTime.parse(dobStr);
+                              final now = DateTime.now();
+                              int years = now.year - dob.year;
+                              final hasBirthday =
+                                  (now.month > dob.month) ||
+                                      (now.month ==
+                                              dob.month &&
+                                          now.day >=
+                                              dob.day);
+                              if (!hasBirthday) years--;
+                              if (years < 0) years = 0;
+                              ageLabel = "Age: $years";
+                            } catch (_) {}
+                          }
+
+                          return Expanded(
+                            child: GestureDetector(
+                              onTap: () {
+                                final id =
+                                    child["id"] as int?;
+                                if (id == null) return;
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        ChildProfilePage(
+                                      childId: id,
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: _ChildCardSmall(
+                                name: name,
+                                age: ageLabel,
                               ),
-                            );
-                          },
-                          child: const _ChildCardSmall(
-                            name: "Emma",
-                            age: "Age: 4",
+                            ),
+                          );
+                        }).toList(),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              final userId = FirebaseAuth.instance.currentUser?.uid;
+                              if (userId == null) return;
+                              Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => AddChildProfileScreen(userId: userId),
+ ),
+    
+                              );
+                            },
+                            child: const _AddChildCard(),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: _ChildCardSmall(
-                          name: "Sophia",
-                          age: "Age: 7",
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: _ChildCardSmall(
-                          name: "Oliver",
-                          age: "Age: 7",
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    const AddChildProfileScreen(),
-                              ),
-                            );
-                          },
-                          child: const _AddChildCard(),
-                        ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -595,7 +690,10 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         value: summaryEmails,
                         onChanged: (v) async {
                           setState(() => summaryEmails = v);
-                          await _updatePreference("summary_emails", v);
+                          await _updatePreference(
+                            "summary_emails",
+                            v,
+                          );
                         },
                       ),
                     ],
@@ -614,9 +712,13 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         value: pushNotif,
                         onChanged: (v) async {
                           setState(() => pushNotif = v);
-                          final prefs = await SharedPreferences.getInstance();
-                          await prefs.setBool('push_notifications', v);
-                          await _updatePreference("push_notifications", v);
+                          final prefs =
+                              await SharedPreferences
+                                  .getInstance();
+                          await prefs.setBool(
+                              'push_notifications', v);
+                          await _updatePreference(
+                              "push_notifications", v);
                         },
                       ),
                       const SizedBox(height: 4),
@@ -625,7 +727,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         value: emailNotif,
                         onChanged: (v) async {
                           setState(() => emailNotif = v);
-                          await _updatePreference("email_notifications", v);
+                          await _updatePreference(
+                              "email_notifications", v);
                         },
                       ),
                       const SizedBox(height: 8),
@@ -659,7 +762,9 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 14,
+                      ),
                     ),
                     onPressed: () {
                       Navigator.of(context).push(
@@ -668,7 +773,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         ),
                       );
                     },
-                    icon: Icon(Icons.settings, color: c.textPrimary),
+                    icon: Icon(Icons.settings,
+                        color: c.textPrimary),
                     label: Text(
                       "Settings",
                       style: TextStyle(
@@ -690,8 +796,6 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   }
 }
 
-
-
 class _ChildCardSmall extends StatelessWidget {
   final String name;
   final String age;
@@ -704,8 +808,10 @@ class _ChildCardSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding:
+          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: c.inputFieldBackground,
         borderRadius: BorderRadius.circular(10),
@@ -740,8 +846,10 @@ class _AddChildCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding:
+          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: c.inputFieldBackground,
         borderRadius: BorderRadius.circular(10),
@@ -779,7 +887,6 @@ class _AboutMeBox extends StatelessWidget {
     final text = (aboutMe != null && aboutMe!.isNotEmpty)
         ? aboutMe!
         : "Tell us about yourself and your care preferences...";
-
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(

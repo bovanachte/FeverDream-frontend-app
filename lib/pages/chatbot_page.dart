@@ -1,10 +1,10 @@
 import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/widgets/suggestion_chip.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
-import 'package:flutter/material.dart';
-import 'dart:convert';
-import 'dart:async';
-import 'package:http/http.dart' as http;
+import "package:flutter/material.dart";
+import "dart:convert";
+import "dart:async";
+import "package:http/http.dart" as http;
 
 /// ----------------------------------------------
 /// CHATBOT PAGE (TAB 2)
@@ -50,14 +50,14 @@ class ChatMessage {
 }
 
 class _ChatbotPageState extends State<ChatbotPage> {
+  // Point this to your FastAPI chatbot endpoint
   static const String _baseUrl = "http://10.0.2.2:8000/chat";
   static const Duration _timeout = Duration(seconds: 15);
-  
+
   final List<ChatMessage> _messages = [];
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  
-  // Initial message added in initState for better lifecycle management
+
   bool _isInitialized = false;
   bool _isLoading = false;
 
@@ -70,10 +70,13 @@ class _ChatbotPageState extends State<ChatbotPage> {
   /// Initialize chat with welcome message
   void _initializeChat() {
     if (!_isInitialized) {
-      _addMessage(ChatMessage(
-        text: "Hi, I'm here to assist you with managing your child's fever and seizures. How can I help today?",
-        isUser: false,
-      ));
+      _addMessage(
+        ChatMessage(
+          text:
+              "Hi, I'm here to assist you with managing your child's fever and seizures. How can I help today?",
+          isUser: false,
+        ),
+      );
       _isInitialized = true;
     }
   }
@@ -115,7 +118,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
     _controller.clear();
     final userMessage = ChatMessage(text: text, isUser: true);
     _addMessage(userMessage);
-    
+
     setState(() => _isLoading = true);
 
     try {
@@ -127,35 +130,43 @@ class _ChatbotPageState extends State<ChatbotPage> {
           )
           .timeout(_timeout)
           .catchError((error) {
-            throw http.ClientException('Network timeout or error: $error');
-          });
+        throw http.ClientException('Network timeout or error: $error');
+      });
 
       if (!mounted) return;
 
       String botReply;
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
-        botReply = data['reply']?.toString().trim() ?? 'No response received.';
+        botReply =
+            data['reply']?.toString().trim() ?? 'No response received.';
       } else {
         botReply = 'Server error: ${response.statusCode}';
       }
 
       _addMessage(ChatMessage(text: botReply, isUser: false));
-    } on http.ClientException catch (e) {
-      _addMessage(ChatMessage(
-        text: 'Connection failed. Please check your internet and try again.',
-        isUser: false,
-      ));
-    } on FormatException catch (_) {
-      _addMessage(ChatMessage(
-        text: 'Invalid server response. Please try again.',
-        isUser: false,
-      ));
+    } on http.ClientException {
+      _addMessage(
+        ChatMessage(
+          text:
+              'Connection failed. Please check your internet and try again.',
+          isUser: false,
+        ),
+      );
+    } on FormatException {
+      _addMessage(
+        ChatMessage(
+          text: 'Invalid server response. Please try again.',
+          isUser: false,
+        ),
+      );
     } catch (e) {
-      _addMessage(ChatMessage(
-        text: 'Unexpected error: $e',
-        isUser: false,
-      ));
+      _addMessage(
+        ChatMessage(
+          text: 'Unexpected error: $e',
+          isUser: false,
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -172,13 +183,14 @@ class _ChatbotPageState extends State<ChatbotPage> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    
+
     return SafeArea(
       child: Column(
         children: [
           // Header
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
             color: c.headerBackground,
             child: Row(
               children: [
@@ -201,7 +213,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
           // Disclaimer
           Container(
             padding: const EdgeInsets.all(12),
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            margin:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               color: c.cardBackground,
               borderRadius: BorderRadius.circular(12),
@@ -221,7 +234,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
           Expanded(
             child: ListView.builder(
               controller: _scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
+              ),
               itemCount: _messages.length,
               itemBuilder: (context, index) {
                 final message = _messages[index];
@@ -236,41 +252,50 @@ class _ChatbotPageState extends State<ChatbotPage> {
           // Loading indicator
           if (_isLoading)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 8),
               child: SizedBox(
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(c.buttonPink),
+                  valueColor: AlwaysStoppedAnimation(c.buttonPink),
                 ),
               ),
             ),
 
           // Suggestion chips
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+                horizontal: 16, vertical: 8),
             child: Wrap(
               spacing: 8,
               runSpacing: 6,
               children: [
                 SuggestionChip(
                   label: "What does this temperature mean?",
-                  onTap: () => _handleSuggestion("What does this temperature mean?"),
+                  onTap: () => _handleSuggestion(
+                    "What does this temperature mean?",
+                  ),
                 ),
                 SuggestionChip(
                   label: "When to give medication?",
                   color: c.buttonPink,
-                  onTap: () => _handleSuggestion("When to give medication?"),
+                  onTap: () => _handleSuggestion(
+                    "When to give medication?",
+                  ),
                 ),
                 SuggestionChip(
                   label: "What to do after a seizure?",
-                  onTap: () => _handleSuggestion("What to do after a seizure?"),
+                  onTap: () => _handleSuggestion(
+                    "What to do after a seizure?",
+                  ),
                 ),
                 SuggestionChip(
                   label: "Explain this graph",
                   color: c.buttonPink,
-                  onTap: () => _handleSuggestion("Explain this graph"),
+                  onTap: () =>
+                      _handleSuggestion("Explain this graph"),
                 ),
               ],
             ),
@@ -278,7 +303,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
 
           // Input field
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+                horizontal: 16, vertical: 8),
             child: Row(
               children: [
                 Expanded(
@@ -322,11 +348,15 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   ),
                   onPressed: _isLoading ? null : _sendMessage,
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
                 ),
               ],
             ),
           ),
+
           const SizedBox(height: 4),
         ],
       ),
@@ -347,13 +377,16 @@ class _MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: message.isUser ? Alignment.centerRight : Alignment.centerLeft,
+      alignment:
+          message.isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         constraints: const BoxConstraints(maxWidth: 280),
         decoration: BoxDecoration(
-          color: message.isUser ? colors.buttonBlue : colors.cardBackground,
+          color:
+              message.isUser ? colors.buttonBlue : colors.cardBackground,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Semantics(
