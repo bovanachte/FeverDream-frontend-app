@@ -111,7 +111,7 @@ class _AddEventPageState extends State<AddEventPage> {
         "seizure_duration_sec": seizureDuration,
       });
 
-      final uri = Uri.parse("$kBackendBaseUrl/events");
+      final uri = Uri.parse("$kBackendBaseUrl/events/");
       final resp = await http.post(
         uri,
         headers: {"Content-Type": "application/json"},
