@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
+import 'package:feverdream_frontend/widgets/big_button.dart';
 import 'package:feverdream_frontend/pages/create_parent_profile_page.dart'; // Add this import
 
 class SignUpPage extends StatefulWidget {
@@ -90,9 +91,12 @@ class _SignUpPageState extends State<SignUpPage> {
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Form(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Form(
               key: _formKey,
               child: Column(
                 children: [
@@ -128,7 +132,7 @@ class _SignUpPageState extends State<SignUpPage> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Fever',
+                    'Fever Dream',
                     style: TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
@@ -287,26 +291,13 @@ class _SignUpPageState extends State<SignUpPage> {
                     child: _isLoading
                         ? Center(
                             child: CircularProgressIndicator(
-                              color: c.accentPink,
+                              color: c.buttonPink,
                             ),
                           )
-                        : ElevatedButton(
+                        : BigButton(
                             onPressed: _signUp,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: c.accentPink,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(28),
-                              ),
-                              elevation: 0,
-                            ),
-                            child: const Text(
-                              'Create Account',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                            text: 'Create Account',
+                            backgroundColor: c.buttonPink,
                           ),
                   ),
 
@@ -314,6 +305,8 @@ class _SignUpPageState extends State<SignUpPage> {
                 ],
               ),
             ),
+          ),
+          ),
           ),
         ),
       ),

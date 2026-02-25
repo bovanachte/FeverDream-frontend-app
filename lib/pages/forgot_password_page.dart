@@ -67,11 +67,14 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Form(
-              key: formKey,
-              child: Column(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Form(
+                  key: formKey,
+                  child: Column(
                 children: [
                   const SizedBox(height: 40),
                   // Back Button
@@ -102,7 +105,7 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Fever',
+                    'Fever Dream',
                     style: TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
@@ -242,6 +245,8 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 ],
               ),
             ),
+          ),
+        ),
           ),
         ),
       ),

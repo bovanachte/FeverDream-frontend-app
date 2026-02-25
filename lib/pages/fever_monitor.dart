@@ -369,7 +369,38 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
 
           const SizedBox(height: 8),
           Expanded(
-            child: ListView.separated(
+            child: _children.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.sensors_off,
+                              size: 64, color: c.textSecondary),
+                          const SizedBox(height: 16),
+                          Text(
+                            "No sensors added",
+                            style: TextStyle(
+                              color: c.textPrimary,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            "Add a child to your profile and connect a sensor to start monitoring.",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: c.textSecondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: _children.length,
               separatorBuilder: (_, __) =>

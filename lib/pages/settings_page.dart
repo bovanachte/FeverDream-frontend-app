@@ -279,6 +279,50 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  TimeOfDay _parseTime(String s) {
+    final parts = s.split(":");
+    return TimeOfDay(
+      hour: int.tryParse(parts[0]) ?? 0,
+      minute: int.tryParse(parts[1]) ?? 0,
+    );
+  }
+
+  String _formatTime(TimeOfDay t) =>
+      "${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}";
+
+  Future<void> _showQuietHoursPicker({
+    required String currentValue,
+    required void Function(String) onSave,
+    String? backendField,
+  }) async {
+    // Parse "HH:mm - HH:mm"
+    final parts = currentValue.split(" - ");
+    final startInitial =
+        parts.length == 2 ? _parseTime(parts[0]) : const TimeOfDay(hour: 22, minute: 0);
+    final endInitial =
+        parts.length == 2 ? _parseTime(parts[1]) : const TimeOfDay(hour: 7, minute: 0);
+
+    final start = await showTimePicker(
+      context: context,
+      initialTime: startInitial,
+      helpText: "Quiet hours start",
+    );
+    if (start == null || !mounted) return;
+
+    final end = await showTimePicker(
+      context: context,
+      initialTime: endInitial,
+      helpText: "Quiet hours end",
+    );
+    if (end == null || !mounted) return;
+
+    final value = "${_formatTime(start)} - ${_formatTime(end)}";
+    onSave(value);
+    if (backendField != null) {
+      _patchSetting({backendField: value});
+    }
+  }
+
   // Show temperature input dialog
   Future<void> _showTemperatureDialog(
     String title,
@@ -573,9 +617,12 @@ class _SettingsPageState extends State<SettingsPage> {
                           label: "Quiet hours",
                           trailingText: quietHours,
                           onTap: () {
-                            // You can add a time-range picker here and then:
-                            // setState(() => quietHours = newValue);
-                            // _patchSetting({"quiet_hours": newValue});
+                            _showQuietHoursPicker(
+                              currentValue: quietHours,
+                              onSave: (value) =>
+                                  setState(() => quietHours = value),
+                              backendField: "quiet_hours",
+                            );
                           },
                         ),
                       ],

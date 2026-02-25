@@ -78,11 +78,14 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Form(
-              key: _formKey,
-              child: Column(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
                 children: [
                   const SizedBox(height: 40),
                   // App Logo
@@ -92,37 +95,32 @@ class _LoginPageState extends State<LoginPage> {
                     height: 120,
                   ),
                   const SizedBox(height: 24),
-                  // App Title with icon
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: isDark ? Colors.white : Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.favorite,
-                          size: 24,
-                          color: Colors.red,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Fever',
-                        style: TextStyle(
-                          fontSize: 42,
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : c.textPrimary,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    ],
+                  // App Logo
+                  Container(
+                    width: 70,
+                    height: 70,
+                    decoration: BoxDecoration(
+                      color: c.accentPink.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.favorite,
+                      size: 35,
+                      color: c.accentPink,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Fever Dream',
+                    style: TextStyle(
+                      fontSize: 36,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : c.textPrimary,
+                      letterSpacing: 1.2,
+                    ),
                   ),
 
-                  const SizedBox(height: 80),
+                  const SizedBox(height: 40),
 
                   // Email Field
                   TextFormField(
@@ -288,6 +286,8 @@ class _LoginPageState extends State<LoginPage> {
                 ],
               ),
             ),
+          ),
+        ),
           ),
         ),
       ),
