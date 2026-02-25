@@ -1,7 +1,11 @@
+import "dart:convert";
+
+import "package:feverdream_frontend/config/api_config.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
+import "package:http/http.dart" as http;
 
 /// Helper to navigate back to root home
 void _openRootHome(BuildContext context, {int index = 0}) {
@@ -31,13 +35,72 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
     super.dispose();
   }
 
-  _createChildProfile() {
-    // TODO
-    // check valid data (bv. date of birth, naam ingevuld, ...)
+  bool _submitting = false;
+
+  Future<void> _createChildProfile() async {
+    final name = _nameController.text.trim();
+    final dobText = _dobController.text.trim();
+
+    if (name.isEmpty) {
+      _showError("Please enter your child's name.");
+      return;
+    }
+    if (dobText.isEmpty) {
+      _showError("Please enter a date of birth.");
+      return;
+    }
+
+    // Validate date format (YYYY-MM-DD)
+    final dob = DateTime.tryParse(dobText);
+    if (dob == null) {
+      _showError("Invalid date format. Please use YYYY-MM-DD.");
+      return;
+    }
+
+    setState(() => _submitting = true);
+
+    try {
+      final body = jsonEncode({
+        "name": name,
+        "date_of_birth": dobText,
+        "medical_history": _selectedConditions.isEmpty
+            ? null
+            : _selectedConditions.join(", "),
+        "parent_ids": [widget.parentId],
+      });
+
+      final uri = Uri.parse("$kBackendBaseUrl/children");
+      final response = await http.post(
+        uri,
+        headers: {"Content-Type": "application/json"},
+        body: body,
+      );
+
+      if (!mounted) return;
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        _openRootHome(context);
+      } else {
+        String message = "Error ${response.statusCode}: ${response.reasonPhrase}";
+        try {
+          final data = jsonDecode(response.body) as Map<String, dynamic>;
+          message = data["detail"]?.toString() ?? message;
+        } catch (_) {}
+        _showError(message);
+      }
+    } catch (e) {
+      if (mounted) {
+        _showError("Could not create child profile: $e");
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
-  _validateProfileData() {
-
+  void _showError(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg)),
+    );
   }
 
   void _toggleCondition(String condition) {
@@ -208,11 +271,9 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 16),
                           ),
-                          onPressed: () {
-                            _validateProfileData();
-                            _createChildProfile();
-                            _openRootHome(context);
-                          },
+                          onPressed: _submitting
+                              ? null
+                              : () => _createChildProfile(),
                           child: const Text(
                             "Create profile",
                             style: TextStyle(
