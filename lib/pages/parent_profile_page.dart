@@ -11,6 +11,7 @@ import "package:feverdream_frontend/widgets/toggle_row.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/pages/child_profile_page.dart";
 import "package:feverdream_frontend/pages/add_child_profile_screen.dart";
+import "package:feverdream_frontend/pages/login.dart";
 import "package:feverdream_frontend/pages/settings_page.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:firebase_auth/firebase_auth.dart";
@@ -544,6 +545,13 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         onPressed: () async {
                           try {
                             await FirebaseAuth.instance.signOut();
+                            if (context.mounted) {
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                    builder: (_) => const LoginPage()),
+                                (route) => false,
+                              );
+                            }
                           } catch (e) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context)
