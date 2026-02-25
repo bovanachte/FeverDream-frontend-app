@@ -1,6 +1,10 @@
+import 'dart:convert';
+
+import 'package:feverdream_frontend/config/api_config.dart';
 import 'package:feverdream_frontend/firebase_options.dart';
 import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/pages/login.dart';
+import 'package:feverdream_frontend/pages/onboarding_page.dart';
 import 'package:feverdream_frontend/theme/app_theme.dart';
 import 'package:feverdream_frontend/theme/font_size_notifier.dart';
 import 'package:feverdream_frontend/theme/theme_notifier.dart';
@@ -8,6 +12,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +38,31 @@ Future<void> main() async {
   // await NotificationService.initialize();
 
   runApp(const MyApp());
+}
+
+/// Checks whether the parent profile has at least one child.
+/// Returns false if the profile doesn't exist or has no children.
+Future<bool> _hasChildren(String userId) async {
+  try {
+    final profileRes = await http.get(
+      Uri.parse("$kBackendBaseUrl/parents/profile/$userId"),
+    );
+    if (profileRes.statusCode != 200) return false;
+
+    final data = jsonDecode(profileRes.body) as Map<String, dynamic>;
+    final parentId = data["id"] as int?;
+    if (parentId == null) return false;
+
+    final childrenRes = await http.get(
+      Uri.parse("$kBackendBaseUrl/children/parents/$parentId/children"),
+    );
+    if (childrenRes.statusCode != 200) return false;
+
+    final children = jsonDecode(childrenRes.body);
+    return children is List && children.isNotEmpty;
+  } catch (_) {
+    return false;
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -71,7 +101,22 @@ class MyApp extends StatelessWidget {
                   if (!snapshot.hasData) {
                     return const LoginPage();
                   }
-                  return HomeScreen(key: HomeScreen.navigatorKey);
+                  final user = snapshot.data!;
+                  return FutureBuilder<bool>(
+                    future: _hasChildren(user.uid),
+                    builder: (context, onboardingSnapshot) {
+                      if (onboardingSnapshot.connectionState ==
+                          ConnectionState.waiting) {
+                        return const Scaffold(
+                          body: Center(child: CircularProgressIndicator()),
+                        );
+                      }
+                      if (onboardingSnapshot.data == true) {
+                        return HomeScreen(key: HomeScreen.navigatorKey);
+                      }
+                      return OnboardingPage(userId: user.uid);
+                    },
+                  );
                 },
               ),
             );
