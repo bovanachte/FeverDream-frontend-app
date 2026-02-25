@@ -76,7 +76,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
             backgroundColor: Colors.green,
           ),
         );
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        _openRootHome(context);
       } else if (resp.statusCode == 404) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -181,7 +181,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                       controller: _codeController,
                       textAlign: TextAlign.center,
                       decoration: InputDecoration(
-                        hintText: "e.g. emmaJohnson_189118919",
+                        hintText: "e.g. CHILD-5-EMM",
                         hintStyle: const TextStyle(
                           color: Colors.white38,
                         ),
