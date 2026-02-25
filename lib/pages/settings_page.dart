@@ -4,7 +4,10 @@ import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:feverdream_frontend/theme/font_size_notifier.dart";
 import "package:feverdream_frontend/theme/theme_notifier.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
+import "package:feverdream_frontend/widgets/labeled_field.dart";
+import "package:feverdream_frontend/widgets/settings_section.dart";
 import "package:feverdream_frontend/widgets/toggle_row.dart";
+import "package:feverdream_frontend/widgets/two_column_text_row.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
@@ -12,9 +15,7 @@ import "package:feverdream_frontend/config/api_config.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:http/http.dart" as http;
 
-/// ----------------------------------------------
 /// SETTINGS PAGE  (via settings icoontje Home)
-/// ----------------------------------------------
 
 /// Helper om vanaf subpagina's terug te keren naar het juiste
 /// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
@@ -68,6 +69,8 @@ class _SettingsPageState extends State<SettingsPage> {
     super.initState();
     _loadSettings();
   }
+
+  @override
 
   Future<String?> _currentUserId() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -378,11 +381,11 @@ class _SettingsPageState extends State<SettingsPage> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  _SettingsSection(
+                  SettingsSection(
                     title: "Alerts & thresholds",
                     child: Column(
                       children: [
-                        _LabeledField(
+                        LabeledField(
                           label:
                               "Attention: rising and above ${attentionTemp.toStringAsFixed(1)} °C",
                           trailingText:
@@ -398,7 +401,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           },
                         ),
                         const SizedBox(height: 8),
-                        _LabeledField(
+                        LabeledField(
                           label:
                               "Fever: above ${feverTemp.toStringAsFixed(1)} °C",
                           trailingText:
@@ -414,7 +417,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           },
                         ),
                         const SizedBox(height: 8),
-                        _LabeledField(
+                        LabeledField(
                           label:
                               "High fever: above ${highFeverTemp.toStringAsFixed(1)} °C",
                           trailingText:
@@ -430,7 +433,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           },
                         ),
                         const SizedBox(height: 8),
-                        _LabeledField(
+                        LabeledField(
                           label:
                               "Low temperature: below ${lowTemp.toStringAsFixed(1)} °C",
                           trailingText:
@@ -484,7 +487,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           },
                         ),
                         const SizedBox(height: 8),
-                        _LabeledField(
+                        LabeledField(
                           label: "Quiet hours",
                           trailingText: quietHours,
                           onTap: () {
@@ -499,22 +502,22 @@ class _SettingsPageState extends State<SettingsPage> {
 
                   const SizedBox(height: 16),
 
-                  _SettingsSection(
+                  SettingsSection(
                     title: "Sensors & data",
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const _TwoColumnTextRow(
+                        const TwoColumnTextRow(
                           left: "Sensor 1: Online",
                           right: "Battery: 80%",
                         ),
                         const SizedBox(height: 4),
-                        const _TwoColumnTextRow(
+                        const TwoColumnTextRow(
                           left: "Sensor 2:",
                           right: "Battery: N/A",
                         ),
                         const SizedBox(height: 4),
-                        const _TwoColumnTextRow(
+                        const TwoColumnTextRow(
                           left: "Sensor 3: Online",
                           right: "Battery: 65%",
                         ),
@@ -555,7 +558,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
                   const SizedBox(height: 16),
 
-                  _SettingsSection(
+                  SettingsSection(
                     title: "Appearance",
                     child: Column(
                       children: [
@@ -610,7 +613,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
                   const SizedBox(height: 16),
 
-                  _SettingsSection(
+                  SettingsSection(
                     title: "AI & privacy",
                     child: Column(
                       children: [
@@ -698,127 +701,5 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 }
 
-/// ---------- helper widgets voor settings ----------
 
-class _SettingsSection extends StatelessWidget {
-  final String title;
-  final Widget child;
 
-  const _SettingsSection({required this.title, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: c.cardBackground,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: c.textPrimary,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 10),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _LabeledField extends StatelessWidget {
-  final String label;
-  final String trailingText;
-  final VoidCallback onTap;
-
-  const _LabeledField({
-    required this.label,
-    required this.trailingText,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: c.scaffoldBackground,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: c.textSecondary,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: c.inputBorder,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                trailingText,
-                style: TextStyle(
-                  color: c.textPrimary,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TwoColumnTextRow extends StatelessWidget {
-  final String left;
-  final String right;
-
-  const _TwoColumnTextRow({required this.left, required this.right});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            left,
-            style: TextStyle(
-              color: c.textSecondary,
-              fontSize: 11,
-            ),
-          ),
-        ),
-        Text(
-          right,
-          style: TextStyle(
-            color: c.textSecondary,
-            fontSize: 11,
-          ),
-        ),
-      ],
-    );
-  }
-}

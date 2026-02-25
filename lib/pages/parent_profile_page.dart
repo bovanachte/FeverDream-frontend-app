@@ -1,6 +1,9 @@
 import "dart:convert";
 
 import "package:feverdream_frontend/config/api_config.dart";
+import "package:feverdream_frontend/widgets/about_me_box.dart";
+import "package:feverdream_frontend/widgets/add_child_card.dart";
+import "package:feverdream_frontend/widgets/child_card_small.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/labeled_field.dart";
 import "package:feverdream_frontend/widgets/parent_section.dart";
@@ -587,7 +590,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     
                               );
                             },
-                            child: const _AddChildCard(),
+                            child: const AddChildCard(),
                           ),
                         )
                       else ...[
@@ -630,7 +633,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                                   ),
                                 );
                               },
-                              child: _ChildCardSmall(
+                              child: ChildCardSmall(
                                 name: name,
                                 age: ageLabel,
                               ),
@@ -650,7 +653,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     
                               );
                             },
-                            child: const _AddChildCard(),
+                            child: const AddChildCard(),
                           ),
                         ),
                       ],
@@ -747,7 +750,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                   title: "About Me",
                   child: GestureDetector(
                     onTap: _showAboutMeDialog,
-                    child: _AboutMeBox(aboutMe: _aboutMe),
+                    child: AboutMeBox(aboutMe: _aboutMe),
                   ),
                 ),
 
@@ -796,110 +799,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   }
 }
 
-class _ChildCardSmall extends StatelessWidget {
-  final String name;
-  final String age;
 
-  const _ChildCardSmall({
-    required this.name,
-    required this.age,
-  });
 
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
 
-    return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: c.inputFieldBackground,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        children: [
-          Text(
-            name,
-            style: TextStyle(
-              color: c.textPrimary,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            age,
-            style: const TextStyle(
-              color: Color(0xFFFF8EC3),
-              fontSize: 11,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
-class _AddChildCard extends StatelessWidget {
-  const _AddChildCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-
-    return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: c.inputFieldBackground,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.add,
-            color: c.textPrimary,
-            size: 20,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            "Add\nChild",
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: c.textPrimary,
-              fontSize: 11,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AboutMeBox extends StatelessWidget {
-  final String? aboutMe;
-
-  const _AboutMeBox({this.aboutMe});
-
-  @override
-  Widget build(BuildContext context) {
-    final text = (aboutMe != null && aboutMe!.isNotEmpty)
-        ? aboutMe!
-        : "Tell us about yourself and your care preferences...";
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Colors.black,
-          fontSize: 13,
-        ),
-      ),
-    );
-  }
-}
