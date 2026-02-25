@@ -197,6 +197,88 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  Future<void> _deleteAccount() async {
+    final c = AppColors.of(context);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: c.dialogBackground,
+        title: Text(
+          "Delete account?",
+          style: TextStyle(color: c.textPrimary),
+        ),
+        content: Text(
+          "This will permanently delete your account and all associated data. This action cannot be undone.",
+          style: TextStyle(color: c.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text("Cancel", style: TextStyle(color: c.textSecondary)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text(
+              "Delete",
+              style: TextStyle(color: Colors.pinkAccent),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    // Show loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+
+      // TODO: enable when backend endpoint is ready
+      // final uri = Uri.parse("$kBackendBaseUrl/parents/profile/${user.uid}");
+      // await http.delete(uri);
+
+      await user.delete();
+      // authStateChanges() stream in main.dart will navigate to LoginPage
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      Navigator.of(context).pop(); // dismiss loading
+      if (e.code == "requires-recent-login") {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              "Please sign out, sign back in, and try again.",
+            ),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Failed to delete account: ${e.message}"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.of(context).pop(); // dismiss loading
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error deleting account: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
   // Show temperature input dialog
   Future<void> _showTemperatureDialog(
     String title,
@@ -677,9 +759,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                       TextButton(
-                        onPressed: () {
-                          // TODO: delete account (call backend)
-                        },
+                        onPressed: _deleteAccount,
                         child: const Text(
                           "Delete my account",
                           style: TextStyle(
