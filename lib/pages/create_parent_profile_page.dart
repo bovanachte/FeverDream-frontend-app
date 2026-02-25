@@ -1,6 +1,7 @@
 import "dart:convert";
 
 import "package:feverdream_frontend/config/api_config.dart";
+import "package:feverdream_frontend/pages/onboarding_page.dart";
 import "package:flutter/material.dart";
 import "package:http/http.dart" as http;
 import "package:feverdream_frontend/theme/app_colors.dart";
@@ -28,6 +29,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
 
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _emergencyContactController = TextEditingController();
   final _aboutMeController = TextEditingController();
 
   String preferredLanguage = "English";
@@ -49,6 +51,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
+    _emergencyContactController.dispose();
     _aboutMeController.dispose();
     super.dispose();
   }
@@ -65,6 +68,8 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
         setState(() {
           _nameController.text = data["name"] ?? "";
           _phoneController.text = data["phone"] ?? "";
+          _emergencyContactController.text =
+              data["emergency_contact"] ?? "";
           preferredLanguage =
               data["preferred_language"] ?? preferredLanguage;
           temperatureUnit =
@@ -98,6 +103,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
 
     final name = _nameController.text.trim();
     final phone = _phoneController.text.trim();
+    final emergencyContact = _emergencyContactController.text.trim();
     final about = _aboutMeController.text.trim();
 
     final body = jsonEncode({
@@ -105,6 +111,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
       "user_email": widget.userEmail,
       "name": name,
       "phone": phone.isEmpty ? null : phone,
+      "emergency_contact": emergencyContact.isEmpty ? null : emergencyContact,
       "preferred_language": preferredLanguage,
       "temperature_unit": temperatureUnit,
       "summary_emails": summaryEmails,
@@ -115,7 +122,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
     });
 
     try {
-      final uri = Uri.parse("$kBackendBaseUrl/parents/profile");
+      final uri = Uri.parse("$kBackendBaseUrl/parents/");
       final response = await http.post(
         uri,
         headers: {
@@ -127,8 +134,12 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
       if (!mounted) return;
 
       if (response.statusCode == 201 || response.statusCode == 200) {
-        // Pop back to home - the parent profile page will auto-refresh
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (_) => OnboardingPage(userId: widget.userId),
+          ),
+          (route) => false,
+        );
       } else if (response.statusCode == 400) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         _showError(
@@ -148,6 +159,137 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
         setState(() => _isLoading = false);
       }
     }
+  }
+
+  TimeOfDay _parseTime(String s) {
+    final parts = s.split(":");
+    return TimeOfDay(
+      hour: int.tryParse(parts[0]) ?? 0,
+      minute: int.tryParse(parts[1]) ?? 0,
+    );
+  }
+
+  String _formatTime(TimeOfDay t) =>
+      "${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}";
+
+  Future<void> _showQuietHoursPicker({
+    required String currentValue,
+    required void Function(String) onSave,
+  }) async {
+    final parts = currentValue.split(" - ");
+    final startInitial =
+        parts.length == 2 ? _parseTime(parts[0]) : const TimeOfDay(hour: 22, minute: 0);
+    final endInitial =
+        parts.length == 2 ? _parseTime(parts[1]) : const TimeOfDay(hour: 7, minute: 0);
+
+    final start = await showTimePicker(
+      context: context,
+      initialTime: startInitial,
+      helpText: "Quiet hours start",
+    );
+    if (start == null || !mounted) return;
+
+    final end = await showTimePicker(
+      context: context,
+      initialTime: endInitial,
+      helpText: "Quiet hours end",
+    );
+    if (end == null || !mounted) return;
+
+    onSave("${_formatTime(start)} - ${_formatTime(end)}");
+  }
+
+  Future<void> _showTextInputDialog({
+    required String title,
+    required TextEditingController controller,
+    TextInputType keyboardType = TextInputType.text,
+    VoidCallback? onSaved,
+  }) async {
+    final c = AppColors.of(context);
+    final tempController = TextEditingController(text: controller.text);
+
+    return showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: c.dialogBackground,
+        title: Text(
+          title,
+          style: TextStyle(color: c.textPrimary),
+        ),
+        content: TextField(
+          controller: tempController,
+          keyboardType: keyboardType,
+          style: TextStyle(color: c.textPrimary),
+          decoration: InputDecoration(
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: c.textTertiary),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: c.buttonBlue),
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text("Cancel", style: TextStyle(color: c.textSecondary)),
+          ),
+          TextButton(
+            onPressed: () {
+              controller.text = tempController.text;
+              onSaved?.call();
+              Navigator.pop(context);
+            },
+            child: Text("Save", style: TextStyle(color: c.buttonBlue)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showDropdownDialog(
+    String title,
+    String currentValue,
+    List<String> options,
+    void Function(String) onSelected,
+  ) async {
+    final c = AppColors.of(context);
+
+    return showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: c.dialogBackground,
+        title: Text(
+          title,
+          style: TextStyle(color: c.textPrimary),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: options.map((option) {
+            final isSelected = option == currentValue;
+            return ListTile(
+              title: Text(
+                option,
+                style: TextStyle(
+                  color: isSelected ? c.buttonBlue : c.textPrimary,
+                  fontWeight:
+                      isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+              trailing: isSelected
+                  ? Icon(Icons.check, color: c.buttonBlue)
+                  : null,
+              onTap: () {
+                onSelected(option);
+                Navigator.pop(context);
+              },
+            );
+          }).toList(),
+        ),
+      ),
+    );
   }
 
   @override
@@ -281,7 +423,20 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                                 label: "Preferred Language",
                                 value: preferredLanguage,
                                 onTap: () {
-                                  // TODO: show language picker
+                                  _showDropdownDialog(
+                                    "Preferred Language",
+                                    preferredLanguage,
+                                    [
+                                      "English",
+                                      "Spanish",
+                                      "French",
+                                      "German",
+                                      "Dutch",
+                                      "Portuguese",
+                                    ],
+                                    (value) => setState(
+                                        () => preferredLanguage = value),
+                                  );
                                 },
                               ),
                               const SizedBox(height: 8),
@@ -289,15 +444,29 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                                 label: "Temperature Unit",
                                 value: temperatureUnit,
                                 onTap: () {
-                                  // TODO: show temperature unit picker
+                                  _showDropdownDialog(
+                                    "Temperature Unit",
+                                    temperatureUnit,
+                                    ["°C", "°F"],
+                                    (value) => setState(
+                                        () => temperatureUnit = value),
+                                  );
                                 },
                               ),
                               const SizedBox(height: 8),
                               LabeledField(
                                 label: "Emergency Contact",
-                                trailingText: "Select Contact",
+                                trailingText:
+                                    _emergencyContactController.text.isEmpty
+                                        ? "Add number"
+                                        : _emergencyContactController.text,
                                 onTap: () {
-                                  // TODO: select emergency contact
+                                  _showTextInputDialog(
+                                    title: "Emergency Contact",
+                                    controller: _emergencyContactController,
+                                    keyboardType: TextInputType.phone,
+                                    onSaved: () => setState(() {}),
+                                  );
                                 },
                               ),
                               const SizedBox(height: 8),
@@ -336,7 +505,11 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                                 label: "Quiet Hours",
                                 trailingText: quietHours,
                                 onTap: () {
-                                  // TODO: choose quiet hours
+                                  _showQuietHoursPicker(
+                                    currentValue: quietHours,
+                                    onSave: (value) =>
+                                        setState(() => quietHours = value),
+                                  );
                                 },
                               ),
                             ],
