@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:feverdream_frontend/pages/add_event_page.dart';
+import 'package:feverdream_frontend/pages/add_manual_temperature_page.dart';
 import 'package:feverdream_frontend/pages/child_profile_page.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
@@ -167,6 +168,18 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     );
   }
 
+  Future<void> _openAddManualTemperature() async {
+    final added = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) =>
+            AddManualTemperaturePage(childId: widget.childId),
+      ),
+    );
+    if (added == true) {
+      _loadAll();
+    }
+  }
+
   void _openChildProfile() {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -230,6 +243,12 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     return AppScaffoldWithNav(
       selectedIndex: 0,
       onDestinationSelected: (_) {},
+      floatingActionButton: FloatingActionButton(
+        onPressed: _openAddManualTemperature,
+        tooltip: "Record temperature",
+        backgroundColor: c.buttonPink,
+        child: const Icon(Icons.thermostat, color: Colors.black),
+      ),
       body: SafeArea(
         child: Column(
           children: [
