@@ -121,6 +121,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
         if (cid == null) continue;
 
         double? latestTemp;
+        double? previousTemp;
         String lastUpdated = "";
         int? primarySensorId;
 
@@ -143,6 +144,11 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
               final last = readings.last;
               latestTemp =
                   (last['value'] as num?)?.toDouble();
+              if (readings.length >= 2) {
+                previousTemp =
+                    (readings[readings.length - 2]['value'] as num?)
+                        ?.toDouble();
+              }
               final tStr = last['recorded_at'] as String?;
               if (tStr != null) {
                 final dt = DateTime.tryParse(tStr);
@@ -181,6 +187,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
         enriched.add({
           ...child,
           "latest_temp": latestTemp,
+          "previous_temp": previousTemp,
           "last_updated": lastUpdated,
           "primary_sensor_id": primarySensorId,
         });
@@ -409,10 +416,24 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                 final child = _children[index];
                 final name = child['name'] as String? ?? 'Child';
                 final temp = child['latest_temp'] as double?;
+                final prevTemp = child['previous_temp'] as double?;
                 final lastUpdated =
                     (child['last_updated'] as String?) ?? '';
                 final sensorId =
                     child['primary_sensor_id'] as int?;
+
+                final IconData trendIcon;
+                if (temp != null && prevTemp != null) {
+                  if (temp > prevTemp) {
+                    trendIcon = Icons.arrow_upward;
+                  } else if (temp < prevTemp) {
+                    trendIcon = Icons.arrow_downward;
+                  } else {
+                    trendIcon = Icons.arrow_forward;
+                  }
+                } else {
+                  trendIcon = Icons.arrow_forward;
+                }
 
                 return GestureDetector(
                   onTap: sensorId == null
@@ -433,7 +454,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                         ? "No recent data"
                         : lastUpdated,
                     temperature: temp ?? 0,
-                    trendIcon: Icons.arrow_forward,
+                    trendIcon: trendIcon,
                     isSelected: false,
                   ),
                 );
