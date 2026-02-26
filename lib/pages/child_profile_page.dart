@@ -10,6 +10,10 @@ import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import 'package:feverdream_frontend/config/api_config.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
 /// Helper om vanaf subpagina's terug te keren naar het juiste
 /// bottom-nav-item: bouwt gewoon opnieuw een HomeScreen.
@@ -201,7 +205,6 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
     final name = _child!['name'] as String? ?? 'Child';
     final code = _child!['code'] as String? ?? 'Unknown';
     final dobStr = _child!['date_of_birth'] as String?;
-    final weight = _child!['weight_kg'] as num?;
     String ageLabel = 'Age: –';
     if (dobStr != null) {
       try {
@@ -311,7 +314,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          "$ageLabel | Weight: ${weight?.toStringAsFixed(1) ?? '–'} kg",
+                          ageLabel,
                           style: TextStyle(
                             color: c.textSecondary,
                             fontSize: 13,
@@ -369,11 +372,9 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                         padding:
                             const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      onPressed: () {
-                        // TODO: share report with doctor
-                      },
+                      onPressed: _saveReportAsPdf,
                       child: const Text(
-                        "Share report with doctor",
+                        "Save report as PDF",
                         style: TextStyle(
                           color: Colors.black,
                           fontSize: 15,
@@ -515,6 +516,197 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  // ── PDF generation ────────────────────────────────────────────────────────
+
+  Future<void> _saveReportAsPdf() async {
+    final doc = pw.Document();
+    final name = _child!['name'] as String? ?? 'Child';
+    final code = _child!['code'] as String? ?? '';
+    final dobStr = _child!['date_of_birth'] as String?;
+    final historyRaw = _child!['medical_history'] as String? ?? '';
+    final now = DateTime.now();
+    final dateFmt = DateFormat('dd MMM yyyy, HH:mm');
+
+    // Sort events newest-first
+    final sorted = [..._events]..sort((a, b) {
+        final ta =
+            DateTime.tryParse(a['occurred_at'] as String? ?? '') ?? DateTime(0);
+        final tb =
+            DateTime.tryParse(b['occurred_at'] as String? ?? '') ?? DateTime(0);
+        return tb.compareTo(ta);
+      });
+
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(40),
+        build: (ctx) => [
+          // ── Title ──────────────────────────────────────────────────────
+          pw.Text(
+            'Child Health Report',
+            style: pw.TextStyle(
+                fontSize: 24, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.Text(
+            'Generated: ${dateFmt.format(now)}',
+            style: const pw.TextStyle(fontSize: 10),
+          ),
+          pw.SizedBox(height: 20),
+
+          // ── Child Info ─────────────────────────────────────────────────
+          pw.Text(
+            'Child Information',
+            style: pw.TextStyle(
+                fontSize: 14, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 6),
+          pw.Table(
+            columnWidths: {
+              0: const pw.FixedColumnWidth(140),
+              1: const pw.FlexColumnWidth(),
+            },
+            children: [
+              _pdfRow('Name', name),
+              _pdfRow('Code', code),
+              if (dobStr != null) _pdfRow('Date of Birth', dobStr),
+              if (historyRaw.isNotEmpty)
+                _pdfRow('Medical History', historyRaw),
+            ],
+          ),
+          pw.SizedBox(height: 20),
+
+          // ── Last Week's Stats ──────────────────────────────────────────
+          pw.Text(
+            "Last Week's Statistics",
+            style: pw.TextStyle(
+                fontSize: 14, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 6),
+          pw.Table(
+            columnWidths: {
+              0: const pw.FixedColumnWidth(140),
+              1: const pw.FlexColumnWidth(),
+            },
+            children: [
+              _pdfRow('Fever Days', '$feverDays'),
+              _pdfRow('Seizures', '$seizures'),
+              _pdfRow('Medication Doses', '$medicationDoses'),
+            ],
+          ),
+          pw.SizedBox(height: 20),
+
+          // ── Event History ──────────────────────────────────────────────
+          pw.Text(
+            'Event History',
+            style: pw.TextStyle(
+                fontSize: 14, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 6),
+          if (sorted.isEmpty)
+            pw.Text('No events recorded.',
+                style: const pw.TextStyle(fontSize: 11))
+          else
+            ...sorted.map((e) => _buildPdfEventRow(e, dateFmt)),
+        ],
+      ),
+    );
+
+    final safeName = name.replaceAll(RegExp(r'[^\w\s-]'), '').trim().replaceAll(RegExp(r'\s+'), '_');
+    final dateStamp = DateFormat('yyyy-MM-dd').format(now);
+    await Printing.layoutPdf(
+      onLayout: (_) async => doc.save(),
+      name: '${safeName}_report_$dateStamp',
+    );
+  }
+
+  pw.TableRow _pdfRow(String label, String value) {
+    return pw.TableRow(
+      children: [
+        pw.Padding(
+          padding: const pw.EdgeInsets.symmetric(vertical: 3),
+          child: pw.Text(
+            label,
+            style: pw.TextStyle(
+                fontSize: 11, fontWeight: pw.FontWeight.bold),
+          ),
+        ),
+        pw.Padding(
+          padding: const pw.EdgeInsets.symmetric(vertical: 3),
+          child: pw.Text(value, style: const pw.TextStyle(fontSize: 11)),
+        ),
+      ],
+    );
+  }
+
+  pw.Widget _buildPdfEventRow(
+      Map<String, dynamic> e, DateFormat fmt) {
+    final type = e['type'] as String? ?? 'note';
+    final occurredAt = DateTime.tryParse(e['occurred_at'] as String? ?? '');
+    final dateLabel =
+        occurredAt != null ? fmt.format(occurredAt.toLocal()) : '–';
+
+    String detail;
+    switch (type) {
+      case 'medication':
+        final medName = e['medication_name'] as String? ?? '';
+        final dose = e['medication_dose'] as String? ?? '';
+        detail = [medName, if (dose.isNotEmpty) dose].join(' ');
+        break;
+      case 'seizure':
+        final dur = e['seizure_duration_sec'] as int?;
+        detail = dur != null ? 'Duration: ${dur}s' : '';
+        final desc = e['description'] as String?;
+        if (desc != null && desc.isNotEmpty) {
+          detail = [detail, desc].where((s) => s.isNotEmpty).join(' – ');
+        }
+        break;
+      default:
+        final temp = (e['temperature'] as num?)?.toDouble();
+        final desc = e['description'] as String? ?? '';
+        detail = [
+          if (temp != null) '${temp.toStringAsFixed(1)} °C',
+          desc,
+        ].where((s) => s.isNotEmpty).join(' – ');
+    }
+
+    final typeLabel = type[0].toUpperCase() + type.substring(1);
+
+    return pw.Container(
+      margin: const pw.EdgeInsets.only(bottom: 6),
+      padding: const pw.EdgeInsets.all(8),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: PdfColors.grey300),
+        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+      ),
+      child: pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.SizedBox(
+            width: 80,
+            child: pw.Text(
+              typeLabel,
+              style: pw.TextStyle(
+                  fontSize: 10, fontWeight: pw.FontWeight.bold),
+            ),
+          ),
+          pw.SizedBox(width: 8),
+          pw.Expanded(
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(dateLabel,
+                    style: const pw.TextStyle(fontSize: 10)),
+                if (detail.isNotEmpty)
+                  pw.Text(detail,
+                      style: const pw.TextStyle(fontSize: 10)),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
