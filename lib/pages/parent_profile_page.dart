@@ -1,6 +1,8 @@
 import "dart:convert";
 
 import "package:feverdream_frontend/config/api_config.dart";
+import "package:feverdream_frontend/models/child.dart";
+import "package:feverdream_frontend/models/parent_profile.dart";
 import "package:feverdream_frontend/widgets/about_me_box.dart";
 import "package:feverdream_frontend/widgets/add_child_card.dart";
 import "package:feverdream_frontend/widgets/child_card_small.dart";
@@ -11,7 +13,6 @@ import "package:feverdream_frontend/widgets/toggle_row.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/pages/child_profile_page.dart";
 import "package:feverdream_frontend/pages/add_child_profile_screen.dart";
-import "package:feverdream_frontend/pages/login.dart";
 import "package:feverdream_frontend/pages/settings_page.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:firebase_auth/firebase_auth.dart";
@@ -42,7 +43,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   String? _error;
 
   int? _parentId;
-  List<Map<String, dynamic>> _children = [];
+  List<Child> _children = [];
 
   @override
   void initState() {
@@ -109,31 +110,25 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
           return false;
         }
 
-        final data = raw;
+        final profile = ParentProfile.fromJson(raw);
         setState(() {
-          _parentId = data["id"] as int?;
-          _name = data["name"] as String?;
-          _email = data["user_email"] as String?;
-          _phone = data["phone"] as String?;
+          _parentId = profile.id;
+          _name = profile.name.isEmpty ? null : profile.name;
+          _email = profile.userEmail.isEmpty ? null : profile.userEmail;
+          _phone = profile.phone;
 
-          preferredLanguage =
-              (data["preferred_language"] as String?) ?? preferredLanguage;
-          temperatureUnit =
-              (data["temperature_unit"] as String?) ?? temperatureUnit;
-          summaryEmails =
-              (data["summary_emails"] as bool?) ?? summaryEmails;
-          pushNotif =
-              (data["push_notifications"] as bool?) ?? pushNotif;
+          preferredLanguage = profile.preferredLanguage;
+          temperatureUnit = profile.temperatureUnit;
+          summaryEmails = profile.summaryEmails;
+          pushNotif = profile.pushNotifications;
 
           SharedPreferences.getInstance().then((prefs) {
             prefs.setBool('push_notifications', pushNotif);
           });
 
-          emailNotif =
-              (data["email_notifications"] as bool?) ?? emailNotif;
-          quietHours =
-              (data["quiet_hours"] as String?) ?? quietHours;
-          _aboutMe = data["about_me"] as String?;
+          emailNotif = profile.emailNotifications;
+          quietHours = profile.quietHours;
+          _aboutMe = profile.aboutMe;
         });
         return true;
       } else if (response.statusCode == 404) {
@@ -190,8 +185,10 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
         final dynamic raw = jsonDecode(response.body);
         if (raw is List) {
           setState(() {
-            _children =
-                raw.whereType<Map<String, dynamic>>().toList();
+            _children = raw
+                .whereType<Map<String, dynamic>>()
+                .map(Child.fromJson)
+                .toList();
           });
         }
       } else {
@@ -545,13 +542,6 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         onPressed: () async {
                           try {
                             await FirebaseAuth.instance.signOut();
-                            if (context.mounted) {
-                              Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                    builder: (_) => const LoginPage()),
-                                (route) => false,
-                              );
-                            }
                           } catch (e) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context)
@@ -603,10 +593,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         )
                       else ...[
                         ..._children.take(3).map((child) {
-                          final name =
-                              child["name"] as String? ?? "Child";
-                          final dobStr =
-                              child["date_of_birth"] as String?;
+                          final name = child.name.isEmpty ? "Child" : child.name;
+                          final dobStr = child.dateOfBirth;
                           String ageLabel = "Age: –";
                           if (dobStr != null) {
                             try {
@@ -629,14 +617,11 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                           return Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                final id =
-                                    child["id"] as int?;
-                                if (id == null) return;
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) =>
                                         ChildProfilePage(
-                                      childId: id,
+                                      childId: child.id,
                                     ),
                                   ),
                                 );
@@ -647,7 +632,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                               ),
                             ),
                           );
-                        }).toList(),
+                        }),
                         const SizedBox(width: 8),
                         Expanded(
                           child: GestureDetector(

@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import "package:feverdream_frontend/models/child.dart";
+import "package:feverdream_frontend/models/child_event.dart";
+import "package:feverdream_frontend/models/sensor.dart";
 import "package:feverdream_frontend/widgets/child_section.dart";
 import "package:feverdream_frontend/widgets/child_tag.dart";
 import "package:feverdream_frontend/pages/scan_sensor_screen.dart";
@@ -15,12 +18,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
-/// Helper om vanaf subpagina's terug te keren naar het juiste
-/// bottom-nav-item: bouwt gewoon opnieuw een HomeScreen.
 void _openRootHome(BuildContext context, {int index = 0}) {
-  // Navigate to the selected tab first
   HomeScreen.navigateToTab(index);
-  // Then pop back to the HomeScreen
   Navigator.of(context).popUntil((route) => route.isFirst);
 }
 
@@ -40,9 +39,9 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
   bool _loading = true;
   String? _error;
 
-  Map<String, dynamic>? _child;
-  List<Map<String, dynamic>> _events = [];
-  List<Map<String, dynamic>> _sensors = [];
+  Child? _child;
+  List<ChildEvent> _events = [];
+  List<Sensor> _sensors = [];
 
   int feverDays = 0;
   int seizures = 0;
@@ -85,9 +84,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
     if (resp.statusCode == 200) {
       final raw = jsonDecode(resp.body);
       if (raw is Map<String, dynamic>) {
-        setState(() {
-          _child = raw;
-        });
+        setState(() => _child = Child.fromJson(raw));
       }
     } else {
       throw Exception("Could not load child (${resp.statusCode})");
@@ -102,12 +99,14 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
       final raw = jsonDecode(resp.body);
       if (raw is List) {
         setState(() {
-          _events = raw.whereType<Map<String, dynamic>>().toList();
+          _events = raw
+              .whereType<Map<String, dynamic>>()
+              .map(ChildEvent.fromJson)
+              .toList();
         });
       }
     } else {
-      debugPrint(
-          "ChildProfilePage: events load failed ${resp.statusCode}");
+      debugPrint("ChildProfilePage: events load failed ${resp.statusCode}");
     }
   }
 
@@ -119,43 +118,35 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
       final raw = jsonDecode(resp.body);
       if (raw is List) {
         setState(() {
-          _sensors = raw.whereType<Map<String, dynamic>>().toList();
+          _sensors = raw
+              .whereType<Map<String, dynamic>>()
+              .map(Sensor.fromJson)
+              .toList();
         });
       }
     } else {
-      debugPrint(
-          "ChildProfilePage: sensors load failed ${resp.statusCode}");
+      debugPrint("ChildProfilePage: sensors load failed ${resp.statusCode}");
     }
   }
 
   void _computeStats() {
-    final now = DateTime.now();
-    final lastWeek = now.subtract(const Duration(days: 7));
+    final lastWeek = DateTime.now().subtract(const Duration(days: 7));
 
     int feverCount = 0;
     int seizureCount = 0;
     int medCount = 0;
 
     for (final e in _events) {
-      try {
-        final type = e['type'] as String?;
-        final occurredAtStr = e['occurred_at'] as String?;
-        if (occurredAtStr == null) continue;
-        final occurredAt = DateTime.parse(occurredAtStr);
-        if (occurredAt.isBefore(lastWeek)) continue;
+      if (e.occurredAt.isBefore(lastWeek)) continue;
 
-        if (type == 'seizure') {
-          seizureCount++;
-        } else if (type == 'medication') {
-          medCount++;
-        } else if (type == 'note') {
-          final temp = (e['temperature'] as num?)?.toDouble();
-          if (temp != null && temp >= 38.0) {
-            feverCount++;
-          }
+      if (e.type == 'seizure') {
+        seizureCount++;
+      } else if (e.type == 'medication') {
+        medCount++;
+      } else if (e.type == 'note') {
+        if (e.temperature != null && e.temperature! >= 38.0) {
+          feverCount++;
         }
-      } catch (_) {
-        continue;
       }
     }
 
@@ -202,17 +193,14 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
       );
     }
 
-    final name = _child!['name'] as String? ?? 'Child';
-    final code = _child!['code'] as String? ?? 'Unknown';
-    final dobStr = _child!['date_of_birth'] as String?;
+    final child = _child!;
     String ageLabel = 'Age: –';
-    if (dobStr != null) {
+    if (child.dateOfBirth != null) {
       try {
-        final dob = DateTime.parse(dobStr);
+        final dob = DateTime.parse(child.dateOfBirth!);
         final now = DateTime.now();
         int years = now.year - dob.year;
-        final hasBirthday =
-            (now.month > dob.month) ||
+        final hasBirthday = (now.month > dob.month) ||
             (now.month == dob.month && now.day >= dob.day);
         if (!hasBirthday) years--;
         if (years < 0) years = 0;
@@ -222,15 +210,10 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
 
     final hasLinkedSensor = _sensors.isNotEmpty;
     final firstSensor = hasLinkedSensor ? _sensors.first : null;
-    final firstSensorName =
-        firstSensor != null ? (firstSensor['name'] as String? ?? 'Sensor') : null;
-    final firstSensorId = firstSensor != null ? firstSensor['id'] as int : null;
 
-    // Simple medical history tags from comma-separated string
-    final historyRaw = _child!['medical_history'] as String?;
-    final historyTags = historyRaw == null
+    final historyTags = child.medicalHistory == null
         ? <String>[]
-        : historyRaw
+        : child.medicalHistory!
             .split(',')
             .map((e) => e.trim())
             .where((e) => e.isNotEmpty)
@@ -286,7 +269,6 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                     ),
                     child: Column(
                       children: [
-                        // Avatar/Illustration
                         ClipOval(
                           child: Image.asset(
                             'assets/images/child.png',
@@ -297,7 +279,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          name,
+                          child.name,
                           style: TextStyle(
                             color: c.textPrimary,
                             fontSize: 22,
@@ -306,19 +288,15 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          "Code: $code",
+                          "Code: ${child.code ?? 'Unknown'}",
                           style: TextStyle(
-                            color: c.textSecondary,
-                            fontSize: 13,
-                          ),
+                              color: c.textSecondary, fontSize: 13),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           ageLabel,
                           style: TextStyle(
-                            color: c.textSecondary,
-                            fontSize: 13,
-                          ),
+                              color: c.textSecondary, fontSize: 13),
                         ),
                         const SizedBox(height: 12),
                         if (historyTags.isNotEmpty)
@@ -334,7 +312,6 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
 
                   const SizedBox(height: 20),
 
-                  // Fever Profile Section (still static; can later derive from events)
                   ChildSection(
                     title: "Fever Profile",
                     child: Column(
@@ -360,7 +337,6 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
 
                   const SizedBox(height: 16),
 
-                  // Share Report Button
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -386,41 +362,27 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
 
                   const SizedBox(height: 16),
 
-                  // Last Week's Statistics
                   ChildSection(
                     title: "Last Week's Statistics",
                     child: Wrap(
                       spacing: 16,
                       runSpacing: 8,
                       children: [
-                        Text(
-                          "Fever Days: $feverDays",
-                          style: TextStyle(
-                            color: c.textPrimary,
-                            fontSize: 13,
-                          ),
-                        ),
-                        Text(
-                          "Seizures: $seizures",
-                          style: TextStyle(
-                            color: c.textPrimary,
-                            fontSize: 13,
-                          ),
-                        ),
-                        Text(
-                          "Medication Doses: $medicationDoses",
-                          style: TextStyle(
-                            color: c.textPrimary,
-                            fontSize: 13,
-                          ),
-                        ),
+                        Text("Fever Days: $feverDays",
+                            style: TextStyle(
+                                color: c.textPrimary, fontSize: 13)),
+                        Text("Seizures: $seizures",
+                            style: TextStyle(
+                                color: c.textPrimary, fontSize: 13)),
+                        Text("Medication Doses: $medicationDoses",
+                            style: TextStyle(
+                                color: c.textPrimary, fontSize: 13)),
                       ],
                     ),
                   ),
 
                   const SizedBox(height: 16),
 
-                  // Linked Accounts (still static for now)
                   ChildSection(
                     title: "Linked Accounts",
                     child: Row(
@@ -435,10 +397,9 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
 
                   const SizedBox(height: 16),
 
-                  // Linked Sensors
                   ChildSection(
                     title: "Linked Sensors",
-                    child: hasLinkedSensor
+                    child: firstSensor != null
                         ? SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
@@ -453,18 +414,17 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                                     vertical: 16),
                               ),
                               onPressed: () {
-                                if (firstSensorId == null) return;
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => SensorDetailsPage(
                                       childId: widget.childId,
-                                      sensorId: firstSensorId,
+                                      sensorId: firstSensor.id,
                                     ),
                                   ),
                                 );
                               },
                               child: Text(
-                                firstSensorName ?? "Sensor",
+                                firstSensor.name,
                                 style: const TextStyle(
                                   color: Colors.black,
                                   fontSize: 16,
@@ -489,9 +449,9 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                               onPressed: () {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
-                                    builder: (_) => ScanSensorScreen(                            
-
-                                  )));
+                                    builder: (_) => ScanSensorScreen(),
+                                  ),
+                                );
                               },
                               icon: const Icon(
                                 Icons.add_circle_outline,
@@ -520,32 +480,22 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
     );
   }
 
-  // ── PDF generation ────────────────────────────────────────────────────────
+  // ── PDF generation ──────────────────────────────────────────────────────
 
   Future<void> _saveReportAsPdf() async {
+    final child = _child!;
     final doc = pw.Document();
-    final name = _child!['name'] as String? ?? 'Child';
-    final code = _child!['code'] as String? ?? '';
-    final dobStr = _child!['date_of_birth'] as String?;
-    final historyRaw = _child!['medical_history'] as String? ?? '';
     final now = DateTime.now();
     final dateFmt = DateFormat('dd MMM yyyy, HH:mm');
 
-    // Sort events newest-first
-    final sorted = [..._events]..sort((a, b) {
-        final ta =
-            DateTime.tryParse(a['occurred_at'] as String? ?? '') ?? DateTime(0);
-        final tb =
-            DateTime.tryParse(b['occurred_at'] as String? ?? '') ?? DateTime(0);
-        return tb.compareTo(ta);
-      });
+    final sorted = [..._events]
+      ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
 
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(40),
         build: (ctx) => [
-          // ── Title ──────────────────────────────────────────────────────
           pw.Text(
             'Child Health Report',
             style: pw.TextStyle(
@@ -556,8 +506,6 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
             style: const pw.TextStyle(fontSize: 10),
           ),
           pw.SizedBox(height: 20),
-
-          // ── Child Info ─────────────────────────────────────────────────
           pw.Text(
             'Child Information',
             style: pw.TextStyle(
@@ -570,16 +518,16 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
               1: const pw.FlexColumnWidth(),
             },
             children: [
-              _pdfRow('Name', name),
-              _pdfRow('Code', code),
-              if (dobStr != null) _pdfRow('Date of Birth', dobStr),
-              if (historyRaw.isNotEmpty)
-                _pdfRow('Medical History', historyRaw),
+              _pdfRow('Name', child.name),
+              _pdfRow('Code', child.code ?? ''),
+              if (child.dateOfBirth != null)
+                _pdfRow('Date of Birth', child.dateOfBirth!),
+              if (child.medicalHistory != null &&
+                  child.medicalHistory!.isNotEmpty)
+                _pdfRow('Medical History', child.medicalHistory!),
             ],
           ),
           pw.SizedBox(height: 20),
-
-          // ── Last Week's Stats ──────────────────────────────────────────
           pw.Text(
             "Last Week's Statistics",
             style: pw.TextStyle(
@@ -598,8 +546,6 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
             ],
           ),
           pw.SizedBox(height: 20),
-
-          // ── Event History ──────────────────────────────────────────────
           pw.Text(
             'Event History',
             style: pw.TextStyle(
@@ -615,7 +561,10 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
       ),
     );
 
-    final safeName = name.replaceAll(RegExp(r'[^\w\s-]'), '').trim().replaceAll(RegExp(r'\s+'), '_');
+    final safeName = child.name
+        .replaceAll(RegExp(r'[^\w\s-]'), '')
+        .trim()
+        .replaceAll(RegExp(r'\s+'), '_');
     final dateStamp = DateFormat('yyyy-MM-dd').format(now);
     await Printing.layoutPdf(
       onLayout: (_) async => doc.save(),
@@ -628,52 +577,46 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
       children: [
         pw.Padding(
           padding: const pw.EdgeInsets.symmetric(vertical: 3),
-          child: pw.Text(
-            label,
-            style: pw.TextStyle(
-                fontSize: 11, fontWeight: pw.FontWeight.bold),
-          ),
+          child: pw.Text(label,
+              style: pw.TextStyle(
+                  fontSize: 11, fontWeight: pw.FontWeight.bold)),
         ),
         pw.Padding(
           padding: const pw.EdgeInsets.symmetric(vertical: 3),
-          child: pw.Text(value, style: const pw.TextStyle(fontSize: 11)),
+          child:
+              pw.Text(value, style: const pw.TextStyle(fontSize: 11)),
         ),
       ],
     );
   }
 
-  pw.Widget _buildPdfEventRow(
-      Map<String, dynamic> e, DateFormat fmt) {
-    final type = e['type'] as String? ?? 'note';
-    final occurredAt = DateTime.tryParse(e['occurred_at'] as String? ?? '');
-    final dateLabel =
-        occurredAt != null ? fmt.format(occurredAt.toLocal()) : '–';
+  pw.Widget _buildPdfEventRow(ChildEvent e, DateFormat fmt) {
+    final dateLabel = fmt.format(e.occurredAt.toLocal());
 
     String detail;
-    switch (type) {
+    switch (e.type) {
       case 'medication':
-        final medName = e['medication_name'] as String? ?? '';
-        final dose = e['medication_dose'] as String? ?? '';
+        final medName = e.medicationName ?? '';
+        final dose = e.medicationDose ?? '';
         detail = [medName, if (dose.isNotEmpty) dose].join(' ');
         break;
       case 'seizure':
-        final dur = e['seizure_duration_sec'] as int?;
-        detail = dur != null ? 'Duration: ${dur}s' : '';
-        final desc = e['description'] as String?;
-        if (desc != null && desc.isNotEmpty) {
-          detail = [detail, desc].where((s) => s.isNotEmpty).join(' – ');
-        }
+        final durStr = e.seizureDurationSec != null
+            ? 'Duration: ${e.seizureDurationSec}s'
+            : '';
+        detail = [durStr, e.description ?? '']
+            .where((s) => s.isNotEmpty)
+            .join(' – ');
         break;
       default:
-        final temp = (e['temperature'] as num?)?.toDouble();
-        final desc = e['description'] as String? ?? '';
         detail = [
-          if (temp != null) '${temp.toStringAsFixed(1)} °C',
-          desc,
+          if (e.temperature != null)
+            '${e.temperature!.toStringAsFixed(1)} °C',
+          e.description ?? '',
         ].where((s) => s.isNotEmpty).join(' – ');
     }
 
-    final typeLabel = type[0].toUpperCase() + type.substring(1);
+    final typeLabel = e.type[0].toUpperCase() + e.type.substring(1);
 
     return pw.Container(
       margin: const pw.EdgeInsets.only(bottom: 6),
@@ -687,11 +630,9 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
         children: [
           pw.SizedBox(
             width: 80,
-            child: pw.Text(
-              typeLabel,
-              style: pw.TextStyle(
-                  fontSize: 10, fontWeight: pw.FontWeight.bold),
-            ),
+            child: pw.Text(typeLabel,
+                style: pw.TextStyle(
+                    fontSize: 10, fontWeight: pw.FontWeight.bold)),
           ),
           pw.SizedBox(width: 8),
           pw.Expanded(
@@ -711,40 +652,26 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
     );
   }
 
-  // Helper method for fever profile items with icons
   Widget _buildFeverProfileItem(IconData icon, String text) {
     final c = AppColors.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          color: const Color(0xFFFF8EC3),
-          size: 18,
-        ),
+        Icon(icon, color: const Color(0xFFFF8EC3), size: 18),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
-            text,
-            style: TextStyle(
-              color: c.textPrimary,
-              fontSize: 13,
-            ),
-          ),
+          child: Text(text,
+              style: TextStyle(color: c.textPrimary, fontSize: 13)),
         ),
       ],
     );
   }
 
-  // Helper method for account circles
   Widget _buildAccountCircle(String initials, Color color) {
     return Container(
       width: 56,
       height: 56,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-      ),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
       alignment: Alignment.center,
       child: Text(
         initials,

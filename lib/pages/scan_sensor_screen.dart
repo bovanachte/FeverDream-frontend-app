@@ -1,5 +1,6 @@
 import "dart:convert";
 
+import "package:feverdream_frontend/models/sensor.dart";
 import "package:feverdream_frontend/pages/sensor_placement_screen.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
@@ -27,8 +28,8 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
   bool _isScanning = false;
   bool _isConnecting = false;
   String? _error;
-  List<Map<String, dynamic>> _sensors = [];
-  Map<String, dynamic>? _selectedSensor;
+  List<Sensor> _sensors = [];
+  Sensor? _selectedSensor;
 
   Future<void> _scanForSensors() async {
     setState(() {
@@ -46,7 +47,10 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
         final raw = jsonDecode(resp.body);
         if (raw is List) {
           setState(() {
-            _sensors = raw.whereType<Map<String, dynamic>>().toList();
+            _sensors = raw
+                .whereType<Map<String, dynamic>>()
+                .map(Sensor.fromJson)
+                .toList();
           });
         } else {
           setState(() {
@@ -80,14 +84,6 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
       return;
     }
 
-    final sensorId = _selectedSensor!["id"];
-    if (sensorId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Selected sensor has no id.")),
-      );
-      return;
-    }
-
     setState(() {
       _isConnecting = true;
       _error = null;
@@ -98,7 +94,7 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
       final resp = await http.post(
         uri,
         headers: {"Content-Type": "application/json"},
-        body: jsonEncode({"sensor_id": sensorId}),
+        body: jsonEncode({"sensor_id": _selectedSensor!.id}),
       );
 
       if (resp.statusCode == 200 || resp.statusCode == 201) {
@@ -107,7 +103,7 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => SensorPlacementScreen(
-              
+
             ),
           ),
         );
@@ -282,24 +278,19 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
                                   itemCount: _sensors.length,
                                   itemBuilder: (context, index) {
                                     final s = _sensors[index];
-                                    final id = s["id"];
-                                    final name =
-                                        s["name"] as String? ?? "Sensor $id";
-                                    final mac =
-                                        s["mac_address"] as String? ?? "";
                                     final isSelected =
-                                        identical(s, _selectedSensor);
+                                        s.id == _selectedSensor?.id;
 
                                     return ListTile(
                                       title: Text(
-                                        name,
+                                        s.name,
                                         style: TextStyle(
                                           color: c.textPrimary,
                                         ),
                                       ),
-                                      subtitle: mac.isNotEmpty
+                                      subtitle: s.hardwareId.isNotEmpty
                                           ? Text(
-                                              mac,
+                                              s.hardwareId,
                                               style: TextStyle(
                                                 color: c.textSecondary,
                                                 fontSize: 12,

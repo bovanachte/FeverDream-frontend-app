@@ -1,6 +1,7 @@
 import "dart:convert";
 
 import "package:feverdream_frontend/config/api_config.dart";
+import "package:feverdream_frontend/models/parent_profile.dart";
 import "package:feverdream_frontend/pages/onboarding_page.dart";
 import "package:flutter/material.dart";
 import "package:http/http.dart" as http;
@@ -64,24 +65,19 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
       debugPrint("CreateParentProfilePage status: ${response.statusCode}");
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final profile = ParentProfile.fromJson(
+            jsonDecode(response.body) as Map<String, dynamic>);
         setState(() {
-          _nameController.text = data["name"] ?? "";
-          _phoneController.text = data["phone"] ?? "";
-          _emergencyContactController.text =
-              data["emergency_contact"] ?? "";
-          preferredLanguage =
-              data["preferred_language"] ?? preferredLanguage;
-          temperatureUnit =
-              data["temperature_unit"] ?? temperatureUnit;
-          summaryEmails =
-              data["summary_emails"] ?? summaryEmails;
-          pushNotif =
-              data["push_notifications"] ?? pushNotif;
-          emailNotif =
-              data["email_notifications"] ?? emailNotif;
-          quietHours = data["quiet_hours"] ?? quietHours;
-          _aboutMeController.text = data["about_me"] ?? "";
+          _nameController.text = profile.name;
+          _phoneController.text = profile.phone ?? "";
+          _emergencyContactController.text = profile.emergencyContact ?? "";
+          preferredLanguage = profile.preferredLanguage;
+          temperatureUnit = profile.temperatureUnit;
+          summaryEmails = profile.summaryEmails;
+          pushNotif = profile.pushNotifications;
+          emailNotif = profile.emailNotifications;
+          quietHours = profile.quietHours;
+          _aboutMeController.text = profile.aboutMe ?? "";
         });
       }
       // 404 = geen profiel; negeren en leeg formulier tonen

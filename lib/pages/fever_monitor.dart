@@ -7,6 +7,11 @@ import "package:feverdream_frontend/pages/settings_page.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 import 'package:feverdream_frontend/config/api_config.dart';
+import 'package:feverdream_frontend/models/child.dart';
+import 'package:feverdream_frontend/models/child_summary.dart';
+import 'package:feverdream_frontend/models/parent_profile.dart';
+import 'package:feverdream_frontend/models/sensor.dart';
+import 'package:feverdream_frontend/models/temperature_reading.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 
@@ -26,9 +31,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
   String? _error;
   int? _parentId;
 
-  /// Each child item contains:
-  /// { id, name, latest_temp, last_updated, primary_sensor_id }
-  List<Map<String, dynamic>> _children = [];
+  List<ChildSummary> _children = [];
 
   @override
   void initState() {
@@ -67,12 +70,9 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
           "Failed to load parent profile: ${profileResp.statusCode}",
         );
       }
-      final profileData = jsonDecode(profileResp.body);
-      final parentId = profileData['id'] as int?;
-      if (parentId == null) {
-        throw Exception("Parent profile missing id");
-      }
-      _parentId = parentId;
+      final profile = ParentProfile.fromJson(
+          jsonDecode(profileResp.body) as Map<String, dynamic>);
+      _parentId = profile.id;
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -95,7 +95,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
     });
 
     try {
-      // 1) Get children for parent (correct endpoint)
+      // 1) Get children for parent
       final uri =
           Uri.parse("$kBackendBaseUrl/children/parents/$_parentId/children");
       final resp = await http.get(uri);
@@ -111,15 +111,14 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
         throw Exception("Unexpected children response format");
       }
 
-      final List<Map<String, dynamic>> children =
-          raw.whereType<Map<String, dynamic>>().toList();
+      final List<Child> children = raw
+          .whereType<Map<String, dynamic>>()
+          .map(Child.fromJson)
+          .toList();
 
       // 2) For each child, fetch latest temp + sensors
-      final List<Map<String, dynamic>> enriched = [];
+      final List<ChildSummary> enriched = [];
       for (final child in children) {
-        final cid = child['id'] as int?;
-        if (cid == null) continue;
-
         double? latestTemp;
         double? previousTemp;
         String lastUpdated = "";
@@ -127,70 +126,58 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
 
         try {
           // latest readings
-          final tempUri = Uri.parse(
-              "$kBackendBaseUrl/temperature/child/$cid");
+          final tempUri =
+              Uri.parse("$kBackendBaseUrl/temperature/child/${child.id}");
           final tempResp = await http.get(tempUri);
           if (tempResp.statusCode == 200) {
             final tempsRaw = jsonDecode(tempResp.body);
             if (tempsRaw is List && tempsRaw.isNotEmpty) {
-              final readings =
-                  tempsRaw.whereType<Map<String, dynamic>>().toList();
-              readings.sort((a, b) {
-                final t1 = a['recorded_at'] as String?;
-                final t2 = b['recorded_at'] as String?;
-                if (t1 == null || t2 == null) return 0;
-                return t1.compareTo(t2);
-              });
+              final readings = tempsRaw
+                  .whereType<Map<String, dynamic>>()
+                  .map(TemperatureReading.fromJson)
+                  .toList();
+              readings.sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
               final last = readings.last;
-              latestTemp =
-                  (last['value'] as num?)?.toDouble();
+              latestTemp = last.value;
               if (readings.length >= 2) {
-                previousTemp =
-                    (readings[readings.length - 2]['value'] as num?)
-                        ?.toDouble();
+                previousTemp = readings[readings.length - 2].value;
               }
-              final tStr = last['recorded_at'] as String?;
-              if (tStr != null) {
-                final dt = DateTime.tryParse(tStr);
-                if (dt != null) {
-                  final now = DateTime.now();
-                  final diff = now.difference(dt);
-                  if (diff.inMinutes < 60) {
-                    lastUpdated = "${diff.inMinutes} min ago";
-                  } else if (diff.inHours < 24) {
-                    lastUpdated = "${diff.inHours} h ago";
-                  } else {
-                    lastUpdated = "${diff.inDays} d ago";
-                  }
-                }
+              final diff = DateTime.now().difference(last.recordedAt);
+              if (diff.inMinutes < 60) {
+                lastUpdated = "${diff.inMinutes} min ago";
+              } else if (diff.inHours < 24) {
+                lastUpdated = "${diff.inHours} h ago";
+              } else {
+                lastUpdated = "${diff.inDays} d ago";
               }
             }
           }
 
           // sensors belonging to this child
           final sensorsUri =
-              Uri.parse("$kBackendBaseUrl/sensors/child/$cid");
+              Uri.parse("$kBackendBaseUrl/sensors/child/${child.id}");
           final sensorsResp = await http.get(sensorsUri);
           if (sensorsResp.statusCode == 200) {
             final sensRaw = jsonDecode(sensorsResp.body);
             if (sensRaw is List && sensRaw.isNotEmpty) {
-              final sensors =
-                  sensRaw.whereType<Map<String, dynamic>>().toList();
-              // pick first as primary for now
-              primarySensorId = sensors.first['id'] as int?;
+              final sensors = sensRaw
+                  .whereType<Map<String, dynamic>>()
+                  .map(Sensor.fromJson)
+                  .toList();
+              primarySensorId = sensors.first.id;
             }
           }
         } catch (_) {
           // ignore per-child errors; child still appears without temp
         }
 
-        enriched.add({
-          ...child,
-          "latest_temp": latestTemp,
-          "previous_temp": previousTemp,
-          "last_updated": lastUpdated,
-          "primary_sensor_id": primarySensorId,
-        });
+        enriched.add(ChildSummary(
+          child: child,
+          latestTemp: latestTemp,
+          previousTemp: previousTemp,
+          lastUpdated: lastUpdated,
+          primarySensorId: primarySensorId,
+        ));
       }
 
       setState(() {
@@ -235,10 +222,8 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                       ),
                     ),
                     IconButton(
-                      icon:
-                          Icon(Icons.close, color: c.textPrimary),
-                      onPressed: () =>
-                          Navigator.of(context).pop(),
+                      icon: Icon(Icons.close, color: c.textPrimary),
+                      onPressed: () => Navigator.of(context).pop(),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
@@ -263,11 +248,9 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 14),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    onPressed: () =>
-                        Navigator.of(context).pop(),
+                    onPressed: () => Navigator.of(context).pop(),
                     child: Text(
                       "Noted",
                       style: TextStyle(
@@ -408,58 +391,52 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                     ),
                   )
                 : ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: _children.length,
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final child = _children[index];
-                final name = child['name'] as String? ?? 'Child';
-                final temp = child['latest_temp'] as double?;
-                final prevTemp = child['previous_temp'] as double?;
-                final lastUpdated =
-                    (child['last_updated'] as String?) ?? '';
-                final sensorId =
-                    child['primary_sensor_id'] as int?;
+                    padding: const EdgeInsets.all(16),
+                    itemCount: _children.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final summary = _children[index];
+                      final temp = summary.latestTemp;
+                      final prevTemp = summary.previousTemp;
 
-                final IconData trendIcon;
-                if (temp != null && prevTemp != null) {
-                  if (temp > prevTemp) {
-                    trendIcon = Icons.arrow_upward;
-                  } else if (temp < prevTemp) {
-                    trendIcon = Icons.arrow_downward;
-                  } else {
-                    trendIcon = Icons.arrow_forward;
-                  }
-                } else {
-                  trendIcon = Icons.arrow_forward;
-                }
+                      final IconData trendIcon;
+                      if (temp != null && prevTemp != null) {
+                        if (temp > prevTemp) {
+                          trendIcon = Icons.arrow_upward;
+                        } else if (temp < prevTemp) {
+                          trendIcon = Icons.arrow_downward;
+                        } else {
+                          trendIcon = Icons.arrow_forward;
+                        }
+                      } else {
+                        trendIcon = Icons.arrow_forward;
+                      }
 
-                return GestureDetector(
-                  onTap: sensorId == null
-                      ? null
-                      : () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => ChildSensorDetailPage(
-                                childId: child['id'] as int,
-                                sensorId: sensorId,
-                              ),
-                            ),
-                          );
-                        },
-                  child: PatientCard(
-                    name: name,
-                    lastUpdated: lastUpdated.isEmpty
-                        ? "No recent data"
-                        : lastUpdated,
-                    temperature: temp ?? 0,
-                    trendIcon: trendIcon,
-                    isSelected: false,
+                      return GestureDetector(
+                        onTap: summary.primarySensorId == null
+                            ? null
+                            : () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ChildSensorDetailPage(
+                                      childId: summary.child.id,
+                                      sensorId: summary.primarySensorId!,
+                                    ),
+                                  ),
+                                );
+                              },
+                        child: PatientCard(
+                          name: summary.child.name,
+                          lastUpdated: summary.lastUpdated.isEmpty
+                              ? "No recent data"
+                              : summary.lastUpdated,
+                          temperature: temp ?? 0,
+                          trendIcon: trendIcon,
+                          isSelected: false,
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
         ],
       ),

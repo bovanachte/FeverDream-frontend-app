@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:feverdream_frontend/home.dart';
+import 'package:feverdream_frontend/models/sensor.dart';
+import 'package:feverdream_frontend/models/temperature_reading.dart';
 import 'package:feverdream_frontend/widgets/big_button.dart';
 import 'package:flutter/material.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
@@ -34,8 +36,8 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
   bool _loading = true;
   String? _error;
 
-  Map<String, dynamic>? _sensor;
-  List<Map<String, dynamic>> _readings = [];
+  Sensor? _sensor;
+  List<TemperatureReading> _readings = [];
 
   double? _lastValue;
   String? _lastStatus;
@@ -86,7 +88,7 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
       if (raw is Map<String, dynamic>) {
         if (!mounted) return;
         setState(() {
-          _sensor = raw;
+          _sensor = Sensor.fromJson(raw);
         });
       }
     } else {
@@ -103,7 +105,10 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
       if (raw is List) {
         if (!mounted) return;
         setState(() {
-          _readings = raw.whereType<Map<String, dynamic>>().toList();
+          _readings = raw
+              .whereType<Map<String, dynamic>>()
+              .map(TemperatureReading.fromJson)
+              .toList();
         });
       }
     } else {
@@ -124,36 +129,26 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
       return;
     }
 
-    _readings.sort((a, b) {
-      final t1 = a['recorded_at'] as String?;
-      final t2 = b['recorded_at'] as String?;
-      if (t1 == null || t2 == null) return 0;
-      return t1.compareTo(t2);
-    });
+    _readings.sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
 
     final last = _readings.last;
-    final lastVal = (last['value'] as num?)?.toDouble();
-    final lastStatus = last['status'] as String?;
 
     double sum = 0;
     double? mx;
     double? mn;
-    int count = 0;
 
     for (final r in _readings) {
-      final v = (r['value'] as num?)?.toDouble();
-      if (v == null) continue;
+      final v = r.value;
       sum += v;
-      count++;
       mx = mx == null ? v : (v > mx ? v : mx);
       mn = mn == null ? v : (v < mn ? v : mn);
     }
 
-    final avg = count > 0 ? sum / count : null;
+    final avg = sum / _readings.length;
 
     setState(() {
-      _lastValue = lastVal;
-      _lastStatus = lastStatus;
+      _lastValue = last.value;
+      _lastStatus = last.status;
       _avg = avg;
       _max = mx;
       _min = mn;
@@ -273,11 +268,9 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
       );
     }
 
-    final sensorName =
-        _sensor!['name'] as String? ?? 'Temperature Sensor';
-    final placement =
-        _sensor!['placement'] as String? ?? 'Unknown placement';
-    final isActive = _sensor!['is_active'] as bool? ?? true;
+    final sensorName = _sensor!.name;
+    final placement = _sensor!.placement ?? 'Unknown placement';
+    final isActive = _sensor!.isActive;
 
     final lastValueStr =
         _lastValue != null ? "${_lastValue!.toStringAsFixed(1)}°C" : "--";

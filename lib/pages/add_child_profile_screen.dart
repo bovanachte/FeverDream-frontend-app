@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:feverdream_frontend/models/parent_profile.dart';
 import 'package:feverdream_frontend/pages/add_existing_child_screen.dart';
 import 'package:feverdream_frontend/pages/create_new_child_screen.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
@@ -61,9 +62,9 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
           });
           return;
         }
-        final data = raw;
+        final profile = ParentProfile.fromJson(raw);
         setState(() {
-          _parentId = data['id'] as int?;
+          _parentId = profile.id;
           _loadingParent = false;
         });
       } else if (resp.statusCode == 404) {

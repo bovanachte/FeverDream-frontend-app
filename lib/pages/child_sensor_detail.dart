@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:feverdream_frontend/models/child.dart';
+import 'package:feverdream_frontend/models/child_event.dart';
+import 'package:feverdream_frontend/models/temperature_reading.dart';
 import 'package:feverdream_frontend/pages/add_event_page.dart';
 import 'package:feverdream_frontend/pages/add_manual_temperature_page.dart';
 import 'package:feverdream_frontend/pages/child_profile_page.dart';
@@ -28,9 +31,9 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
   bool _loading = true;
   String? _error;
 
-  Map<String, dynamic>? _child;
-  List<Map<String, dynamic>> _readings = [];
-  List<Map<String, dynamic>> _events = [];
+  Child? _child;
+  List<TemperatureReading> _readings = [];
+  List<ChildEvent> _events = [];
 
   double? _currentTemp;
   double? _avg;
@@ -73,7 +76,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
       final raw = jsonDecode(resp.body);
       if (raw is Map<String, dynamic>) {
         setState(() {
-          _child = raw;
+          _child = Child.fromJson(raw);
         });
       }
     } else {
@@ -89,7 +92,10 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
       final raw = jsonDecode(resp.body);
       if (raw is List) {
         setState(() {
-          _readings = raw.whereType<Map<String, dynamic>>().toList();
+          _readings = raw
+              .whereType<Map<String, dynamic>>()
+              .map(TemperatureReading.fromJson)
+              .toList();
         });
       }
     } else {
@@ -106,7 +112,10 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
       final raw = jsonDecode(resp.body);
       if (raw is List) {
         setState(() {
-          _events = raw.whereType<Map<String, dynamic>>().toList();
+          _events = raw
+              .whereType<Map<String, dynamic>>()
+              .map(ChildEvent.fromJson)
+              .toList();
         });
       }
     } else {
@@ -126,31 +135,22 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
       return;
     }
 
-    _readings.sort((a, b) {
-      final t1 = a['recorded_at'] as String?;
-      final t2 = b['recorded_at'] as String?;
-      if (t1 == null || t2 == null) return 0;
-      return t1.compareTo(t2);
-    });
+    _readings.sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
 
-    final last = _readings.last;
-    final lastVal = (last['value'] as num?)?.toDouble();
+    final lastVal = _readings.last.value;
 
     double sum = 0;
     double? mx;
     double? mn;
-    int count = 0;
 
     for (final r in _readings) {
-      final v = (r['value'] as num?)?.toDouble();
-      if (v == null) continue;
+      final v = r.value;
       sum += v;
-      count++;
       mx = mx == null ? v : (v > mx ? v : mx);
       mn = mn == null ? v : (v < mn ? v : mn);
     }
 
-    final avg = count > 0 ? sum / count : null;
+    final avg = sum / _readings.length;
 
     setState(() {
       _currentTemp = lastVal;
@@ -224,7 +224,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
       );
     }
 
-    final name = _child!['name'] as String? ?? 'Child';
+    final name = _child!.name;
     final lastTempStr = _currentTemp != null
         ? "${_currentTemp!.toStringAsFixed(1)}°C"
         : "--";
@@ -232,13 +232,8 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     final maxStr = _max != null ? "${_max!.toStringAsFixed(1)}°C" : "--";
     final minStr = _min != null ? "${_min!.toStringAsFixed(1)}°C" : "--";
 
-    final recentEvents = _events
-      ..sort((a, b) {
-        final t1 = a['occurred_at'] as String?;
-        final t2 = b['occurred_at'] as String?;
-        if (t1 == null || t2 == null) return 0;
-        return t2.compareTo(t1); // newest first
-      });
+    final recentEvents = [..._events]
+      ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
 
     return AppScaffoldWithNav(
       selectedIndex: 0,
@@ -444,19 +439,11 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     );
   }
 
-  Widget _buildEventRow(Map<String, dynamic> e, AppColors c) {
-    final type = e['type'] as String? ?? 'event';
-    final desc = e['description'] as String? ?? '';
-    final occurredAtStr = e['occurred_at'] as String?;
-    DateTime? occurredAt;
-    if (occurredAtStr != null) {
-      try {
-        occurredAt = DateTime.parse(occurredAtStr);
-      } catch (_) {}
-    }
-    final timeLabel = occurredAt != null
-        ? "${occurredAt.hour.toString().padLeft(2, '0')}:${occurredAt.minute.toString().padLeft(2, '0')}"
-        : '';
+  Widget _buildEventRow(ChildEvent e, AppColors c) {
+    final type = e.type;
+    final desc = e.description ?? '';
+    final timeLabel =
+        "${e.occurredAt.hour.toString().padLeft(2, '0')}:${e.occurredAt.minute.toString().padLeft(2, '0')}";
 
     IconData icon;
     Color color;
@@ -491,14 +478,13 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
               ),
             ),
           ),
-          if (timeLabel.isNotEmpty)
-            Text(
-              timeLabel,
-              style: TextStyle(
-                color: c.textSecondary,
-                fontSize: 11,
-              ),
+          Text(
+            timeLabel,
+            style: TextStyle(
+              color: c.textSecondary,
+              fontSize: 11,
             ),
+          ),
         ],
       ),
     );
