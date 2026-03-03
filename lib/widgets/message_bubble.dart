@@ -1,3 +1,4 @@
+import "package:feverdream_frontend/models/chat_message.dart";
 import "package:feverdream_frontend/pages/chatbot_page.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
