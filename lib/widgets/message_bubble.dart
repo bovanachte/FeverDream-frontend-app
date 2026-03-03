@@ -2,6 +2,7 @@ import "package:feverdream_frontend/models/chat_message.dart";
 import "package:feverdream_frontend/pages/chatbot_page.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
+import "package:flutter_markdown_plus/flutter_markdown_plus.dart";
 /// Reusable message bubble widget for better performance and testability
 class MessageBubble extends StatelessWidget {
   const MessageBubble({
@@ -29,14 +30,44 @@ class MessageBubble extends StatelessWidget {
         ),
         child: Semantics(
           label: '${message.isUser ? 'You' : 'Assistant'}: ${message.text}',
-          child: Text(
-            message.text,
-            style: TextStyle(
-              color: message.isUser ? Colors.black : colors.textPrimary,
-              fontSize: 13,
-              height: 1.3,
-            ),
-          ),
+          child: message.isUser
+              ? Text(
+                  message.text,
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 13,
+                    height: 1.3,
+                  ),
+                )
+              : MarkdownBody(
+                  data: message.text,
+                  styleSheet: MarkdownStyleSheet(
+                    p: TextStyle(
+                      color: colors.textPrimary,
+                      fontSize: 13,
+                      height: 1.3,
+                    ),
+                    strong: TextStyle(
+                      color: colors.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    em: TextStyle(
+                      color: colors.textPrimary,
+                      fontSize: 13,
+                      fontStyle: FontStyle.italic,
+                    ),
+                    code: TextStyle(
+                      color: colors.textPrimary,
+                      fontSize: 12,
+                      backgroundColor: Colors.black26,
+                    ),
+                    listBullet: TextStyle(
+                      color: colors.textPrimary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
         ),
       ),
     );

@@ -29,7 +29,7 @@ class ChatbotPage extends StatefulWidget {
 
 class _ChatbotPageState extends State<ChatbotPage> {
   // Point this to your FastAPI chatbot endpoint
-  static const String _baseUrl = "http://10.0.2.2:8000/api/v1/chatbot/message";
+  static const String _baseUrl = "http://192.168.129.78:8000/api/v1/chatbot/message";
   static const Duration _timeout = Duration(seconds: 15);
 
   final List<ChatMessage> _messages = [];
