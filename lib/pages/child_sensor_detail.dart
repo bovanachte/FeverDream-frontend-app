@@ -301,11 +301,6 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                   ),
                   const Spacer(),
                   IconButton(
-                    icon: const Icon(Icons.person),
-                    color: c.textPrimary,
-                    onPressed: _openChildProfile,
-                  ),
-                  IconButton(
                     icon: const Icon(Icons.refresh),
                     color: c.textPrimary,
                     onPressed: _loadAll,
@@ -424,29 +419,53 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
 
                   const SizedBox(height: 24),
 
-                  // Add event button
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: c.buttonPink,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
+                  // Action buttons
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: c.buttonBlue),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                          onPressed: _openChildProfile,
+                          icon: Icon(Icons.person, color: c.buttonBlue, size: 18),
+                          label: Text(
+                            "Child profile",
+                            style: TextStyle(
+                              color: c.buttonBlue,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
-                        padding:
-                            const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      onPressed: _openAddEvent,
-                      icon: const Icon(Icons.add, color: Colors.black),
-                      label: const Text(
-                        "Add event",
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: c.buttonPink,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                          onPressed: _openAddEvent,
+                          icon: const Icon(Icons.add, color: Colors.black),
+                          label: const Text(
+                            "Add event",
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),
