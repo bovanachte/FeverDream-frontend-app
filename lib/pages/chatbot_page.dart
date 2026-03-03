@@ -116,8 +116,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
       String botReply;
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
+        print(data);
         botReply =
-            data['reply']?.toString().trim() ?? 'No response received.';
+            data['message']?.toString().trim() ?? 'No response received.';
       } else {
         botReply = 'Server error: ${response.statusCode}';
       }
