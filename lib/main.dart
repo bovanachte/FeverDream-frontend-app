@@ -23,15 +23,7 @@ Future<void> main() async {
     overlays: [SystemUiOverlay.top, SystemUiOverlay.bottom],
   );
 
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-  } catch (e) {
-    if (!e.toString().contains('duplicate-app')) {
-      rethrow;
-    }
-  }
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Don't initialize notifications until after login to avoid interference
   // NotificationService will be initialized after successful authentication
@@ -47,16 +39,24 @@ Future<bool> _hasChildren(String userId) async {
     final profileRes = await http.get(
       Uri.parse("$kBackendBaseUrl/parents/profile/$userId"),
     );
-    if (profileRes.statusCode != 200) return false;
-
+    // check if the parent profile exists first
+    if (profileRes.statusCode != 200) {
+      return false;
+    } 
     final data = jsonDecode(profileRes.body) as Map<String, dynamic>;
     final parentId = data["id"] as int?;
-    if (parentId == null) return false;
 
+    if (parentId == null) {
+      return false;
+    } 
+
+    // then check if any children exist for that parent
     final childrenRes = await http.get(
       Uri.parse("$kBackendBaseUrl/children/parents/$parentId/children"),
     );
-    if (childrenRes.statusCode != 200) return false;
+    if (childrenRes.statusCode != 200) {
+      return false;
+    } 
 
     final children = jsonDecode(childrenRes.body);
     return children is List && children.isNotEmpty;
