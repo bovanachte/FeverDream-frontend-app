@@ -1,5 +1,6 @@
 import "package:feverdream_frontend/config/api_config.dart";
 import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/models/chat_message.dart";
 import "package:feverdream_frontend/widgets/message_bubble.dart";
 import "package:feverdream_frontend/widgets/suggestion_chip.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
@@ -26,34 +27,9 @@ class ChatbotPage extends StatefulWidget {
   State<ChatbotPage> createState() => _ChatbotPageState();
 }
 
-/// Immutable chat message model with proper equality.
-class ChatMessage {
-  final String text;
-  final bool isUser;
-  final DateTime timestamp;
-
-  ChatMessage({
-    required this.text,
-    required this.isUser,
-    DateTime? timestamp,
-  }) : timestamp = timestamp ?? DateTime.now();
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ChatMessage &&
-          runtimeType == other.runtimeType &&
-          text == other.text &&
-          isUser == other.isUser &&
-          timestamp == other.timestamp;
-
-  @override
-  int get hashCode => text.hashCode ^ isUser.hashCode ^ timestamp.hashCode;
-}
-
 class _ChatbotPageState extends State<ChatbotPage> {
   // Point this to your FastAPI chatbot endpoint
-  static const String _baseUrl = "http://10.0.2.2:8000/chat";
+  static const String _baseUrl = "http://10.0.2.2:8000/api/v1/chatbot/message";
   static const Duration _timeout = Duration(seconds: 15);
 
   final List<ChatMessage> _messages = [];
@@ -128,7 +104,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
           .post(
             Uri.parse(_baseUrl),
             headers: const {'Content-Type': 'application/json'},
-            body: jsonEncode({'message': text}),
+            body: jsonEncode({'user_id': "qW453iChCZRi54xo3SwG1Nw6UeP2", 'message': text}),
           )
           .timeout(_timeout)
           .catchError((error) {

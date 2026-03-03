@@ -7,7 +7,7 @@ String get kBackendBaseUrl {
   } else if (Platform.isIOS) {
     // iOS simulator can access localhost directly
     // For physical device, replace 'localhost' with your computer's IP (e.g., "192.168.1.100")
-    return "http://192.168.129.78:8000/api/v1";
+    return "http://192.168.1.166:8000/api/v1";
   }
   // Fallback for other platforms
   return "http://localhost:8000/api/v1";
