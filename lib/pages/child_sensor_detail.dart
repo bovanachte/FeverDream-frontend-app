@@ -6,6 +6,7 @@ import 'package:feverdream_frontend/models/temperature_reading.dart';
 import 'package:feverdream_frontend/pages/add_event_page.dart';
 import 'package:feverdream_frontend/pages/add_manual_temperature_page.dart';
 import 'package:feverdream_frontend/pages/child_profile_page.dart';
+import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -39,6 +40,7 @@ const _rangeOptions = [
 
 class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
   bool _loading = true;
+  bool _refreshing = false;
   String? _error;
   int _selectedRangeHours = 24;
 
@@ -192,12 +194,26 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     _computeStats();
   }
 
-  void _openAddEvent() {
-    Navigator.of(context).push(
+  Future<void> _refresh() async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
+    try {
+      await Future.wait([_fetchReadings(), _fetchEvents()]);
+      _computeStats();
+    } catch (e) {
+      debugPrint("ChildSensorDetailPage: refresh error $e");
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
+  }
+
+  Future<void> _openAddEvent() async {
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => AddEventPage(childId: widget.childId),
       ),
     );
+    _refresh();
   }
 
   Future<void> _openAddManualTemperature() async {
@@ -207,9 +223,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
             AddManualTemperaturePage(childId: widget.childId),
       ),
     );
-    if (added == true) {
-      _loadAll();
-    }
+    if (added == true) _refresh();
   }
 
   void _openChildProfile() {
@@ -224,10 +238,15 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
 
+    void onNavTapped(int index) {
+      Navigator.of(context).pop();
+      HomeScreen.navigateToTab(index);
+    }
+
     if (_loading) {
       return AppScaffoldWithNav(
         selectedIndex: 0,
-        onDestinationSelected: (_) {},
+        onDestinationSelected: onNavTapped,
         body: const SafeArea(
           child: Center(child: CircularProgressIndicator()),
         ),
@@ -237,7 +256,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     if (_error != null || _child == null) {
       return AppScaffoldWithNav(
         selectedIndex: 0,
-        onDestinationSelected: (_) {},
+        onDestinationSelected: onNavTapped,
         body: SafeArea(
           child: Center(
             child: Column(
@@ -269,7 +288,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
 
     return AppScaffoldWithNav(
       selectedIndex: 0,
-      onDestinationSelected: (_) {},
+      onDestinationSelected: onNavTapped,
       floatingActionButton: FloatingActionButton(
         onPressed: _openAddManualTemperature,
         tooltip: "Record temperature",
@@ -303,12 +322,20 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                   IconButton(
                     icon: const Icon(Icons.refresh),
                     color: c.textPrimary,
-                    onPressed: _loadAll,
+                    onPressed: _refresh,
                   ),
                 ],
               ),
             ),
 
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              height: _refreshing ? 2 : 0,
+              child: LinearProgressIndicator(
+                backgroundColor: Colors.transparent,
+                valueColor: AlwaysStoppedAnimation(c.buttonBlue),
+              ),
+            ),
             const SizedBox(height: 8),
             Expanded(
               child: ListView(

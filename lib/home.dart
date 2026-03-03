@@ -41,18 +41,26 @@ class _HomeScreenState extends State<HomeScreen> {
     _onNavTapped(index);
   }
 
+  Widget _tab(int index, Widget child) {
+    final visible = _selectedIndex == index;
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 100),
+      opacity: visible ? 1.0 : 0.0,
+      child: IgnorePointer(ignoring: !visible, child: child),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppScaffoldWithNav(
       selectedIndex: _selectedIndex,
       onDestinationSelected: _onNavTapped,
-      body: IndexedStack(
-        index: _selectedIndex,
+      body: Stack(
         children: [
-          const FeverMonitorPage(),
-          const HelpGuidancePage(),
-          const ChatbotPage(),
-          ParentProfilePage(key: ValueKey(_profileRefreshKey)),
+          _tab(0, const FeverMonitorPage()),
+          _tab(1, const HelpGuidancePage()),
+          _tab(2, const ChatbotPage()),
+          _tab(3, ParentProfilePage(key: ValueKey(_profileRefreshKey))),
         ],
       ),
     );

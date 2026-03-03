@@ -32,6 +32,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
   int? _parentId;
 
   List<ChildSummary> _children = [];
+  bool _refreshing = false;
 
   @override
   void initState() {
@@ -86,13 +87,27 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
     await _fetchAllChildren();
   }
 
-  Future<void> _fetchAllChildren() async {
+  Future<void> _refresh() async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
+    try {
+      await _fetchAllChildren(quiet: true);
+    } catch (e) {
+      debugPrint("FeverMonitorPage: refresh error $e");
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
+  }
+
+  Future<void> _fetchAllChildren({bool quiet = false}) async {
     if (_parentId == null) return;
 
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    if (!quiet) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
 
     try {
       // 1) Get children for parent
@@ -182,13 +197,15 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
 
       setState(() {
         _children = enriched;
-        _loading = false;
+        if (!quiet) _loading = false;
       });
     } catch (e) {
-      setState(() {
-        _error = e.toString();
-        _loading = false;
-      });
+      if (!quiet) {
+        setState(() {
+          _error = e.toString();
+          _loading = false;
+        });
+      }
     }
   }
 
@@ -339,7 +356,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                 IconButton(
                   icon: const Icon(Icons.refresh),
                   color: c.textPrimary,
-                  onPressed: _fetchAllChildren,
+                  onPressed: _refresh,
                 ),
                 const SizedBox(width: 4),
                 IconButton(
@@ -357,40 +374,56 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
             ),
           ),
 
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            height: _refreshing ? 2 : 0,
+            child: LinearProgressIndicator(
+              backgroundColor: Colors.transparent,
+              valueColor: AlwaysStoppedAnimation(c.buttonBlue),
+            ),
+          ),
           const SizedBox(height: 8),
           Expanded(
-            child: _children.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.sensors_off,
-                              size: 64, color: c.textSecondary),
-                          const SizedBox(height: 16),
-                          Text(
-                            "No sensors added",
-                            style: TextStyle(
-                              color: c.textPrimary,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              color: c.buttonPink,
+              backgroundColor: c.cardBackground,
+              child: _children.isEmpty
+                ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.sensors_off,
+                                size: 64, color: c.textSecondary),
+                            const SizedBox(height: 16),
+                            Text(
+                              "No sensors added",
+                              style: TextStyle(
+                                color: c.textPrimary,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            "Add a child to your profile and connect a sensor to start monitoring.",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: c.textSecondary,
-                              fontSize: 14,
+                            const SizedBox(height: 8),
+                            Text(
+                              "Add a child to your profile and connect a sensor to start monitoring.",
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: c.textSecondary,
+                                fontSize: 14,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                   )
                 : ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     itemCount: _children.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -415,8 +448,8 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                       return GestureDetector(
                         onTap: summary.primarySensorId == null
                             ? null
-                            : () {
-                                Navigator.of(context).push(
+                            : () async {
+                                await Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => ChildSensorDetailPage(
                                       childId: summary.child.id,
@@ -424,6 +457,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                                     ),
                                   ),
                                 );
+                                _refresh();
                               },
                         child: PatientCard(
                           name: summary.child.name,
@@ -437,6 +471,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                       );
                     },
                   ),
+            ),
           ),
         ],
       ),

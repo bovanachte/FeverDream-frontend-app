@@ -44,11 +44,27 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
   int? _parentId;
   List<Child> _children = [];
+  bool _refreshing = false;
 
   @override
   void initState() {
     super.initState();
     _loadAll();
+  }
+
+  Future<void> _refresh() async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
+    try {
+      final ok = await _fetchParentProfile(quiet: true);
+      if (ok && _parentId != null) {
+        await _fetchChildren(_parentId!);
+      }
+    } catch (e) {
+      debugPrint("ParentProfilePage: refresh error $e");
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
   }
 
   Future<void> _loadAll() async {
@@ -77,7 +93,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     }
   }
 
-  Future<bool> _fetchParentProfile() async {
+  Future<bool> _fetchParentProfile({bool quiet = false}) async {
     debugPrint("ParentProfilePage: _fetchParentProfile start");
     final user = FirebaseAuth.instance.currentUser;
     debugPrint("ParentProfilePage: currentUser = $user");
@@ -103,10 +119,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
       if (response.statusCode == 200) {
         final dynamic raw = jsonDecode(response.body);
         if (raw is! Map<String, dynamic>) {
-          setState(() {
-            _error = "Unexpected response format";
-            _loading = false;
-          });
+          if (!quiet) setState(() { _error = "Unexpected response format"; _loading = false; });
           return false;
         }
 
@@ -140,34 +153,20 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
           debugPrint(
               "ParentProfilePage: Profile not found (404) for existing user, signing out");
           await FirebaseAuth.instance.signOut();
-          setState(() {
-            _error = "Profile not found. Signing out...";
-            _loading = false;
-          });
+          if (!quiet) setState(() { _error = "Profile not found. Signing out..."; _loading = false; });
         } else {
           debugPrint(
               "ParentProfilePage: Profile not found (404) but user is brand new, showing error");
-          setState(() {
-            _error =
-                "Profile not yet created. Please complete your profile.";
-            _loading = false;
-          });
+          if (!quiet) setState(() { _error = "Profile not yet created. Please complete your profile."; _loading = false; });
         }
         return false;
       } else {
-        setState(() {
-          _error =
-              "Error ${response.statusCode}: ${response.reasonPhrase ?? 'Unknown error'}";
-          _loading = false;
-        });
+        if (!quiet) setState(() { _error = "Error ${response.statusCode}: ${response.reasonPhrase ?? 'Unknown error'}"; _loading = false; });
         return false;
       }
     } catch (e, st) {
       debugPrint("ParentProfilePage: exception: $e\n$st");
-      setState(() {
-        _error = "Could not load profile: $e";
-        _loading = false;
-      });
+      if (!quiet) setState(() { _error = "Could not load profile: $e"; _loading = false; });
       return false;
     }
   }
@@ -454,6 +453,14 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
               ],
             ),
           ),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            height: _refreshing ? 2 : 0,
+            child: LinearProgressIndicator(
+              backgroundColor: Colors.transparent,
+              valueColor: AlwaysStoppedAnimation(c.buttonBlue),
+            ),
+          ),
           const SizedBox(height: 8),
           Expanded(
             child: ListView(
@@ -578,15 +585,15 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                       if (_children.isEmpty)
                         Expanded(
                           child: GestureDetector(
-                            onTap: () {
+                            onTap: () async {
                               final userId = FirebaseAuth.instance.currentUser?.uid;
                               if (userId == null) return;
-                              Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => AddChildProfileScreen(userId: userId),
- ),
-    
+                              await Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => AddChildProfileScreen(userId: userId),
+                                ),
                               );
+                              _refresh();
                             },
                             child: const AddChildCard(),
                           ),
@@ -616,8 +623,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
                           return Expanded(
                             child: GestureDetector(
-                              onTap: () {
-                                Navigator.of(context).push(
+                              onTap: () async {
+                                await Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) =>
                                         ChildProfilePage(
@@ -625,6 +632,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                                     ),
                                   ),
                                 );
+                                _refresh();
                               },
                               child: ChildCardSmall(
                                 name: name,
@@ -636,15 +644,15 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: GestureDetector(
-                            onTap: () {
+                            onTap: () async {
                               final userId = FirebaseAuth.instance.currentUser?.uid;
                               if (userId == null) return;
-                              Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => AddChildProfileScreen(userId: userId),
- ),
-    
+                              await Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => AddChildProfileScreen(userId: userId),
+                                ),
                               );
+                              _refresh();
                             },
                             child: const AddChildCard(),
                           ),
