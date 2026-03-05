@@ -1,9 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:feverdream_frontend/config/api_config.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Top-level handler — required by FCM for background messages.
@@ -60,15 +63,26 @@ class NotificationService {
       onDidReceiveNotificationResponse: _onNotificationTap,
     );
 
-    // Get and store FCM token
-    // TODO: store token in back-end
+    // Get and store FCM token, then register it with the backend
     await _saveToken();
 
-    // Listen for token refresh
+    // Listen for token refresh — re-save and re-register with backend
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('fcm_token', newToken);
       debugPrint('FCM token refreshed: $newToken');
+
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null) return;
+      try {
+        await http.put(
+          Uri.parse('$kBackendBaseUrl/parents/$uid/fcm-token'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'fcm_token': newToken}),
+        );
+      } catch (e) {
+        debugPrint('Failed to update FCM token with backend: $e');
+      }
     });
 
     // Foreground messages
@@ -86,26 +100,41 @@ class NotificationService {
 
   static Future<void> _saveToken() async {
     // On iOS, we must wait for the APNS token to be generated first
-    if (Platform.isIOS) { // Or use Platform.isIOS from 'dart:io'
+    if (Platform.isIOS) {
       String? apnsToken = await FirebaseMessaging.instance.getAPNSToken();
-      
+
       // If the token is null, wait a moment and try again
       if (apnsToken == null) {
         debugPrint('APNS token is null. Waiting for APNS token...');
         await Future.delayed(const Duration(seconds: 3));
         apnsToken = await FirebaseMessaging.instance.getAPNSToken();
       }
-      
+
       if (apnsToken == null) {
         debugPrint('APNS token is still null. Push notifications may not work on this device.');
-        return; 
+        return;
       }
     }
     final token = await FirebaseMessaging.instance.getToken();
-    if (token != null) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('fcm_token', token);
-      debugPrint('FCM token stored: $token');
+    if (token == null) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('fcm_token', token);
+    debugPrint('FCM token stored: $token');
+
+    // Register token with backend so the server can send alerts to this device
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    try {
+      await http.put(
+        Uri.parse('$kBackendBaseUrl/parents/$uid/fcm-token'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'fcm_token': token}),
+      );
+      debugPrint('FCM token registered with backend');
+    } catch (e) {
+      debugPrint('Failed to register FCM token with backend: $e');
     }
   }
 

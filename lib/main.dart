@@ -5,6 +5,7 @@ import 'package:feverdream_frontend/firebase_options.dart';
 import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/pages/login.dart';
 import 'package:feverdream_frontend/pages/onboarding_page.dart';
+import 'package:feverdream_frontend/services/notification_service.dart';
 import 'package:feverdream_frontend/theme/app_theme.dart';
 import 'package:feverdream_frontend/theme/font_size_notifier.dart';
 import 'package:feverdream_frontend/theme/theme_notifier.dart';
@@ -32,8 +33,14 @@ Future<void> main() async {
   runApp(const MyApp());
 }
 
-/// Checks whether the parent profile has at least one child.
-/// Returns false if the profile doesn't exist or has no children.
+/// Initializes push notifications and checks whether the parent profile
+/// has at least one child. Returns false if the profile doesn't exist or
+/// has no children.
+Future<bool> _initAndCheckChildren(String userId) async {
+  await NotificationService.initialize();
+  return _hasChildren(userId);
+}
+
 Future<bool> _hasChildren(String userId) async {
   try {
     final profileRes = await http.get(
@@ -103,7 +110,7 @@ class MyApp extends StatelessWidget {
                   }
                   final user = snapshot.data!;
                   return FutureBuilder<bool>(
-                    future: _hasChildren(user.uid),
+                    future: _initAndCheckChildren(user.uid),
                     builder: (context, onboardingSnapshot) {
                       if (onboardingSnapshot.connectionState ==
                           ConnectionState.waiting) {
