@@ -37,6 +37,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   String? _name;
   String? _email;
   String? _phone;
+  String? _emergencyContact;
   String? _aboutMe;
 
   bool _loading = true;
@@ -56,9 +57,13 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     if (_refreshing) return;
     setState(() => _refreshing = true);
     try {
+      final user = FirebaseAuth.instance.currentUser;
       final ok = await _fetchParentProfile(quiet: true);
       if (ok && _parentId != null) {
         await _fetchChildren(_parentId!);
+      }
+      if (ok && user != null) {
+        await _fetchSettings(user.uid);
       }
     } catch (e) {
       debugPrint("ParentProfilePage: refresh error $e");
@@ -75,9 +80,13 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     });
 
     try {
+      final user = FirebaseAuth.instance.currentUser;
       final parentLoaded = await _fetchParentProfile();
       if (parentLoaded && _parentId != null) {
         await _fetchChildren(_parentId!);
+      }
+      if (parentLoaded && user != null) {
+        await _fetchSettings(user.uid);
       }
       if (mounted) {
         setState(() => _loading = false);
@@ -129,18 +138,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
           _name = profile.name.isEmpty ? null : profile.name;
           _email = profile.userEmail.isEmpty ? null : profile.userEmail;
           _phone = profile.phone;
-
-          preferredLanguage = profile.preferredLanguage;
-          temperatureUnit = profile.temperatureUnit;
-          summaryEmails = profile.summaryEmails;
-          pushNotif = profile.pushNotifications;
-
-          SharedPreferences.getInstance().then((prefs) {
-            prefs.setBool('push_notifications', pushNotif);
-          });
-
-          emailNotif = profile.emailNotifications;
-          quietHours = profile.quietHours;
+          _emergencyContact = profile.emergencyContact;
           _aboutMe = profile.aboutMe;
         });
         return true;
@@ -171,6 +169,28 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     }
   }
 
+  Future<void> _fetchSettings(String userId) async {
+    final uri = Uri.parse("$kBackendBaseUrl/parents/settings/$userId");
+    try {
+      final response = await http.get(uri);
+      if (response.statusCode == 200 && mounted) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        setState(() {
+          preferredLanguage = data['preferred_language'] as String? ?? preferredLanguage;
+          temperatureUnit = data['temperature_unit'] as String? ?? temperatureUnit;
+          summaryEmails = data['summary_emails'] as bool? ?? summaryEmails;
+          pushNotif = data['push_notifications'] as bool? ?? pushNotif;
+          emailNotif = data['email_notifications'] as bool? ?? emailNotif;
+          quietHours = data['quiet_hours'] as String? ?? quietHours;
+        });
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('push_notifications', pushNotif);
+      }
+    } catch (e) {
+      debugPrint("ParentProfilePage: _fetchSettings exception: $e");
+    }
+  }
+
   Future<void> _fetchChildren(int parentId) async {
     final uri = Uri.parse("$kBackendBaseUrl/children/parents/$parentId/children");
     debugPrint("ParentProfilePage: GET children $uri");
@@ -196,6 +216,34 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
       }
     } catch (e, st) {
       debugPrint("ParentProfilePage: _fetchChildren exception: $e\n$st");
+    }
+  }
+
+  Future<void> _updateSetting(String key, dynamic value) async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+      final uri = Uri.parse("$kBackendBaseUrl/parents/settings/${user.uid}");
+      final response = await http.patch(
+        uri,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({key: value}),
+      );
+      if (response.statusCode != 200 && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Failed to save setting (${response.statusCode})"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint("ParentProfilePage: _updateSetting exception: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error saving: $e"), backgroundColor: Colors.red),
+        );
+      }
     }
   }
 
@@ -286,7 +334,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
     if (selected != null && selected != preferredLanguage) {
       setState(() => preferredLanguage = selected);
-      await _updatePreference("preferred_language", selected);
+      await _updateSetting("preferred_language", selected);
     }
   }
 
@@ -313,7 +361,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
     if (selected != null && selected != temperatureUnit) {
       setState(() => temperatureUnit = selected);
-      await _updatePreference("temperature_unit", selected);
+      await _updateSetting("temperature_unit", selected);
     }
   }
 
@@ -359,7 +407,50 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
     if (newQuietHours != quietHours) {
       setState(() => quietHours = newQuietHours);
-      await _updatePreference("quiet_hours", newQuietHours);
+      await _updateSetting("quiet_hours", newQuietHours);
+    }
+  }
+
+  Future<void> _showEmergencyContactDialog() async {
+    final c = AppColors.of(context);
+    final controller = TextEditingController(text: _emergencyContact ?? "");
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: c.dialogBackground,
+        title: Text("Emergency Contact", style: TextStyle(color: c.textPrimary)),
+        content: TextField(
+          controller: controller,
+          style: TextStyle(color: c.textPrimary),
+          decoration: InputDecoration(
+            hintText: "Full name",
+            hintStyle: TextStyle(color: c.textTertiary),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: c.textTertiary),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: c.buttonBlue),
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text("Cancel", style: TextStyle(color: c.textSecondary)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+            child: Text("Save", style: TextStyle(color: c.buttonBlue)),
+          ),
+        ],
+      ),
+    );
+
+    if (result != null && result != _emergencyContact) {
+      setState(() => _emergencyContact = result.isEmpty ? null : result);
+      await _updatePreference("emergency_contact", result.isEmpty ? null : result);
     }
   }
 
@@ -683,10 +774,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                       const SizedBox(height: 8),
                       LabeledField(
                         label: "Emergency Contact",
-                        trailingText: "Contact Name",
-                        onTap: () {
-                          // TODO: choose contact
-                        },
+                        trailingText: _emergencyContact ?? "Not set",
+                        onTap: _showEmergencyContactDialog,
                       ),
                       const SizedBox(height: 8),
                       ToggleRow(
@@ -694,10 +783,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         value: summaryEmails,
                         onChanged: (v) async {
                           setState(() => summaryEmails = v);
-                          await _updatePreference(
-                            "summary_emails",
-                            v,
-                          );
+                          await _updateSetting("summary_emails", v);
                         },
                       ),
                     ],
@@ -716,13 +802,9 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         value: pushNotif,
                         onChanged: (v) async {
                           setState(() => pushNotif = v);
-                          final prefs =
-                              await SharedPreferences
-                                  .getInstance();
-                          await prefs.setBool(
-                              'push_notifications', v);
-                          await _updatePreference(
-                              "push_notifications", v);
+                          final prefs = await SharedPreferences.getInstance();
+                          await prefs.setBool('push_notifications', v);
+                          await _updateSetting("push_notifications", v);
                         },
                       ),
                       const SizedBox(height: 4),
@@ -731,8 +813,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         value: emailNotif,
                         onChanged: (v) async {
                           setState(() => emailNotif = v);
-                          await _updatePreference(
-                              "email_notifications", v);
+                          await _updateSetting("email_notifications", v);
                         },
                       ),
                       const SizedBox(height: 8),
