@@ -48,10 +48,25 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
 
   List<TemperatureReading> get _visibleReadings {
     if (_allReadings.isEmpty) return [];
-    final cutoff = DateTime.now().subtract(
-      Duration(hours: _selectedRangeHours),
-    );
+    final cutoff = DateTime.now().subtract(Duration(hours: _selectedRangeHours));
     return _allReadings.where((r) => r.recordedAt.isAfter(cutoff)).toList();
+  }
+
+  List<ChildEvent> get _visibleEvents {
+    if (_events.isEmpty) return [];
+    final cutoff = DateTime.now().subtract(Duration(hours: _selectedRangeHours));
+    return [..._events.where((e) => e.occurredAt.isAfter(cutoff))]
+      ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+  }
+
+  String get _rangeLabel {
+    switch (_selectedRangeHours) {
+      case 1:   return "last hour";
+      case 6:   return "last 6h";
+      case 24:  return "last 24h";
+      case 72:  return "last 3 days";
+      default:  return "last week";
+    }
   }
 
   double? _currentTemp;
@@ -279,9 +294,6 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     final maxStr = _max != null ? "${_max!.toStringAsFixed(1)}°C" : "--";
     final minStr = _min != null ? "${_min!.toStringAsFixed(1)}°C" : "--";
 
-    final recentEvents = [..._events]
-      ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
-
     return AppScaffoldWithNav(
       selectedIndex: 0,
       onDestinationSelected: onNavTapped,
@@ -471,7 +483,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                   const SizedBox(height: 8),
                   // Recent events list
                   Text(
-                    "Recent events",
+                    "Events · $_rangeLabel",
                     style: TextStyle(
                       color: c.textPrimary,
                       fontSize: 16,
@@ -479,19 +491,16 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  if (recentEvents.isEmpty)
+                  if (_visibleEvents.isEmpty)
                     Text(
-                      "No events recorded yet.",
+                      "No events in this time window.",
                       style: TextStyle(
                         color: c.textSecondary,
                         fontSize: 13,
                       ),
                     )
                   else
-                    ...recentEvents
-                        .take(5)
-                        .map((e) => EventRow(event: e))
-                        .toList(),
+                    ..._visibleEvents.map((e) => EventRow(event: e)),
 
                   const SizedBox(height: 24),
 
