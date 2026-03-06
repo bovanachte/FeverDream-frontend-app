@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import "package:feverdream_frontend/pages/child_sensor_detail.dart";
@@ -13,6 +14,7 @@ import 'package:feverdream_frontend/models/parent_profile.dart';
 import 'package:feverdream_frontend/models/sensor.dart';
 import 'package:feverdream_frontend/models/temperature_reading.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:http/http.dart' as http;
 
 /// ----------------------------------------------
@@ -33,15 +35,21 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
 
   List<ChildSummary> _children = [];
   bool _refreshing = false;
+  StreamSubscription<RemoteMessage>? _fcmSubscription;
 
   @override
   void initState() {
     super.initState();
     _loadParentAndChildren();
-    // Show alert dialog after the first frame is rendered
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _showFeverAlert();
+    _fcmSubscription = FirebaseMessaging.onMessage.listen((message) {
+      if (mounted) _showFeverAlert(message);
     });
+  }
+
+  @override
+  void dispose() {
+    _fcmSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadParentAndChildren() async {
@@ -209,8 +217,10 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
     }
   }
 
-  void _showFeverAlert() {
-    // For now always show the demo alert; later you can make this conditional.
+  void _showFeverAlert(RemoteMessage message) {
+    final title = message.notification?.title ?? message.data['child_name'] ?? 'Alert';
+    final body = message.notification?.body ?? 'Check on your child';
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -230,12 +240,14 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      "Fever Alert",
-                      style: TextStyle(
-                        color: c.textPrimary,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          color: c.textPrimary,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     IconButton(
@@ -247,16 +259,14 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                // Alert message
                 Text(
-                  "A child's fever is rising too fast",
+                  body,
                   style: TextStyle(
                     color: c.textPrimary,
                     fontSize: 16,
                   ),
                 ),
                 const SizedBox(height: 32),
-                // Noted button
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
