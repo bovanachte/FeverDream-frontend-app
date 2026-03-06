@@ -424,20 +424,20 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: c.buttonBlue),
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: c.buttonPink,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(24),
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                           onPressed: _openChildProfile,
-                          icon: Icon(Icons.person, color: c.buttonBlue, size: 18),
-                          label: Text(
+                          icon: const Icon(Icons.person, color: Colors.black, size: 18),
+                          label: const Text(
                             "Child profile",
                             style: TextStyle(
-                              color: c.buttonBlue,
+                              color: Colors.black,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
