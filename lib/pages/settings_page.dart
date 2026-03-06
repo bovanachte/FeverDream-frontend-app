@@ -22,16 +22,9 @@ import "package:http/http.dart" as http;
 /// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
 void _openRootHome(BuildContext context, {int index = 0}) {
   HomeScreen.navigateToTab(index);
-  // Replace the entire stack with HomeScreen (no animation, feels like a tab switch)
-  Navigator.of(context).pushAndRemoveUntil(
-    PageRouteBuilder(
-      pageBuilder: (_, __, ___) =>
-          HomeScreen(key: HomeScreen.navigatorKey),
-      transitionDuration: Duration.zero,
-      reverseTransitionDuration: Duration.zero,
-    ),
-    (_) => false,
-  );
+  // Pop back to the initial route (StreamBuilder → HomeScreen) rather than
+  // replacing it, so auth state changes (sign out) continue to work.
+  Navigator.of(context).popUntil((route) => route.isFirst);
 }
 
 class SettingsPage extends StatefulWidget {

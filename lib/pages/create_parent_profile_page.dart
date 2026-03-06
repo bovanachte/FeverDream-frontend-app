@@ -2,6 +2,7 @@ import "dart:convert";
 
 import "package:feverdream_frontend/config/api_config.dart";
 import "package:feverdream_frontend/models/parent_profile.dart";
+import "package:feverdream_frontend/services/notification_service.dart";
 import "package:feverdream_frontend/pages/onboarding_page.dart";
 import "package:flutter/material.dart";
 import "package:http/http.dart" as http;
@@ -130,6 +131,10 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
       if (!mounted) return;
 
       if (response.statusCode == 201 || response.statusCode == 200) {
+        // Profile now exists — retry FCM token registration which failed
+        // earlier because the profile row didn't exist yet at login time.
+        await NotificationService.uploadFcmToken();
+        if (!mounted) return;
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (_) => OnboardingPage(userId: widget.userId),

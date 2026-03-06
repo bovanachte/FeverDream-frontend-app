@@ -98,6 +98,11 @@ class NotificationService {
     }
   }
 
+  /// Re-sends the FCM token to the backend. Call this after a parent profile
+  /// is created for the first time, since the initial registration attempt
+  /// happens before the profile row exists and silently fails.
+  static Future<void> uploadFcmToken() => _saveToken();
+
   static Future<void> _saveToken() async {
     // On iOS, we must wait for the APNS token to be generated first
     if (Platform.isIOS) {
