@@ -25,7 +25,7 @@ class ChildEvent {
         id: json['id'] as int,
         childId: json['child_id'] as int,
         type: json['type'] as String,
-        occurredAt: DateTime.parse(json['occurred_at'] as String),
+        occurredAt: DateTime.parse(json['occurred_at'] as String).toLocal(),
         description: json['description'] as String?,
         temperature: (json['temperature'] as num?)?.toDouble(),
         medicationName: json['medication_name'] as String?,
