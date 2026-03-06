@@ -22,6 +22,6 @@ class TemperatureReading {
         sensorId: json['sensor_id'] as int?,
         value: (json['value'] as num).toDouble(),
         status: json['status'] as String?,
-        recordedAt: DateTime.parse(json['recorded_at'] as String),
+        recordedAt: DateTime.parse(json['recorded_at'] as String).toLocal(),
       );
 }
