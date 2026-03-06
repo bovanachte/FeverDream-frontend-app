@@ -1,6 +1,7 @@
 import "dart:convert";
 
 import "package:feverdream_frontend/theme/app_colors.dart";
+import "package:shared_preferences/shared_preferences.dart";
 import "package:feverdream_frontend/theme/font_size_notifier.dart";
 import "package:feverdream_frontend/theme/theme_notifier.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
@@ -735,41 +736,6 @@ class _SettingsPageState extends State<SettingsPage> {
                               "font_size", // if you want to persist this too
                             );
                           },
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  SettingsSection(
-                    title: "AI & privacy",
-                    child: Column(
-                      children: [
-                        ToggleRow(
-                          label: "Use AI for pattern detection",
-                          value: useAiDetection,
-                          onChanged: (v) {
-                            setState(() => useAiDetection = v);
-                            _patchSetting({"use_ai_detection": v});
-                          },
-                        ),
-                        const SizedBox(height: 4),
-                        ToggleRow(
-                          label: "Use my data anonymously",
-                          value: useDataAnonymously,
-                          onChanged: (v) {
-                            setState(() => useDataAnonymously = v);
-                            _patchSetting({"use_data_anonymously": v});
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          "Your data helps improve the app, but your personal info is never shared.",
-                          style: TextStyle(
-                            color: c.textTertiary,
-                            fontSize: 11,
-                          ),
                         ),
                       ],
                     ),
