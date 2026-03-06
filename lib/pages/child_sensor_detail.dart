@@ -9,11 +9,12 @@ import 'package:feverdream_frontend/pages/child_profile_page.dart';
 import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
-import 'package:fl_chart/fl_chart.dart';
+import 'package:feverdream_frontend/widgets/event_row.dart';
+import 'package:feverdream_frontend/widgets/stat_column.dart';
+import 'package:feverdream_frontend/widgets/temperature_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:feverdream_frontend/config/api_config.dart';
 import 'package:http/http.dart' as http;
-import 'package:intl/intl.dart';
 
 /// Child sensor detail page: one child, one sensor timeline.
 class ChildSensorDetailPage extends StatefulWidget {
@@ -30,13 +31,6 @@ class ChildSensorDetailPage extends StatefulWidget {
   State<ChildSensorDetailPage> createState() => _ChildSensorDetailPageState();
 }
 
-const _rangeOptions = [
-  (label: '1 h', hours: 1),
-  (label: '6 h', hours: 6),
-  (label: '24 h', hours: 24),
-  (label: '3 d', hours: 72),
-  (label: '1 week', hours: 168),
-];
 
 class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
   bool _loading = true;
@@ -169,6 +163,8 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     // Current temp is always the latest reading across all data.
     final lastVal = _allReadings.last.value;
 
+    // Compute avg, min, max over the visible window.
+    // Stats stay null if the window contains no readings.
     double? avg, mx, mn;
     if (visible.isNotEmpty) {
       double sum = 0;
@@ -406,9 +402,9 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _buildStatColumn("Min", minStr, c),
-                        _buildStatColumn("Avg", avgStr, c),
-                        _buildStatColumn("Max", maxStr, c),
+                        StatColumn(label: "Min", value: minStr),
+                        StatColumn(label: "Avg", value: avgStr),
+                        StatColumn(label: "Max", value: maxStr),
                       ],
                     ),
                   ),
@@ -416,7 +412,11 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                   const SizedBox(height: 16),
 
                   // Temperature chart
-                  _buildTemperatureChart(c),
+                  TemperatureChart(
+                    readings: _visibleReadings,
+                    selectedRangeHours: _selectedRangeHours,
+                    onRangeChanged: _changeRange,
+                  ),
 
                   const SizedBox(height: 16),
 
@@ -490,7 +490,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                   else
                     ...recentEvents
                         .take(5)
-                        .map((e) => _buildEventRow(e, c))
+                        .map((e) => EventRow(event: e))
                         .toList(),
 
                   const SizedBox(height: 24),
@@ -505,318 +505,4 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     );
   }
 
-  Widget _buildTemperatureChart(AppColors c) {
-    final visible = _visibleReadings;
-    final hasData = visible.isNotEmpty;
-
-    // Compute chart values — fall back to a neutral range when there's no data
-    // so the LineChart widget stays in the tree and can animate.
-    final first = hasData ? visible.first.recordedAt : DateTime.now();
-    final spots = hasData
-        ? visible.map((r) {
-            final hours =
-                r.recordedAt.difference(first).inMinutes / 60.0;
-            return FlSpot(hours, r.value);
-          }).toList()
-        : <FlSpot>[];
-    final maxHours = hasData ? spots.last.x : 1.0;
-    final temps = hasData ? visible.map((r) => r.value) : <double>[];
-    final minY = hasData
-        ? (temps.reduce((a, b) => a < b ? a : b) - 0.5).floorToDouble()
-        : 35.0;
-    final maxY = hasData
-        ? (temps.reduce((a, b) => a > b ? a : b) + 0.5).ceilToDouble()
-        : 42.0;
-    final xInterval = maxHours > 12 ? 6.0 : maxHours > 4 ? 2.0 : 1.0;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 16, 16, 8),
-      decoration: BoxDecoration(
-        color: c.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Range selector
-          Row(
-            children: _rangeOptions.map((opt) {
-              final selected = opt.hours == _selectedRangeHours;
-              return GestureDetector(
-                onTap: () => _changeRange(opt.hours),
-                child: Container(
-                  margin: const EdgeInsets.only(right: 6),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: selected ? c.buttonBlue : Colors.transparent,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    opt.label,
-                    style: TextStyle(
-                      color: selected ? Colors.black : c.textSecondary,
-                      fontSize: 12,
-                      fontWeight:
-                          selected ? FontWeight.w600 : FontWeight.normal,
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 12),
-          // Always keep LineChart in the tree so its animation plays.
-          // Overlay a "no data" label when the visible window is empty.
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              SizedBox(
-                height: 180,
-                child: LineChart(
-                  duration: const Duration(milliseconds: 400),
-                  curve: Curves.easeInOut,
-                  LineChartData(
-                    minX: 0,
-                    maxX: maxHours > 0 ? maxHours : 1,
-                    minY: minY,
-                    maxY: maxY,
-                    lineBarsData: [
-                      LineChartBarData(
-                        spots: spots,
-                        isCurved: true,
-                        curveSmoothness: 0.3,
-                        color: c.buttonBlue,
-                        barWidth: 2,
-                        dotData: FlDotData(show: spots.length <= 30),
-                        belowBarData: BarAreaData(
-                          show: true,
-                          color: c.buttonBlue.withValues(alpha: 0.08),
-                        ),
-                      ),
-                    ],
-                    extraLinesData: ExtraLinesData(
-                      horizontalLines: [
-                        HorizontalLine(
-                          y: 37.5,
-                          color: Colors.orange,
-                          strokeWidth: 1,
-                          dashArray: [4, 4],
-                          label: HorizontalLineLabel(
-                            show: true,
-                            labelResolver: (_) => "37.5°",
-                            style: const TextStyle(
-                              color: Colors.orange,
-                              fontSize: 9,
-                            ),
-                            alignment: Alignment.topRight,
-                          ),
-                        ),
-                        HorizontalLine(
-                          y: 38.5,
-                          color: Colors.redAccent,
-                          strokeWidth: 1,
-                          dashArray: [4, 4],
-                          label: HorizontalLineLabel(
-                            show: true,
-                            labelResolver: (_) => "38.5°",
-                            style: const TextStyle(
-                              color: Colors.redAccent,
-                              fontSize: 9,
-                            ),
-                            alignment: Alignment.topRight,
-                          ),
-                        ),
-                      ],
-                    ),
-                    gridData: FlGridData(
-                      show: true,
-                      drawVerticalLine: false,
-                      horizontalInterval: 1,
-                      getDrawingHorizontalLine: (_) => FlLine(
-                        color: c.textTertiary.withValues(alpha: 0.15),
-                        strokeWidth: 1,
-                      ),
-                    ),
-                    borderData: FlBorderData(show: false),
-                    titlesData: FlTitlesData(
-                      topTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      rightTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      leftTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 36,
-                          interval: 1,
-                          getTitlesWidget: (value, meta) {
-                            if (value == meta.max || value == meta.min) {
-                              return const SizedBox.shrink();
-                            }
-                            return Text(
-                              value.toStringAsFixed(0),
-                              style: TextStyle(
-                                color: c.textTertiary,
-                                fontSize: 10,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: hasData,
-                          reservedSize: 22,
-                          interval: xInterval,
-                          getTitlesWidget: (value, meta) {
-                            final dt = first.add(
-                              Duration(minutes: (value * 60).round()),
-                            );
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Text(
-                                DateFormat('HH:mm').format(dt),
-                                style: TextStyle(
-                                  color: c.textTertiary,
-                                  fontSize: 9,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              if (!hasData)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: c.cardBackground,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    "No data for this period",
-                    style: TextStyle(color: c.textSecondary, fontSize: 13),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatColumn(String label, String value, AppColors c) {
-    return Column(
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: c.textSecondary,
-            fontSize: 12,
-          ),
-        ),
-        const SizedBox(height: 4),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
-          child: Text(
-            value,
-            key: ValueKey(value),
-            style: TextStyle(
-              color: c.textPrimary,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEventRow(ChildEvent e, AppColors c) {
-    final type = e.type;
-    final timeLabel =
-        "${e.occurredAt.hour.toString().padLeft(2, '0')}:${e.occurredAt.minute.toString().padLeft(2, '0')}";
-
-    IconData icon;
-    Color color;
-    String label;
-    String? sublabel;
-
-    if (type == 'medication') {
-      icon = Icons.medication_liquid_outlined;
-      color = c.buttonPink;
-      final parts = [
-        if (e.medicationName != null) e.medicationName!,
-        if (e.medicationDose != null) '${e.medicationDose} mg',
-      ];
-      label = parts.isNotEmpty ? parts.join(' · ') : 'Medication';
-      sublabel = e.description?.isNotEmpty == true ? e.description : null;
-    } else if (type == 'seizure') {
-      icon = Icons.bolt_rounded;
-      color = Colors.redAccent;
-      label = 'Seizure';
-      sublabel = e.description?.isNotEmpty == true ? e.description : null;
-    } else {
-      icon = Icons.sticky_note_2_outlined;
-      color = c.buttonBlue;
-      label = e.description?.isNotEmpty == true ? e.description! : 'Note';
-      sublabel = null;
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-        color: c.cardBackground,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: c.textPrimary,
-                    fontSize: 13,
-                  ),
-                ),
-                if (sublabel != null)
-                  Text(
-                    sublabel,
-                    style: TextStyle(
-                      color: c.textSecondary,
-                      fontSize: 11,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Text(
-            timeLabel,
-            style: TextStyle(
-              color: c.textSecondary,
-              fontSize: 11,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

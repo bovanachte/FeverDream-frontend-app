@@ -166,7 +166,9 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                 previousTemp = readings[readings.length - 2].value;
               }
               final diff = DateTime.now().difference(last.recordedAt);
-              if (diff.inMinutes < 60) {
+              if (diff.inMinutes < 1) {
+                lastUpdated = "Now";
+              } else if (diff.inMinutes < 60) {
                 lastUpdated = "${diff.inMinutes} min ago";
               } else if (diff.inHours < 24) {
                 lastUpdated = "${diff.inHours} h ago";

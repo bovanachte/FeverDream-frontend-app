@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
+import "package:feverdream_frontend/widgets/expandable_tile.dart";
 
 /// ----------------------------------------------
 /// HELP & GUIDANCE PAGE  (via ?-icon op Home)
@@ -15,21 +16,6 @@ class HelpGuidancePage extends StatefulWidget {
 }
 
 class _HelpGuidancePageState extends State<HelpGuidancePage> {
-  int? _expandedTileIndex;
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  _contactSupport() {
-    
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,8 +66,7 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
             ),
             const SizedBox(height: 16),
 
-            _buildExpandableTile(
-              index: 0,
+            ExpandableTile(
               icon: Icons.warning_amber_rounded,
               iconColor: Colors.orangeAccent,
               title: "Urgent help",
@@ -93,8 +78,7 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
                   "• Unusual drowsiness or confusion",
             ),
             const SizedBox(height: 10),
-            _buildExpandableTile(
-              index: 1,
+            ExpandableTile(
               icon: Icons.show_chart,
               iconColor: Colors.lightBlueAccent,
               title: "How to read the graphs",
@@ -105,8 +89,7 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
                   "Tap on any data point for more details.",
             ),
             const SizedBox(height: 10),
-            _buildExpandableTile(
-              index: 2,
+            ExpandableTile(
               icon: Icons.help_outline,
               iconColor: Colors.pinkAccent,
               title: "About fever & seizures",
@@ -165,66 +148,4 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
       );
   }
 
-  Widget _buildExpandableTile({
-    required int index,
-    required IconData icon,
-    required Color iconColor,
-    required String title,
-    required String content,
-  }) {
-    final c = AppColors.of(context);
-    final isExpanded = _expandedTileIndex == index;
-
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _expandedTileIndex = isExpanded ? null : index;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: c.inputFieldBackground,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, color: iconColor, size: 24),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      color: c.textPrimary,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                Icon(
-                  isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                  color: c.textSecondary,
-                ),
-              ],
-            ),
-            if (isExpanded) ...[
-              const SizedBox(height: 12),
-              Text(
-                content,
-                style: TextStyle(
-                  color: c.textSecondary,
-                  fontSize: 13,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 }

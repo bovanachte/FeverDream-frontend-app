@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:feverdream_frontend/home.dart';
+import 'package:feverdream_frontend/models/event_type.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
 import 'package:feverdream_frontend/widgets/event_type_card.dart';
 import 'package:feverdream_frontend/widgets/medication_bubble.dart';
@@ -25,8 +26,6 @@ class AddEventPage extends StatefulWidget {
   @override
   State<AddEventPage> createState() => _AddEventPageState();
 }
-
-enum EventType { medication, seizure, note }
 
 /// Helper om vanaf subpagina's terug te keren naar het juiste
 /// bottom-nav-item: bouwt gewoon opnieuw een HomeScreen.
