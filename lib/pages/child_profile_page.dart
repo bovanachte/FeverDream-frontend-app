@@ -404,9 +404,24 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                             children: [
                               for (int i = 0; i < child.parents.length; i++) ...[
                                 if (i > 0) const SizedBox(width: 12),
-                                AccountCircle(
-                                  initials: _initials(child.parents[i].name),
-                                  color: _accountColor(i),
+                                PopupMenuButton<void>(
+                                  tooltip: '',
+                                  offset: const Offset(0, 56),
+                                  itemBuilder: (_) => [
+                                    PopupMenuItem<void>(
+                                      enabled: false,
+                                      child: Text(
+                                        child.parents[i].name,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                  child: AccountCircle(
+                                    initials: _initials(child.parents[i].name),
+                                    color: _accountColor(i),
+                                  ),
                                 ),
                               ],
                             ],
