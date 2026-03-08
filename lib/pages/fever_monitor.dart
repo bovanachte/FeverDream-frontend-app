@@ -139,71 +139,74 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
           .map(Child.fromJson)
           .toList();
 
-      // 2) For each child, fetch latest temp + sensors
-      final List<ChildSummary> enriched = [];
-      for (final child in children) {
-        double? latestTemp;
-        double? previousTemp;
-        String lastUpdated = "";
-        int? primarySensorId;
+      // 2) For each child, fetch latest temp + sensors in parallel
+      final List<ChildSummary> enriched = await Future.wait(
+        children.map((child) async {
+          double? latestTemp;
+          double? previousTemp;
+          String lastUpdated = "";
+          int? primarySensorId;
 
-        try {
-          // latest readings
-          final tempUri =
-              Uri.parse("$kBackendBaseUrl/temperature/child/${child.id}");
-          final tempResp = await http.get(tempUri);
-          if (tempResp.statusCode == 200) {
-            final tempsRaw = jsonDecode(tempResp.body);
-            if (tempsRaw is List && tempsRaw.isNotEmpty) {
-              final readings = tempsRaw
-                  .whereType<Map<String, dynamic>>()
-                  .map(TemperatureReading.fromJson)
-                  .toList();
-              readings.sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
-              final last = readings.last;
-              latestTemp = last.value;
-              if (readings.length >= 2) {
-                previousTemp = readings[readings.length - 2].value;
-              }
-              final diff = DateTime.now().difference(last.recordedAt);
-              if (diff.inMinutes < 1) {
-                lastUpdated = "Now";
-              } else if (diff.inMinutes < 60) {
-                lastUpdated = "${diff.inMinutes} min ago";
-              } else if (diff.inHours < 24) {
-                lastUpdated = "${diff.inHours} h ago";
-              } else {
-                lastUpdated = "${diff.inDays} d ago";
+          try {
+            // fire both requests concurrently
+            final results = await Future.wait([
+              http.get(Uri.parse("$kBackendBaseUrl/temperature/child/${child.id}")),
+              http.get(Uri.parse("$kBackendBaseUrl/sensors/child/${child.id}")),
+            ]);
+
+            // parse temperature response
+            final tempResp = results[0];
+            if (tempResp.statusCode == 200) {
+              final tempsRaw = jsonDecode(tempResp.body);
+              if (tempsRaw is List && tempsRaw.isNotEmpty) {
+                final readings = tempsRaw
+                    .whereType<Map<String, dynamic>>()
+                    .map(TemperatureReading.fromJson)
+                    .toList();
+                readings.sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
+                final last = readings.last;
+                latestTemp = last.value;
+                if (readings.length >= 2) {
+                  previousTemp = readings[readings.length - 2].value;
+                }
+                final diff = DateTime.now().difference(last.recordedAt);
+                if (diff.inMinutes < 1) {
+                  lastUpdated = "Now";
+                } else if (diff.inMinutes < 60) {
+                  lastUpdated = "${diff.inMinutes} min ago";
+                } else if (diff.inHours < 24) {
+                  lastUpdated = "${diff.inHours} h ago";
+                } else {
+                  lastUpdated = "${diff.inDays} d ago";
+                }
               }
             }
-          }
 
-          // sensors belonging to this child
-          final sensorsUri =
-              Uri.parse("$kBackendBaseUrl/sensors/child/${child.id}");
-          final sensorsResp = await http.get(sensorsUri);
-          if (sensorsResp.statusCode == 200) {
-            final sensRaw = jsonDecode(sensorsResp.body);
-            if (sensRaw is List && sensRaw.isNotEmpty) {
-              final sensors = sensRaw
-                  .whereType<Map<String, dynamic>>()
-                  .map(Sensor.fromJson)
-                  .toList();
-              primarySensorId = sensors.first.id;
+            // parse sensors response
+            final sensorsResp = results[1];
+            if (sensorsResp.statusCode == 200) {
+              final sensRaw = jsonDecode(sensorsResp.body);
+              if (sensRaw is List && sensRaw.isNotEmpty) {
+                final sensors = sensRaw
+                    .whereType<Map<String, dynamic>>()
+                    .map(Sensor.fromJson)
+                    .toList();
+                primarySensorId = sensors.first.id;
+              }
             }
+          } catch (_) {
+            // ignore per-child errors; child still appears without temp
           }
-        } catch (_) {
-          // ignore per-child errors; child still appears without temp
-        }
 
-        enriched.add(ChildSummary(
-          child: child,
-          latestTemp: latestTemp,
-          previousTemp: previousTemp,
-          lastUpdated: lastUpdated,
-          primarySensorId: primarySensorId,
-        ));
-      }
+          return ChildSummary(
+            child: child,
+            latestTemp: latestTemp,
+            previousTemp: previousTemp,
+            lastUpdated: lastUpdated,
+            primarySensorId: primarySensorId,
+          );
+        }),
+      );
 
       setState(() {
         _children = enriched;
