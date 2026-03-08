@@ -687,17 +687,18 @@ class _SettingsPageState extends State<SettingsPage> {
                       children: [
                         ToggleRow(
                           label: "Dark mode",
-                          value: !themeNotifier.isSystem &&
-                              themeNotifier.isDark,
-                          onChanged: (v) {
-                            setState(() {
-                              if (v) {
-                                themeNotifier.setDark();
-                              } else {
-                                themeNotifier.setLight();
-                              }
-                            });
-                          },
+                          value: themeNotifier.isDark,
+                          onChanged: themeNotifier.isSystem
+                              ? null
+                              : (v) {
+                                  setState(() {
+                                    if (v) {
+                                      themeNotifier.setDark();
+                                    } else {
+                                      themeNotifier.setLight();
+                                    }
+                                  });
+                                },
                         ),
                         const SizedBox(height: 4),
                         ToggleRow(

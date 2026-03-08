@@ -25,6 +25,7 @@ Future<void> main() async {
   );
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await ThemeNotifier.load();
 
   // Don't initialize notifications until after login to avoid interference
   // NotificationService will be initialized after successful authentication
