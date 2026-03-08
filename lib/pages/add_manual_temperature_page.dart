@@ -58,6 +58,16 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
       return;
     }
 
+    if (value < 34.0 || value > 42.5) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Temperature must be between 34.0 °C and 42.5 °C."),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
     if (_saving) return;
     setState(() => _saving = true);
 
