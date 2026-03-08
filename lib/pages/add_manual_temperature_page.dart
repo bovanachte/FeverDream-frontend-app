@@ -10,6 +10,7 @@ import 'package:feverdream_frontend/widgets/rounded_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 
 class AddManualTemperaturePage extends StatefulWidget {
   final int childId;
@@ -28,18 +29,54 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
   MeasurementType _selectedType = MeasurementType.forehead;
 
   final TextEditingController _tempController = TextEditingController();
-  final TextEditingController _timeController =
-      TextEditingController(text: "Now");
   final TextEditingController _noteController = TextEditingController();
+
+  /// null means "now" — resolved at save time.
+  DateTime? _selectedTime;
 
   bool _saving = false;
 
   @override
   void dispose() {
     _tempController.dispose();
-    _timeController.dispose();
     _noteController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickTime() async {
+    final now = DateTime.now();
+    final initial = _selectedTime ?? now;
+
+    final date = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(now.year - 1),
+      lastDate: now,
+    );
+    if (date == null || !mounted) return;
+
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+    );
+    if (time == null || !mounted) return;
+
+    setState(() {
+      _selectedTime = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      );
+    });
+  }
+
+  void _clearTime() => setState(() => _selectedTime = null);
+
+  String get _timeLabel {
+    if (_selectedTime == null) return 'Now';
+    return DateFormat('d MMM yyyy, HH:mm').format(_selectedTime!);
   }
 
   Future<void> _save() async {
@@ -81,7 +118,8 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
     setState(() => _saving = true);
 
     try {
-      final recordedAt = DateTime.now().toUtc().toIso8601String();
+      final recordedAt =
+          (_selectedTime ?? DateTime.now()).toUtc().toIso8601String();
       final body = jsonEncode({
         "child_id": widget.childId,
         "sensor_id": null,
@@ -221,13 +259,44 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
             ),
             const SizedBox(height: 16),
 
-            // Time
+            // Time picker
             Text(
               "Time",
               style: TextStyle(color: c.textSecondary, fontSize: 12),
             ),
             const SizedBox(height: 6),
-            RoundedField(controller: _timeController),
+            GestureDetector(
+              onTap: _pickTime,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: c.cardBackground,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _timeLabel,
+                        style: TextStyle(
+                          color: _selectedTime == null
+                              ? c.textTertiary
+                              : c.textPrimary,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    if (_selectedTime != null)
+                      GestureDetector(
+                        onTap: _clearTime,
+                        child: Icon(Icons.close, size: 18, color: c.textTertiary),
+                      )
+                    else
+                      Icon(Icons.access_time, size: 18, color: c.textTertiary),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
 
             // Note
