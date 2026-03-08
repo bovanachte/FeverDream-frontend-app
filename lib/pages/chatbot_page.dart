@@ -4,6 +4,7 @@ import "package:feverdream_frontend/models/chat_message.dart";
 import "package:feverdream_frontend/widgets/message_bubble.dart";
 import "package:feverdream_frontend/widgets/suggestion_chip.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
+import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "dart:convert";
 import "dart:async";
@@ -98,11 +99,18 @@ class _ChatbotPageState extends State<ChatbotPage> {
     setState(() => _isLoading = true);
 
     try {
+      final userId = FirebaseAuth.instance.currentUser?.uid;
+      if (userId == null) {
+        _addMessage(ChatMessage(text: 'Not signed in. Please log in and try again.', isUser: false));
+        if (mounted) setState(() => _isLoading = false);
+        return;
+      }
+
       final response = await http
           .post(
             Uri.parse("$kBackendBaseUrl/chatbot/message"),
             headers: const {'Content-Type': 'application/json'},
-            body: jsonEncode({'user_id': "qW453iChCZRi54xo3SwG1Nw6UeP2", 'message': text}),
+            body: jsonEncode({'user_id': userId, 'message': text}),
           )
           .timeout(_timeout)
           .catchError((error) {
