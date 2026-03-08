@@ -250,9 +250,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
               runSpacing: 6,
               children: [
                 SuggestionChip(
-                  label: "What does this temperature mean?",
+                  label: "When should I go to the doctor with my child?",
                   onTap: () => _handleSuggestion(
-                    "What does this temperature mean?",
+                    "I suspect my child has a fever. When should I go to the doctor?",
                   ),
                 ),
                 SuggestionChip(
@@ -269,10 +269,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   ),
                 ),
                 SuggestionChip(
-                  label: "Explain this graph",
+                  label: "How can I comfort a child with fever?",
                   color: c.buttonPink,
                   onTap: () =>
-                      _handleSuggestion("Explain this graph"),
+                      _handleSuggestion("How can I comfort a child with a fever?"),
                 ),
               ],
             ),
