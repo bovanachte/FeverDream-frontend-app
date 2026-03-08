@@ -124,22 +124,6 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: () {
-                // TODO: contact support
-              },
-              child: const Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  "Contact support",
-                  style: TextStyle(
-                    color: Colors.pinkAccent,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-            ),
                 ],
               ),
             ),
