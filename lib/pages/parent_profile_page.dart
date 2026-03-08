@@ -3,6 +3,7 @@ import "dart:convert";
 import "package:feverdream_frontend/config/api_config.dart";
 import "package:feverdream_frontend/models/child.dart";
 import "package:feverdream_frontend/models/parent_profile.dart";
+import "package:feverdream_frontend/theme/temperature_unit_notifier.dart";
 import "package:feverdream_frontend/widgets/about_me_box.dart";
 import "package:feverdream_frontend/widgets/add_child_card.dart";
 import "package:feverdream_frontend/widgets/child_card_small.dart";
@@ -361,6 +362,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
     if (selected != null && selected != temperatureUnit) {
       setState(() => temperatureUnit = selected);
+      TemperatureUnitNotifier.instance.setUnit(selected);
       await _updateSetting("temperature_unit", selected);
     }
   }

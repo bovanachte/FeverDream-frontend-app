@@ -1,4 +1,5 @@
 import "package:feverdream_frontend/theme/app_colors.dart";
+import "package:feverdream_frontend/theme/temperature_unit_notifier.dart";
 import "package:flutter/material.dart";
 class PatientCard extends StatelessWidget {
   final String name;
@@ -94,12 +95,15 @@ class PatientCard extends StatelessWidget {
             ],
           ),
           const Spacer(),
-          Text(
-            "${temperature.toStringAsFixed(1)}°C",
-            style: TextStyle(
-              color: c.textPrimary,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
+          ValueListenableBuilder<String>(
+            valueListenable: TemperatureUnitNotifier.instance,
+            builder: (_, _, _) => Text(
+              TemperatureUnitNotifier.instance.format(temperature),
+              style: TextStyle(
+                color: c.textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(width: 12),

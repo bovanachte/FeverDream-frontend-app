@@ -8,6 +8,7 @@ import 'package:feverdream_frontend/pages/onboarding_page.dart';
 import 'package:feverdream_frontend/services/notification_service.dart';
 import 'package:feverdream_frontend/theme/app_theme.dart';
 import 'package:feverdream_frontend/theme/font_size_notifier.dart';
+import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
 import 'package:feverdream_frontend/theme/theme_notifier.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -26,6 +27,7 @@ Future<void> main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await ThemeNotifier.load();
+  await TemperatureUnitNotifier.load();
 
   // Don't initialize notifications until after login to avoid interference
   // NotificationService will be initialized after successful authentication

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/models/sensor.dart';
 import 'package:feverdream_frontend/models/temperature_reading.dart';
+import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
 import 'package:feverdream_frontend/widgets/big_button.dart';
 import 'package:flutter/material.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
@@ -272,15 +273,13 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
     final placement = _sensor!.placement ?? 'Unknown placement';
     final isActive = _sensor!.isActive;
 
+    final unit = TemperatureUnitNotifier.instance;
     final lastValueStr =
-        _lastValue != null ? "${_lastValue!.toStringAsFixed(1)}°C" : "--";
+        _lastValue != null ? unit.format(_lastValue!) : "--";
     final statusStr = _lastStatus ?? (isActive ? "Normal" : "Offline");
-    final avgStr =
-        _avg != null ? "${_avg!.toStringAsFixed(1)}°C" : "--";
-    final maxStr =
-        _max != null ? "${_max!.toStringAsFixed(1)}°C" : "--";
-    final minStr =
-        _min != null ? "${_min!.toStringAsFixed(1)}°C" : "--";
+    final avgStr = _avg != null ? unit.format(_avg!) : "--";
+    final maxStr = _max != null ? unit.format(_max!) : "--";
+    final minStr = _min != null ? unit.format(_min!) : "--";
 
     return AppScaffoldWithNav(
       selectedIndex: 0,

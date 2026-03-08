@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:feverdream_frontend/config/api_config.dart';
 import 'package:feverdream_frontend/models/measurement_type.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
+import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
 import 'package:feverdream_frontend/widgets/event_type_card.dart';
 import 'package:feverdream_frontend/widgets/rounded_field.dart';
@@ -58,15 +59,23 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
       return;
     }
 
-    if (value < 34.0 || value > 42.5) {
+    final unit = TemperatureUnitNotifier.instance;
+    final minVal = unit.isFahrenheit ? 93.2 : 34.0;
+    final maxVal = unit.isFahrenheit ? 108.5 : 42.5;
+    if (value < minVal || value > maxVal) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Temperature must be between 34.0 °C and 42.5 °C."),
+        SnackBar(
+          content: Text(
+            "Temperature must be between ${minVal.toStringAsFixed(1)} and ${maxVal.toStringAsFixed(1)} ${unit.value}.",
+          ),
           backgroundColor: Colors.red,
         ),
       );
       return;
     }
+
+    // Backend always stores in °C
+    final celsiusValue = unit.isFahrenheit ? (value - 32) * 5 / 9 : value;
 
     if (_saving) return;
     setState(() => _saving = true);
@@ -76,7 +85,7 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
       final body = jsonEncode({
         "child_id": widget.childId,
         "sensor_id": null,
-        "value": value,
+        "value": celsiusValue,
         "measurement_type": _selectedType.apiValue,
         "recorded_at": recordedAt,
         "note": _noteController.text.trim().isEmpty
@@ -175,9 +184,12 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
             const SizedBox(height: 20),
 
             // Temperature value
-            Text(
-              "Temperature (°C)",
-              style: TextStyle(color: c.textSecondary, fontSize: 12),
+            ValueListenableBuilder<String>(
+              valueListenable: TemperatureUnitNotifier.instance,
+              builder: (_, unit, _) => Text(
+                "Temperature ($unit)",
+                style: TextStyle(color: c.textSecondary, fontSize: 12),
+              ),
             ),
             const SizedBox(height: 6),
             TextField(
@@ -191,7 +203,9 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: c.cardBackground,
-                hintText: "e.g. 38.5",
+                hintText: TemperatureUnitNotifier.instance.isFahrenheit
+                    ? "e.g. 101.3"
+                    : "e.g. 38.5",
                 hintStyle: TextStyle(color: c.textTertiary),
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

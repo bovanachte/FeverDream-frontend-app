@@ -8,6 +8,7 @@ import 'package:feverdream_frontend/pages/add_manual_temperature_page.dart';
 import 'package:feverdream_frontend/pages/child_profile_page.dart';
 import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
+import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
 import 'package:feverdream_frontend/widgets/event_row.dart';
 import 'package:feverdream_frontend/widgets/stat_column.dart';
@@ -287,12 +288,11 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     }
 
     final name = _child!.name;
-    final lastTempStr = _currentTemp != null
-        ? "${_currentTemp!.toStringAsFixed(1)}°C"
-        : "--";
-    final avgStr = _avg != null ? "${_avg!.toStringAsFixed(1)}°C" : "--";
-    final maxStr = _max != null ? "${_max!.toStringAsFixed(1)}°C" : "--";
-    final minStr = _min != null ? "${_min!.toStringAsFixed(1)}°C" : "--";
+    final unit = TemperatureUnitNotifier.instance;
+    final lastTempStr = _currentTemp != null ? unit.format(_currentTemp!) : "--";
+    final avgStr = _avg != null ? unit.format(_avg!) : "--";
+    final maxStr = _max != null ? unit.format(_max!) : "--";
+    final minStr = _min != null ? unit.format(_min!) : "--";
 
     return AppScaffoldWithNav(
       selectedIndex: 0,

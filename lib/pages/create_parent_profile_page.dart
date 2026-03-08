@@ -2,6 +2,7 @@ import "dart:convert";
 
 import "package:feverdream_frontend/config/api_config.dart";
 import "package:feverdream_frontend/models/parent_profile.dart";
+import "package:feverdream_frontend/theme/temperature_unit_notifier.dart";
 import "package:feverdream_frontend/services/notification_service.dart";
 import "package:feverdream_frontend/pages/onboarding_page.dart";
 import "package:flutter/material.dart";
@@ -449,8 +450,10 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                                     "Temperature Unit",
                                     temperatureUnit,
                                     ["°C", "°F"],
-                                    (value) => setState(
-                                        () => temperatureUnit = value),
+                                    (value) => setState(() {
+                                        temperatureUnit = value;
+                                        TemperatureUnitNotifier.instance.setUnit(value);
+                                      }),
                                   );
                                 },
                               ),
