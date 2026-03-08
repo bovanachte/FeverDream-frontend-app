@@ -469,7 +469,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                                     ),
                                   ),
                                 );
-                                _refresh();
+                                if (mounted) _refresh();
                               },
                         child: PatientCard(
                           name: summary.child.name,
