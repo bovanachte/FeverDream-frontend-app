@@ -128,6 +128,19 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
     }
   }
 
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.length >= 2) {
+      return '${parts.first[0]}${parts[1][0]}'.toUpperCase();
+    }
+    return name.isNotEmpty ? name[0].toUpperCase() : '?';
+  }
+
+  Color _accountColor(int index) {
+    const fallbacks = [Color(0xFFB8D4FF), Color(0xFFFFD6E0), Color(0xFFD4F1C0)];
+    return fallbacks[index % fallbacks.length];
+  }
+
   void _computeStats() {
     final lastWeek = DateTime.now().subtract(const Duration(days: 7));
 
@@ -381,13 +394,23 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
 
                   ChildSection(
                     title: "Linked Accounts",
-                    child: Row(
-                      children: [
-                        AccountCircle(initials: "EJ", color: c.buttonPink),
-                        const SizedBox(width: 12),
-                        AccountCircle(initials: "AJ", color: const Color(0xFFB8D4FF)),
-                      ],
-                    ),
+                    child: child.parents.isEmpty
+                        ? Text(
+                            "No linked accounts",
+                            style: TextStyle(
+                                color: c.textSecondary, fontSize: 13),
+                          )
+                        : Row(
+                            children: [
+                              for (int i = 0; i < child.parents.length; i++) ...[
+                                if (i > 0) const SizedBox(width: 12),
+                                AccountCircle(
+                                  initials: _initials(child.parents[i].name),
+                                  color: _accountColor(i),
+                                ),
+                              ],
+                            ],
+                          ),
                   ),
 
                   const SizedBox(height: 16),
