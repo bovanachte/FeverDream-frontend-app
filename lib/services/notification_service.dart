@@ -47,7 +47,7 @@ class NotificationService {
         ?.createNotificationChannel(_channel);
 
     // Initialize flutter_local_notifications
-    const androidInit = AndroidInitializationSettings('@drawable/ic_notification');
+    const androidInit = AndroidInitializationSettings('@drawable/ic_stat_device_thermostat');
 
     // Initialize iOS settings
     const darwinInit = DarwinInitializationSettings(
@@ -167,7 +167,7 @@ class NotificationService {
           channelDescription: _channel.description,
           importance: Importance.high,
           priority: Priority.high,
-          icon: '@drawable/ic_notification',
+          icon: '@drawable/ic_stat_device_thermostat',
         ),
         iOS: const DarwinNotificationDetails(
           presentAlert: true,

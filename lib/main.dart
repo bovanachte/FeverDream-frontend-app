@@ -100,36 +100,62 @@ class MyApp extends StatelessWidget {
                   child: child!,
                 );
               },
-              home: StreamBuilder<User?>(
-                stream: FirebaseAuth.instance.authStateChanges(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Scaffold(
-                      body: Center(child: CircularProgressIndicator()),
-                    );
-                  }
-                  if (!snapshot.hasData) {
-                    return const LoginPage();
-                  }
-                  final user = snapshot.data!;
-                  return FutureBuilder<bool>(
-                    future: _initAndCheckChildren(user.uid),
-                    builder: (context, onboardingSnapshot) {
-                      if (onboardingSnapshot.connectionState ==
-                          ConnectionState.waiting) {
-                        return const Scaffold(
-                          body: Center(child: CircularProgressIndicator()),
-                        );
-                      }
-                      if (onboardingSnapshot.data == true) {
-                        return HomeScreen(key: HomeScreen.navigatorKey);
-                      }
-                      return OnboardingPage(userId: user.uid);
-                    },
-                  );
-                },
-              ),
+              home: const _AuthGate(),
             );
+          },
+        );
+      },
+    );
+  }
+}
+
+/// Listens to auth state and runs the onboarding check exactly once per
+/// unique user UID. Caching the future prevents re-runs when Firebase
+/// emits multiple auth events for the same signed-in user on startup.
+class _AuthGate extends StatefulWidget {
+  const _AuthGate();
+
+  @override
+  State<_AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<_AuthGate> {
+  String? _checkedUid;
+  Future<bool>? _checkFuture;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (!snapshot.hasData) {
+          // User signed out — clear cache so next login runs a fresh check
+          _checkedUid = null;
+          _checkFuture = null;
+          return const LoginPage();
+        }
+        final user = snapshot.data!;
+        if (_checkedUid != user.uid) {
+          _checkedUid = user.uid;
+          _checkFuture = _initAndCheckChildren(user.uid);
+        }
+        return FutureBuilder<bool>(
+          future: _checkFuture,
+          builder: (context, onboardingSnapshot) {
+            if (onboardingSnapshot.connectionState == ConnectionState.waiting) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
+            if (onboardingSnapshot.data == true) {
+              return HomeScreen(key: HomeScreen.navigatorKey);
+            }
+            return OnboardingPage(userId: user.uid);
           },
         );
       },
