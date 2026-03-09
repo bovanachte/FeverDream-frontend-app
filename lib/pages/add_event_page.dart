@@ -6,6 +6,7 @@ import 'package:feverdream_frontend/widgets/app_scaffold.dart';
 import 'package:feverdream_frontend/widgets/event_type_card.dart';
 import 'package:feverdream_frontend/widgets/medication_bubble.dart';
 import 'package:feverdream_frontend/widgets/rounded_field.dart';
+import 'package:feverdream_frontend/widgets/time_picker_field.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:feverdream_frontend/config/api_config.dart';
@@ -42,16 +43,16 @@ class _AddEventPageState extends State<AddEventPage> {
 
   final TextEditingController _doseController =
       TextEditingController(text: "138");
-  final TextEditingController _timeController =
-      TextEditingController(text: "Now");
   final TextEditingController _noteController = TextEditingController();
+
+  /// null means "now" — resolved at save time.
+  DateTime? _selectedTime;
 
   bool _saving = false;
 
   @override
   void dispose() {
     _doseController.dispose();
-    _timeController.dispose();
     _noteController.dispose();
     super.dispose();
   }
@@ -62,9 +63,8 @@ class _AddEventPageState extends State<AddEventPage> {
     setState(() => _saving = true);
 
     try {
-      final now = DateTime.now();
-      // In a later step you can parse _timeController to override this.
-      final occurredAt = now.toUtc().toIso8601String();
+      final occurredAt =
+          (_selectedTime ?? DateTime.now()).toUtc().toIso8601String();
 
       String type;
       String? description;
@@ -88,7 +88,6 @@ class _AddEventPageState extends State<AddEventPage> {
           description = _noteController.text.trim().isEmpty
               ? null
               : _noteController.text.trim();
-          // Optionally parse duration from note or add separate field.
           seizureDuration = null;
           break;
         case EventType.note:
@@ -120,7 +119,7 @@ class _AddEventPageState extends State<AddEventPage> {
       if (!mounted) return;
 
       if (resp.statusCode == 201) {
-        Navigator.of(context).pop(); // back to previous (child/sensor detail)
+        Navigator.of(context).pop();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -145,6 +144,7 @@ class _AddEventPageState extends State<AddEventPage> {
       }
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -215,7 +215,6 @@ class _AddEventPageState extends State<AddEventPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Medication bubbles
         Row(
           children: [
             MedicationBubble(
@@ -252,7 +251,10 @@ class _AddEventPageState extends State<AddEventPage> {
           style: TextStyle(color: c.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: 6),
-        RoundedField(controller: _timeController),
+        TimePickerField(
+          value: _selectedTime,
+          onChanged: (t) => setState(() => _selectedTime = t),
+        ),
         const SizedBox(height: 16),
         Text(
           "Optional Note",
@@ -294,7 +296,6 @@ class _AddEventPageState extends State<AddEventPage> {
   Widget _buildSeizureContent() {
     final c = AppColors.of(context);
 
-    // Voor nu simpel: enkel note + tijd, je kunt later uitbreiden
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -303,7 +304,10 @@ class _AddEventPageState extends State<AddEventPage> {
           style: TextStyle(color: c.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: 6),
-        RoundedField(controller: _timeController),
+        TimePickerField(
+          value: _selectedTime,
+          onChanged: (t) => setState(() => _selectedTime = t),
+        ),
         const SizedBox(height: 16),
         Text(
           "Description",
@@ -348,7 +352,10 @@ class _AddEventPageState extends State<AddEventPage> {
           style: TextStyle(color: c.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: 6),
-        RoundedField(controller: _timeController),
+        TimePickerField(
+          value: _selectedTime,
+          onChanged: (t) => setState(() => _selectedTime = t),
+        ),
         const SizedBox(height: 16),
         Text(
           "Note",
