@@ -3,6 +3,7 @@ import 'dart:convert';
 import "package:feverdream_frontend/models/child.dart";
 import "package:feverdream_frontend/models/child_event.dart";
 import "package:feverdream_frontend/models/fever_profile.dart";
+import "package:feverdream_frontend/models/last_week_fever.dart";
 import "package:feverdream_frontend/models/sensor.dart";
 import "package:feverdream_frontend/widgets/account_circle.dart";
 import "package:feverdream_frontend/widgets/child_section.dart";
@@ -43,10 +44,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
   List<ChildEvent> _events = [];
   List<Sensor> _sensors = [];
   FeverProfile? _feverProfile;
-
-  int feverDays = 0;
-  int seizures = 0;
-  int medicationDoses = 0;
+  LastWeekFever? _lastWeekFever;
 
   @override
   void initState() {
@@ -66,8 +64,8 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
         _fetchEvents(),
         _fetchSensors(),
         _fetchFeverProfile(),
+        _fetchLastWeekFever(),
       ]);
-      _computeStats();
       setState(() {
         _loading = false;
       });
@@ -111,6 +109,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
       debugPrint("ChildProfilePage: events load failed ${resp.statusCode}");
     }
   }
+
 
   Future<void> _fetchFeverProfile() async {
     final uri = Uri.parse("$kBackendBaseUrl/fever-profile/child/${widget.childId}");
@@ -157,32 +156,17 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
     return fallbacks[index % fallbacks.length];
   }
 
-  void _computeStats() {
-    final lastWeek = DateTime.now().subtract(const Duration(days: 7));
-
-    int feverCount = 0;
-    int seizureCount = 0;
-    int medCount = 0;
-
-    for (final e in _events) {
-      if (e.occurredAt.isBefore(lastWeek)) continue;
-
-      if (e.type == 'seizure') {
-        seizureCount++;
-      } else if (e.type == 'medication') {
-        medCount++;
-      } else if (e.type == 'note') {
-        if (e.temperature != null && e.temperature! >= 38.0) {
-          feverCount++;
-        }
+  Future<void> _fetchLastWeekFever() async {
+    final uri = Uri.parse("$kBackendBaseUrl/last-week-fever/child/${widget.childId}/refresh");
+    final resp = await http.post(uri);
+    if (resp.statusCode == 200) {
+      final raw = jsonDecode(resp.body);
+      if (raw is Map<String, dynamic>) {
+        setState(() => _lastWeekFever = LastWeekFever.fromJson(raw));
       }
+    } else {
+      debugPrint("ChildProfilePage: last week fever load failed ${resp.statusCode}");
     }
-
-    setState(() {
-      feverDays = feverCount;
-      seizures = seizureCount;
-      medicationDoses = medCount;
-    });
   }
 
   String _formatHour(int h) => '${h.toString().padLeft(2, '0')}:00';
@@ -436,9 +420,10 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                       onPressed: () => saveChildReportAsPdf(
                         _child!,
                         _events,
-                        feverDays: feverDays,
-                        seizures: seizures,
-                        medicationDoses: medicationDoses,
+                        lastWeekFever: _lastWeekFever,
+                        feverDays: _lastWeekFever?.feverDayCount ?? 0,
+                        seizures: _lastWeekFever?.seizureCount ?? 0,
+                        medicationDoses: _lastWeekFever?.medicationCount ?? 0,
                       ),
                       child: const Text(
                         "Save report as PDF",
@@ -459,13 +444,13 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                       spacing: 16,
                       runSpacing: 8,
                       children: [
-                        Text("Fever Days: $feverDays",
+                        Text("Fever Days: ${_lastWeekFever?.feverDayCount ?? 0}",
                             style: TextStyle(
                                 color: c.textPrimary, fontSize: 13)),
-                        Text("Seizures: $seizures",
+                        Text("Seizures: ${_lastWeekFever?.seizureCount ?? 0}",
                             style: TextStyle(
                                 color: c.textPrimary, fontSize: 13)),
-                        Text("Medication Doses: $medicationDoses",
+                        Text("Medication Doses: ${_lastWeekFever?.medicationCount ?? 0}",
                             style: TextStyle(
                                 color: c.textPrimary, fontSize: 13)),
                       ],

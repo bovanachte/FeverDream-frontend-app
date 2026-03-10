@@ -1,5 +1,7 @@
 import 'package:feverdream_frontend/models/child.dart';
 import 'package:feverdream_frontend/models/child_event.dart';
+import 'package:feverdream_frontend/models/last_week_fever.dart';
+import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -8,6 +10,7 @@ import 'package:printing/printing.dart';
 Future<void> saveChildReportAsPdf(
   Child child,
   List<ChildEvent> events, {
+  LastWeekFever? lastWeekFever,
   required int feverDays,
   required int seizures,
   required int medicationDoses,
@@ -15,9 +18,31 @@ Future<void> saveChildReportAsPdf(
   final doc = pw.Document();
   final now = DateTime.now();
   final dateFmt = DateFormat('dd MMM yyyy, HH:mm');
+  final dayFmt = DateFormat('EEE');
+  final tempUnit = TemperatureUnitNotifier.instance;
 
   final sorted = [...events]
     ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+
+  // ── Last-week temperature stats (from backend) ────────────────────────────
+  final double? minTemp = lastWeekFever?.minTemp;
+  final double? maxTemp = lastWeekFever?.maxTemp;
+
+  // ── Seizures per day (last 7 days) ───────────────────────────────────────
+  // day 0 = 6 days ago, day 6 = today
+  final seizureCounts = List<int>.filled(7, 0);
+  final dayLabels = List<String>.generate(7, (i) {
+    final d = now.subtract(Duration(days: 6 - i));
+    return dayFmt.format(d);
+  });
+  for (final e in events) {
+    if (e.type != 'seizure') continue;
+    final diff = now.difference(e.occurredAt).inDays;
+    if (diff < 0 || diff > 6) continue;
+    seizureCounts[6 - diff]++;
+  }
+  final maxSeizures =
+      seizureCounts.reduce((a, b) => a > b ? a : b).clamp(1, 999);
 
   doc.addPage(
     pw.MultiPage(
@@ -33,6 +58,8 @@ Future<void> saveChildReportAsPdf(
           style: const pw.TextStyle(fontSize: 10),
         ),
         pw.SizedBox(height: 20),
+
+        // ── Child Information ──────────────────────────────────────────────
         pw.Text(
           'Child Information',
           style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
@@ -53,6 +80,8 @@ Future<void> saveChildReportAsPdf(
           ],
         ),
         pw.SizedBox(height: 20),
+
+        // ── Last Week's Statistics ─────────────────────────────────────────
         pw.Text(
           "Last Week's Statistics",
           style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
@@ -67,9 +96,62 @@ Future<void> saveChildReportAsPdf(
             _pdfRow('Fever Days', '$feverDays'),
             _pdfRow('Seizures', '$seizures'),
             _pdfRow('Medication Doses', '$medicationDoses'),
+            if (minTemp != null)
+              _pdfRow('Min Fever Temp', tempUnit.format(minTemp)),
+            if (maxTemp != null)
+              _pdfRow('Max Fever Temp', tempUnit.format(maxTemp)),
           ],
         ),
         pw.SizedBox(height: 20),
+
+        // ── Seizures per Day (bar chart) ───────────────────────────────────
+        pw.Text(
+          'Seizures per Day (Last 7 Days)',
+          style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+        ),
+        pw.SizedBox(height: 8),
+        pw.SizedBox(
+          height: 140,
+          child: pw.Chart(
+            grid: pw.CartesianGrid(
+              xAxis: pw.FixedAxis(
+                List.generate(7, (i) => i.toDouble()),
+                ticks: false,
+                divisions: false,
+                buildLabel: (v) => pw.Text(
+                  dayLabels[v.toInt()],
+                  style: const pw.TextStyle(fontSize: 8),
+                ),
+              ),
+              yAxis: pw.FixedAxis(
+                List.generate(maxSeizures + 1, (i) => i.toDouble()),
+                ticks: true,
+                divisions: true,
+                buildLabel: (v) => pw.Text(
+                  '${v.toInt()}',
+                  style: const pw.TextStyle(fontSize: 8),
+                ),
+              ),
+            ),
+            datasets: [
+              pw.BarDataSet(
+                color: PdfColors.blue300,
+                width: 20,
+                offset: 0,
+                data: List.generate(
+                  7,
+                  (i) => pw.PointChartValue(
+                    i.toDouble(),
+                    seizureCounts[i].toDouble(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        pw.SizedBox(height: 20),
+
+        // ── Event History ──────────────────────────────────────────────────
         pw.Text(
           'Event History',
           style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
@@ -78,7 +160,7 @@ Future<void> saveChildReportAsPdf(
         if (sorted.isEmpty)
           pw.Text('No events recorded.', style: const pw.TextStyle(fontSize: 11))
         else
-          ...sorted.map((e) => _buildPdfEventRow(e, dateFmt)),
+          ...sorted.map((e) => _buildPdfEventRow(e, dateFmt, tempUnit)),
       ],
     ),
   );
@@ -110,7 +192,8 @@ pw.TableRow _pdfRow(String label, String value) {
   );
 }
 
-pw.Widget _buildPdfEventRow(ChildEvent e, DateFormat fmt) {
+pw.Widget _buildPdfEventRow(
+    ChildEvent e, DateFormat fmt, TemperatureUnitNotifier tempUnit) {
   final dateLabel = fmt.format(e.occurredAt.toLocal());
 
   String detail;
@@ -128,7 +211,7 @@ pw.Widget _buildPdfEventRow(ChildEvent e, DateFormat fmt) {
       break;
     default:
       detail = [
-        if (e.temperature != null) '${e.temperature!.toStringAsFixed(1)} °C',
+        if (e.temperature != null) tempUnit.format(e.temperature!),
         e.description ?? '',
       ].where((s) => s.isNotEmpty).join(' – ');
   }
