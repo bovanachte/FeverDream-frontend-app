@@ -1,6 +1,7 @@
 import 'package:feverdream_frontend/models/child_event.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class EventRow extends StatelessWidget {
   final ChildEvent event;
@@ -12,8 +13,12 @@ class EventRow extends StatelessWidget {
     final c = AppColors.of(context);
     final e = event;
     final type = e.type;
-    final timeLabel =
-        "${e.occurredAt.hour.toString().padLeft(2, '0')}:${e.occurredAt.minute.toString().padLeft(2, '0')}";
+    final now = DateTime.now();
+    final at = e.occurredAt;
+    final isToday = at.year == now.year && at.month == now.month && at.day == now.day;
+    final timeLabel = isToday
+        ? DateFormat('HH:mm').format(at)
+        : DateFormat('d MMM, HH:mm').format(at);
 
     IconData icon;
     Color color;

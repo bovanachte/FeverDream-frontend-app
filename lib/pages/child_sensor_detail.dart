@@ -502,9 +502,9 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                   else
                     ..._visibleEvents.map((e) => EventRow(event: e)),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 80),
 
-                  
+
                 ],
               ),
             ),

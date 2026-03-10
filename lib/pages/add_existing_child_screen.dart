@@ -41,7 +41,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
   Future<void> _linkChild() async {
     if (_isLinking) return;
 
-    final code = _codeController.text.trim();
+    final code = _codeController.text.trim().toUpperCase();
     if (code.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -179,6 +179,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                     const SizedBox(height: 8),
                     TextField(
                       controller: _codeController,
+                      textCapitalization: TextCapitalization.characters,
                       textAlign: TextAlign.center,
                       decoration: InputDecoration(
                         hintText: "e.g. CHILD-5-EMM",
