@@ -64,6 +64,7 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = "Could not scan for sensors: $e";
       });
@@ -103,7 +104,6 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => SensorPlacementScreen(
-
             ),
           ),
         );

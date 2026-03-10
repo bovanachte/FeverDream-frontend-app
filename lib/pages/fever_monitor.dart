@@ -196,7 +196,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
               }
             }
           } catch (_) {
-            // ignore per-child errors; child still appears without temp
+            lastUpdated = "Error loading data";
           }
 
           return ChildSummary(
@@ -412,7 +412,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                           lastUpdated: summary.lastUpdated.isEmpty
                               ? "No recent data"
                               : summary.lastUpdated,
-                          temperature: temp ?? 0,
+                          temperature: temp,
                           trendIcon: trendIcon,
                           isSelected: false,
                         ),

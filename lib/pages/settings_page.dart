@@ -157,10 +157,10 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  Future<void> _patchSetting(Map<String, dynamic> patch) async {
+  Future<bool> _patchSetting(Map<String, dynamic> patch) async {
     try {
       final userId = await _currentUserId();
-      if (userId == null) return;
+      if (userId == null) return false;
 
       final uri =
           Uri.parse("$kBackendBaseUrl/parents/settings/$userId");
@@ -171,7 +171,7 @@ class _SettingsPageState extends State<SettingsPage> {
       );
 
       if (resp.statusCode != 200) {
-        if (!mounted) return;
+        if (!mounted) return false;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -179,15 +179,18 @@ class _SettingsPageState extends State<SettingsPage> {
             backgroundColor: Colors.red,
           ),
         );
+        return false;
       }
+      return true;
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error saving setting: $e"),
           backgroundColor: Colors.red,
         ),
       );
+      return false;
     }
   }
 
@@ -572,8 +575,11 @@ class _SettingsPageState extends State<SettingsPage> {
                           label: "Rapid rise alert",
                           value: rapidRiseAlert,
                           onChanged: (v) {
+                            final old = rapidRiseAlert;
                             setState(() => rapidRiseAlert = v);
-                            _patchSetting({"rapid_rise_alert": v});
+                            _patchSetting({"rapid_rise_alert": v}).then((ok) {
+                              if (!ok && mounted) setState(() => rapidRiseAlert = old);
+                            });
                           },
                         ),
                         const SizedBox(height: 4),
@@ -581,8 +587,11 @@ class _SettingsPageState extends State<SettingsPage> {
                           label: "Rapid drop alert",
                           value: rapidDropAlert,
                           onChanged: (v) {
+                            final old = rapidDropAlert;
                             setState(() => rapidDropAlert = v);
-                            _patchSetting({"rapid_drop_alert": v});
+                            _patchSetting({"rapid_drop_alert": v}).then((ok) {
+                              if (!ok && mounted) setState(() => rapidDropAlert = old);
+                            });
                           },
                         ),
                         const SizedBox(height: 8),
@@ -671,8 +680,11 @@ class _SettingsPageState extends State<SettingsPage> {
                           label: "Backup to secure cloud",
                           value: backupToCloud,
                           onChanged: (v) {
+                            final old = backupToCloud;
                             setState(() => backupToCloud = v);
-                            _patchSetting({"backup_to_cloud": v});
+                            _patchSetting({"backup_to_cloud": v}).then((ok) {
+                              if (!ok && mounted) setState(() => backupToCloud = old);
+                            });
                           },
                         ),
                       ],

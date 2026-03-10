@@ -440,21 +440,30 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
 
                   ChildSection(
                     title: "Last Week's Statistics",
-                    child: Wrap(
-                      spacing: 16,
-                      runSpacing: 8,
-                      children: [
-                        Text("Fever Days: ${_lastWeekFever?.feverDayCount ?? 0}",
+                    child: _lastWeekFever == null
+                        ? Text(
+                            "Stats unavailable",
                             style: TextStyle(
-                                color: c.textPrimary, fontSize: 13)),
-                        Text("Seizures: ${_lastWeekFever?.seizureCount ?? 0}",
-                            style: TextStyle(
-                                color: c.textPrimary, fontSize: 13)),
-                        Text("Medication Doses: ${_lastWeekFever?.medicationCount ?? 0}",
-                            style: TextStyle(
-                                color: c.textPrimary, fontSize: 13)),
-                      ],
-                    ),
+                                color: c.textSecondary, fontSize: 13),
+                          )
+                        : Wrap(
+                            spacing: 16,
+                            runSpacing: 8,
+                            children: [
+                              Text(
+                                  "Fever Days: ${_lastWeekFever!.feverDayCount}",
+                                  style: TextStyle(
+                                      color: c.textPrimary, fontSize: 13)),
+                              Text(
+                                  "Seizures: ${_lastWeekFever!.seizureCount}",
+                                  style: TextStyle(
+                                      color: c.textPrimary, fontSize: 13)),
+                              Text(
+                                  "Medication Doses: ${_lastWeekFever!.medicationCount}",
+                                  style: TextStyle(
+                                      color: c.textPrimary, fontSize: 13)),
+                            ],
+                          ),
                   ),
 
                   const SizedBox(height: 16),

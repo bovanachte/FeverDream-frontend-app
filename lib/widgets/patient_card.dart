@@ -4,7 +4,7 @@ import "package:flutter/material.dart";
 class PatientCard extends StatelessWidget {
   final String name;
   final String lastUpdated;
-  final double temperature;
+  final double? temperature;
   final IconData trendIcon;
   final bool isSelected;
 
@@ -17,30 +17,41 @@ class PatientCard extends StatelessWidget {
     this.isSelected = false,
   });
 
+  bool get _hasReading => temperature != null && temperature! > 0;
+
   /// Determine the circle gradient based on temperature thresholds
   LinearGradient _getTemperatureGradient() {
-    if (temperature >= 38.5) {
+    if (!_hasReading) {
+      // No data - Grey
+      return const LinearGradient(
+        colors: [Color(0xFFB0B0B0), Color(0xFF888888)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      );
+    }
+    final t = temperature!;
+    if (t >= 38.5) {
       // High fever: above 38.5 °C - Red
       return const LinearGradient(
         colors: [Color(0xFFFF4444), Color(0xFFCC0000)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       );
-    } else if (temperature >= 38.0) {
+    } else if (t >= 38.0) {
       // Fever: above 38 °C - Orange/Red
       return const LinearGradient(
         colors: [Color(0xFFFF6B4A), Color(0xFFFF4444)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       );
-    } else if (temperature >= 37.5) {
+    } else if (t >= 37.5) {
       // Attention: rising and above 37.5 °C - Yellow/Orange
       return const LinearGradient(
         colors: [Color(0xFFFFAA44), Color(0xFFFF8844)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       );
-    } else if (temperature < 35.0) {
+    } else if (t < 35.0) {
       // Low temperature: below 35 °C - Blue
       return const LinearGradient(
         colors: [Color(0xFF4A90E2), Color(0xFF357ABD)],
@@ -98,7 +109,9 @@ class PatientCard extends StatelessWidget {
           ValueListenableBuilder<String>(
             valueListenable: TemperatureUnitNotifier.instance,
             builder: (_, _, _) => Text(
-              TemperatureUnitNotifier.instance.format(temperature),
+              _hasReading
+                  ? TemperatureUnitNotifier.instance.format(temperature!)
+                  : '--',
               style: TextStyle(
                 color: c.textPrimary,
                 fontSize: 18,

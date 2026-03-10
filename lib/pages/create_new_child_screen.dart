@@ -260,7 +260,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                         children: [
                           _buildConditionChip("Premature birth"),
                           _buildConditionChip("Febrile seizures"),
-                          _buildConditionChip("Diabetese"),
+                          _buildConditionChip("Diabetes"),
                           _buildConditionChip("Other")
                         ],
                       ),

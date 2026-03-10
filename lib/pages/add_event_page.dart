@@ -42,8 +42,7 @@ class _AddEventPageState extends State<AddEventPage> {
   EventType _selectedType = EventType.medication;
   String _selectedMedication = "Paracetamol";
 
-  final TextEditingController _doseController =
-      TextEditingController(text: "138");
+  final TextEditingController _doseController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
 
   /// null means "now" — resolved at save time.
@@ -150,13 +149,23 @@ class _AddEventPageState extends State<AddEventPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const SizedBox(height: 4),
-            Text(
-              "Add event",
-              style: TextStyle(
-                color: c.textSecondary,
-                fontSize: 14,
-              ),
+            // Header
+            Row(
+              children: [
+                IconButton(
+                  icon: Icon(Icons.arrow_back, color: c.textPrimary),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  "Add event",
+                  style: TextStyle(
+                    color: c.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
 

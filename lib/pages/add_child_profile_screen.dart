@@ -113,7 +113,7 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
             Container(
               padding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: c.inputFieldBackground,
+              color: c.headerBackground,
               child: Row(
                 children: [
                   IconButton(
@@ -121,11 +121,11 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   Text(
-                    "Fever Monitor",
+                    "Add Child Profile",
                     style: TextStyle(
                       color: c.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const Spacer(),
@@ -145,12 +145,25 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
                 color: Colors.red.withOpacity(0.1),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Text(
-                  _error!,
-                  style: const TextStyle(
-                    color: Colors.red,
-                    fontSize: 12,
-                  ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _error!,
+                        style: const TextStyle(
+                          color: Colors.red,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _loadParentId,
+                      child: const Text(
+                        "Retry",
+                        style: TextStyle(color: Colors.red, fontSize: 12),
+                      ),
+                    ),
+                  ],
                 ),
               ),
 

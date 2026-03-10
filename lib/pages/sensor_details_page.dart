@@ -190,7 +190,7 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
 
       if (!mounted) return;
 
-      if (resp.statusCode == 204) {
+      if (resp.statusCode == 200 || resp.statusCode == 204) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Sensor disconnected"),
@@ -485,6 +485,7 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
                     onPressed:
                         _disconnecting ? null : _onDisconnectPressed,
                     backgroundColor: const Color(0xFFB8D4FF),
+                    textColor: Colors.black,
                   ),
                 ],
               ),
