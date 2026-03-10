@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:feverdream_frontend/config/api_config.dart';
 import 'package:feverdream_frontend/models/measurement_type.dart';
+import 'package:feverdream_frontend/models/temperature_request.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
@@ -82,18 +83,16 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
     setState(() => _saving = true);
 
     try {
-      final recordedAt =
-          (_selectedTime ?? DateTime.now()).toUtc().toIso8601String();
-      final body = jsonEncode({
-        "child_id": widget.childId,
-        "sensor_id": null,
-        "value": celsiusValue,
-        "measurement_type": _selectedType.apiValue,
-        "recorded_at": recordedAt,
-        "note": _noteController.text.trim().isEmpty
+      final request = TemperatureRequest(
+        childId: widget.childId,
+        value: celsiusValue,
+        measurementType: _selectedType,
+        recordedAt: _selectedTime ?? DateTime.now(),
+        note: _noteController.text.trim().isEmpty
             ? null
             : _noteController.text.trim(),
-      });
+      );
+      final body = jsonEncode(request.toJson());
 
       final uri = Uri.parse("$kBackendBaseUrl/temperature/");
       final resp = await http.post(
