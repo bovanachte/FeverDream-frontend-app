@@ -40,7 +40,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _selectedDob ?? DateTime(now.year - 5),
-      firstDate: DateTime(now.year - 18),
+      firstDate: DateTime(now.year - 10),
       lastDate: now,
     );
     if (picked != null) setState(() => _selectedDob = picked);
