@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:feverdream_frontend/config/api_config.dart';
+import 'package:feverdream_frontend/pages/child_sensor_detail.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,9 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 class NotificationService {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
   static final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
@@ -143,13 +147,48 @@ class NotificationService {
     }
   }
 
-  /// Show a local notification only if push_notifications is enabled.
+  /// Returns true if the current time falls within quiet hours.
+  static bool _isQuietHours(SharedPreferences prefs) {
+    final raw = prefs.getString('quiet_hours');
+    if (raw == null) return false;
+
+    final parts = raw.split(' - ');
+    if (parts.length != 2) return false;
+
+    int? parseHour(String s) => int.tryParse(s.split(':')[0]);
+    int? parseMin(String s) => int.tryParse(s.split(':')[1]);
+
+    final startH = parseHour(parts[0]);
+    final startM = parseMin(parts[0]);
+    final endH = parseHour(parts[1]);
+    final endM = parseMin(parts[1]);
+    if (startH == null || startM == null || endH == null || endM == null) return false;
+
+    final now = DateTime.now();
+    final nowMins = now.hour * 60 + now.minute;
+    final startMins = startH * 60 + startM;
+    final endMins = endH * 60 + endM;
+
+    // Handle overnight range (e.g. 22:00 – 07:00)
+    if (startMins > endMins) {
+      return nowMins >= startMins || nowMins < endMins;
+    }
+    return nowMins >= startMins && nowMins < endMins;
+  }
+
+  /// Show a local notification only if push_notifications is enabled and
+  /// quiet hours are not active.
   static Future<void> _handleForegroundMessage(RemoteMessage message) async {
     final prefs = await SharedPreferences.getInstance();
     final pushEnabled = prefs.getBool('push_notifications') ?? true;
 
     if (!pushEnabled) {
       debugPrint('Push disabled — suppressing foreground notification');
+      return;
+    }
+
+    if (_isQuietHours(prefs)) {
+      debugPrint('Quiet hours active — suppressing foreground notification');
       return;
     }
 
@@ -179,13 +218,29 @@ class NotificationService {
     );
   }
 
+  static void _navigateToChild(int childId) {
+    navigatorKey.currentState?.push(
+      MaterialPageRoute(
+        builder: (_) => ChildSensorDetailPage(childId: childId, sensorId: 0),
+      ),
+    );
+  }
+
   static void _handleNotificationOpen(RemoteMessage message) {
     debugPrint('Notification opened: ${message.data}');
-    // TODO: navigate to a specific page based on message.data
+    final childId = int.tryParse(message.data['child_id'] ?? '');
+    if (childId != null) _navigateToChild(childId);
   }
 
   static void _onNotificationTap(NotificationResponse response) {
     debugPrint('Local notification tapped, payload: ${response.payload}');
-    // TODO: parse payload and navigate
+    if (response.payload == null) return;
+    try {
+      final data = jsonDecode(response.payload!) as Map<String, dynamic>;
+      final childId = int.tryParse(data['child_id'] ?? '');
+      if (childId != null) _navigateToChild(childId);
+    } catch (e) {
+      debugPrint('Failed to parse notification payload: $e');
+    }
   }
 }

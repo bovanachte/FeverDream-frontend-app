@@ -90,6 +90,7 @@ class MyApp extends StatelessWidget {
             return MaterialApp(
               title: 'Fever Dream',
               debugShowCheckedModeBanner: false,
+              navigatorKey: NotificationService.navigatorKey,
               theme: buildLightTheme(),
               darkTheme: buildDarkTheme(),
               themeMode: themeMode,

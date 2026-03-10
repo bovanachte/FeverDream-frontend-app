@@ -186,6 +186,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
         });
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('push_notifications', pushNotif);
+        await prefs.setString('quiet_hours', quietHours);
       }
     } catch (e) {
       debugPrint("ParentProfilePage: _fetchSettings exception: $e");
@@ -409,6 +410,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
     if (newQuietHours != quietHours) {
       setState(() => quietHours = newQuietHours);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('quiet_hours', newQuietHours);
       await _updateSetting("quiet_hours", newQuietHours);
     }
   }
