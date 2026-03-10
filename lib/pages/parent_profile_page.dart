@@ -459,6 +459,117 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     }
   }
 
+
+  // method still needs to be implemented in backend, temporary method for now
+  Future<void> _removeChild(int childId, String name) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        final c = AppColors.of(context);
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: c.cardBackground,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Remove $name?",
+                  style: TextStyle(
+                    color: c.textPrimary,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  "This will permanently remove $name and all associated data. This cannot be undone.",
+                  style: TextStyle(color: c.textSecondary, fontSize: 14),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: const Text(
+                      "Remove",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: c.alertBlue,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: Text(
+                      "Cancel",
+                      style: TextStyle(
+                        color: c.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      final uri = Uri.parse("$kBackendBaseUrl/children/$childId");
+      final resp = await http.delete(uri);
+      if (!mounted) return;
+      if (resp.statusCode == 200 || resp.statusCode == 204) {
+        setState(() => _children.removeWhere((c) => c.id == childId));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("$name removed"), backgroundColor: Colors.green),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Failed to remove $name (${resp.statusCode})"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
   Future<void> _showAboutMeDialog() async {
     final controller = TextEditingController(text: _aboutMe ?? "");
     final result = await showDialog<String>(
@@ -710,6 +821,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                                   );
                                   _refresh();
                                 },
+                                onLongPress: () => _removeChild(child.id, name),
                                 child: ChildCardSmall(name: name, age: ageLabel),
                               ),
                             ),
