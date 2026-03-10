@@ -1,5 +1,5 @@
 class ChildEvent {
-  final int id;
+  final int? id;
   final int childId;
   final String type;
   final DateTime occurredAt;
@@ -10,7 +10,7 @@ class ChildEvent {
   final int? seizureDurationSec;
 
   const ChildEvent({
-    required this.id,
+    this.id,
     required this.childId,
     required this.type,
     required this.occurredAt,
@@ -22,7 +22,7 @@ class ChildEvent {
   });
 
   factory ChildEvent.fromJson(Map<String, dynamic> json) => ChildEvent(
-        id: json['id'] as int,
+        id: json['id'] as int?,
         childId: json['child_id'] as int,
         type: json['type'] as String,
         occurredAt: DateTime.parse(json['occurred_at'] as String).toLocal(),
@@ -32,4 +32,15 @@ class ChildEvent {
         medicationDose: json['medication_dose'] as String?,
         seizureDurationSec: json['seizure_duration_sec'] as int?,
       );
+
+  Map<String, dynamic> toJson() => {
+        'child_id': childId,
+        'type': type,
+        'occurred_at': occurredAt.toUtc().toIso8601String(),
+        'description': description,
+        'temperature': temperature,
+        'medication_name': medicationName,
+        'medication_dose': medicationDose,
+        'seizure_duration_sec': seizureDurationSec,
+      };
 }

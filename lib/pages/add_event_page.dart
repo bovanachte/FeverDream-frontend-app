@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:feverdream_frontend/home.dart';
+import 'package:feverdream_frontend/models/child_event.dart';
 import 'package:feverdream_frontend/models/event_type.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
 import 'package:feverdream_frontend/widgets/event_type_card.dart';
@@ -63,51 +64,43 @@ class _AddEventPageState extends State<AddEventPage> {
     setState(() => _saving = true);
 
     try {
-      final occurredAt =
-          (_selectedTime ?? DateTime.now()).toUtc().toIso8601String();
+      final note = _noteController.text.trim().isEmpty
+          ? null
+          : _noteController.text.trim();
 
-      String type;
-      String? description;
-      String? medicationName;
-      String? medicationDose;
-      int? seizureDuration;
-
+      final ChildEvent event;
       switch (_selectedType) {
         case EventType.medication:
-          type = "medication";
-          medicationName = _selectedMedication;
-          medicationDose = _doseController.text.trim().isEmpty
-              ? null
-              : _doseController.text.trim();
-          description = _noteController.text.trim().isEmpty
-              ? null
-              : _noteController.text.trim();
+          event = ChildEvent(
+            childId: widget.childId,
+            type: "medication",
+            occurredAt: _selectedTime ?? DateTime.now(),
+            description: note,
+            medicationName: _selectedMedication,
+            medicationDose: _doseController.text.trim().isEmpty
+                ? null
+                : _doseController.text.trim(),
+          );
           break;
         case EventType.seizure:
-          type = "seizure";
-          description = _noteController.text.trim().isEmpty
-              ? null
-              : _noteController.text.trim();
-          seizureDuration = null;
+          event = ChildEvent(
+            childId: widget.childId,
+            type: "seizure",
+            occurredAt: _selectedTime ?? DateTime.now(),
+            description: note,
+          );
           break;
         case EventType.note:
-          type = "note";
-          description = _noteController.text.trim().isEmpty
-              ? null
-              : _noteController.text.trim();
+          event = ChildEvent(
+            childId: widget.childId,
+            type: "note",
+            occurredAt: _selectedTime ?? DateTime.now(),
+            description: note,
+          );
           break;
       }
 
-      final body = jsonEncode({
-        "child_id": widget.childId,
-        "type": type,
-        "occurred_at": occurredAt,
-        "description": description,
-        "temperature": null,
-        "medication_name": medicationName,
-        "medication_dose": medicationDose,
-        "seizure_duration_sec": seizureDuration,
-      });
+      final body = jsonEncode(event.toJson());
 
       final uri = Uri.parse("$kBackendBaseUrl/events/");
       final resp = await http.post(

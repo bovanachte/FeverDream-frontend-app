@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import "package:feverdream_frontend/models/child.dart";
 import "package:feverdream_frontend/models/child_event.dart";
+import "package:feverdream_frontend/models/fever_profile.dart";
 import "package:feverdream_frontend/models/sensor.dart";
 import "package:feverdream_frontend/widgets/account_circle.dart";
 import "package:feverdream_frontend/widgets/child_section.dart";
@@ -41,6 +42,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
   Child? _child;
   List<ChildEvent> _events = [];
   List<Sensor> _sensors = [];
+  FeverProfile? _feverProfile;
 
   int feverDays = 0;
   int seizures = 0;
@@ -63,6 +65,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
         _fetchChild(),
         _fetchEvents(),
         _fetchSensors(),
+        _fetchFeverProfile(),
       ]);
       _computeStats();
       setState(() {
@@ -106,6 +109,19 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
       }
     } else {
       debugPrint("ChildProfilePage: events load failed ${resp.statusCode}");
+    }
+  }
+
+  Future<void> _fetchFeverProfile() async {
+    final uri = Uri.parse("$kBackendBaseUrl/fever-profile/child/${widget.childId}");
+    final resp = await http.get(uri);
+    if (resp.statusCode == 200) {
+      final raw = jsonDecode(resp.body);
+      if (raw is Map<String, dynamic>) {
+        setState(() => _feverProfile = FeverProfile.fromJson(raw));
+      }
+    } else {
+      debugPrint("ChildProfilePage: fever profile load failed ${resp.statusCode}");
     }
   }
 
@@ -167,6 +183,81 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
       seizures = seizureCount;
       medicationDoses = medCount;
     });
+  }
+
+  String _formatHour(int h) => '${h.toString().padLeft(2, '0')}:00';
+
+  Widget _buildFeverProfileContent(AppColors c) {
+    final fp = _feverProfile;
+
+    if (fp == null) {
+      return Text(
+        "No fever profile data available yet.",
+        style: TextStyle(color: c.textSecondary, fontSize: 13),
+      );
+    }
+
+    final items = <Widget>[];
+
+    // Peak fever window
+    if (fp.peakFeverStartHour != null && fp.peakFeverEndHour != null) {
+      final pct = fp.peakFeverFrequency != null
+          ? ' (${(fp.peakFeverFrequency! * 100).toStringAsFixed(0)}% of fevers show this behavior)'
+          : '';
+      items.add(FeverProfileItem(
+        icon: Icons.access_time,
+        text: "Tends to spike between ${_formatHour(fp.peakFeverStartHour!)}–${_formatHour(fp.peakFeverEndHour!)}$pct",
+      ));
+    }
+
+    // Medication effectiveness
+    if (fp.medicationEffectiveness != null && fp.medicationEffectiveness!.isNotEmpty) {
+      for (final entry in fp.medicationEffectiveness!.entries) {
+        final med = entry.value;
+        if (med.avgTimeToDropMinutes != null) {
+          final mins = med.avgTimeToDropMinutes!.toStringAsFixed(0);
+          items.add(FeverProfileItem(
+            icon: Icons.medication,
+            text: "Temperature drops ~$mins min after ${entry.key}",
+          ));
+        }
+      }
+    }
+
+    // Total episodes + highest temp
+    if (fp.totalFeverEpisodes > 0) {
+      items.add(FeverProfileItem(
+        icon: Icons.thermostat,
+        text: "${fp.totalFeverEpisodes} fever episode${fp.totalFeverEpisodes == 1 ? '' : 's'} in the last ${fp.analysisPeriodDays} days"
+            "${fp.highestRecordedTemp != null ? ' · peak ${fp.highestRecordedTemp!.toStringAsFixed(1)} °C' : ''}",
+      ));
+    }
+
+    // Avg duration
+    if (fp.avgFeverDurationMinutes != null) {
+      final hrs = (fp.avgFeverDurationMinutes! / 60).toStringAsFixed(1);
+      items.add(FeverProfileItem(
+        icon: Icons.timer,
+        text: "Average fever duration: $hrs hours",
+      ));
+    }
+
+    if (items.isEmpty) {
+      return Text(
+        "Not enough data to build a profile yet.",
+        style: TextStyle(color: c.textSecondary, fontSize: 13),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (int i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(height: 8),
+          items[i],
+        ],
+      ],
+    );
   }
 
   @override
@@ -326,16 +417,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
 
                   ChildSection(
                     title: "Fever Profile",
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        FeverProfileItem(icon: Icons.access_time, text: "Tends to spike in the evening (17–22 h)"),
-                        const SizedBox(height: 8),
-                        FeverProfileItem(icon: Icons.medication, text: "Temperature often drops about 20 minutes after medication"),
-                        const SizedBox(height: 8),
-                        FeverProfileItem(icon: Icons.calendar_today, text: "Higher risk days after vaccination"),
-                      ],
-                    ),
+                    child: _buildFeverProfileContent(c),
                   ),
 
                   const SizedBox(height: 16),
