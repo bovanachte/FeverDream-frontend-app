@@ -6,6 +6,7 @@ import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 import "package:http/http.dart" as http;
+import "package:intl/intl.dart";
 
 /// Helper to navigate back to root home
 void _openRootHome(BuildContext context, {int index = 0}) {
@@ -25,41 +26,44 @@ class CreateNewChildScreen extends StatefulWidget {
 
 class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
   final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _dobController = TextEditingController();
+  DateTime? _selectedDob;
   final Set<String> _selectedConditions = {};
 
   @override
   void dispose() {
     _nameController.dispose();
-    _dobController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickDob() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDob ?? DateTime(now.year - 5),
+      firstDate: DateTime(now.year - 18),
+      lastDate: now,
+    );
+    if (picked != null) setState(() => _selectedDob = picked);
   }
 
   bool _submitting = false;
 
   Future<void> _createChildProfile() async {
     final name = _nameController.text.trim();
-    final dobText = _dobController.text.trim();
 
     if (name.isEmpty) {
       _showError("Please enter your child's name.");
       return;
     }
-    if (dobText.isEmpty) {
-      _showError("Please enter a date of birth.");
-      return;
-    }
-
-    // Validate date format (YYYY-MM-DD)
-    final dob = DateTime.tryParse(dobText);
-    if (dob == null) {
-      _showError("Invalid date format. Please use YYYY-MM-DD.");
+    if (_selectedDob == null) {
+      _showError("Please select a date of birth.");
       return;
     }
 
     setState(() => _submitting = true);
 
     try {
+      final dobText = DateFormat('yyyy-MM-dd').format(_selectedDob!);
       final body = jsonEncode({
         "name": name,
         "date_of_birth": dobText,
@@ -209,27 +213,29 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      TextField(
-                        controller: _dobController,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: c.textSecondary,
-                          fontSize: 16,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: "YYYY-MM-DD",
-                          hintStyle: const TextStyle(
-                            color: Colors.white38,
-                          ),
-                          filled: true,
-                          fillColor: c.cardBackground,
-                          border: OutlineInputBorder(
+                      GestureDetector(
+                        onTap: _pickDob,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          decoration: BoxDecoration(
+                            color: c.cardBackground,
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
                           ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 14,
-                            horizontal: 16,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _selectedDob == null
+                                      ? "Select date of birth"
+                                      : DateFormat('d MMM yyyy').format(_selectedDob!),
+                                  style: TextStyle(
+                                    color: _selectedDob == null ? Colors.white38 : c.textSecondary,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                              Icon(Icons.calendar_today, size: 18, color: c.textSecondary),
+                            ],
                           ),
                         ),
                       ),
