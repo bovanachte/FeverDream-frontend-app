@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import "package:feverdream_frontend/pages/child_sensor_detail.dart";
 import "package:feverdream_frontend/pages/login.dart";
+import "package:feverdream_frontend/widgets/fever_alert_dialog.dart";
 import "package:feverdream_frontend/widgets/patient_card.dart";
 import "package:feverdream_frontend/pages/settings_page.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
@@ -228,76 +229,10 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
 
     showDialog(
       context: context,
-      builder: (BuildContext context) {
-        final c = AppColors.of(context);
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: c.cardBackground,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Header with title and close button
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          color: c.textPrimary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.close, color: c.textPrimary),
-                      onPressed: () => Navigator.of(context).pop(),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  body,
-                  style: TextStyle(
-                    color: c.textPrimary,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 32),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: c.alertBlue,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(
-                      "Noted",
-                      style: TextStyle(
-                        color: c.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      builder: (_) => FeverAlertDialog(
+        title: title,
+        body: body,
+      ),
     );
   }
 
