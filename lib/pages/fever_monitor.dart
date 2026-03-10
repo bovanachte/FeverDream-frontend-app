@@ -461,19 +461,17 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
                       }
 
                       return GestureDetector(
-                        onTap: summary.primarySensorId == null
-                            ? null
-                            : () async {
-                                await Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => ChildSensorDetailPage(
-                                      childId: summary.child.id,
-                                      sensorId: summary.primarySensorId!,
-                                    ),
-                                  ),
-                                );
-                                if (mounted) _refresh();
-                              },
+                        onTap: () async {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => ChildSensorDetailPage(
+                                childId: summary.child.id,
+                                sensorId: summary.primarySensorId ?? 0,
+                              ),
+                            ),
+                          );
+                          if (mounted) _refresh();
+                        },
                         child: PatientCard(
                           name: summary.child.name,
                           lastUpdated: summary.lastUpdated.isEmpty
