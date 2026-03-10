@@ -1,4 +1,5 @@
 
+import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class AboutMeBox extends StatelessWidget {
@@ -8,21 +9,34 @@ class AboutMeBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = (aboutMe != null && aboutMe!.isNotEmpty)
-        ? aboutMe!
-        : "Tell us about yourself and your care preferences...";
+    final c = AppColors.of(context);
+    final hasContent = aboutMe != null && aboutMe!.isNotEmpty;
+
     return Container(
-      padding: const EdgeInsets.all(12),
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 88),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: c.cardBackground,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c.textTertiary.withValues(alpha: 0.3), width: 1),
       ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Colors.black,
-          fontSize: 13,
-        ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              hasContent ? aboutMe! : "Tap to add a note about yourself...",
+              style: TextStyle(
+                color: hasContent ? c.textPrimary : c.textTertiary,
+                fontSize: 14,
+                height: 1.4,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Icon(Icons.edit_outlined, size: 16, color: c.textTertiary),
+        ],
       ),
     );
   }
