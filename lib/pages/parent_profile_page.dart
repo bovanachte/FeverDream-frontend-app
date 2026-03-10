@@ -673,69 +673,48 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                 // My Children (dynamic)
                 ParentSection(
                   title: "My Children",
-                  child: Row(
-                    children: [
-                      if (_children.isEmpty)
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () async {
-                              final userId = FirebaseAuth.instance.currentUser?.uid;
-                              if (userId == null) return;
-                              await Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => AddChildProfileScreen(userId: userId),
-                                ),
-                              );
-                              _refresh();
-                            },
-                            child: const AddChildCard(),
-                          ),
-                        )
-                      else ...[
-                        ..._children.take(3).map((child) {
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        ..._children.expand((child) {
                           final name = child.name.isEmpty ? "Child" : child.name;
                           final dobStr = child.dateOfBirth;
                           String ageLabel = "Age: –";
                           if (dobStr != null) {
                             try {
-                              final dob =
-                                  DateTime.parse(dobStr);
+                              final dob = DateTime.parse(dobStr);
                               final now = DateTime.now();
                               int years = now.year - dob.year;
                               final hasBirthday =
                                   (now.month > dob.month) ||
-                                      (now.month ==
-                                              dob.month &&
-                                          now.day >=
-                                              dob.day);
+                                      (now.month == dob.month && now.day >= dob.day);
                               if (!hasBirthday) years--;
                               if (years < 0) years = 0;
                               ageLabel = "Age: $years";
                             } catch (_) {}
                           }
 
-                          return Expanded(
-                            child: GestureDetector(
-                              onTap: () async {
-                                await Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        ChildProfilePage(
-                                      childId: child.id,
+                          return [
+                            SizedBox(
+                              width: 100,
+                              child: GestureDetector(
+                                onTap: () async {
+                                  await Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => ChildProfilePage(childId: child.id),
                                     ),
-                                  ),
-                                );
-                                _refresh();
-                              },
-                              child: ChildCardSmall(
-                                name: name,
-                                age: ageLabel,
+                                  );
+                                  _refresh();
+                                },
+                                child: ChildCardSmall(name: name, age: ageLabel),
                               ),
                             ),
-                          );
+                            const SizedBox(width: 8),
+                          ];
                         }),
-                        const SizedBox(width: 8),
-                        Expanded(
+                        SizedBox(
+                          width: 100,
                           child: GestureDetector(
                             onTap: () async {
                               final userId = FirebaseAuth.instance.currentUser?.uid;
@@ -751,7 +730,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                           ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
                 ),
 
@@ -779,15 +758,6 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         trailingText: _emergencyContact ?? "Not set",
                         onTap: _showEmergencyContactDialog,
                       ),
-                      const SizedBox(height: 8),
-                      ToggleRow(
-                        label: "Summary Emails",
-                        value: summaryEmails,
-                        onChanged: (v) async {
-                          setState(() => summaryEmails = v);
-                          await _updateSetting("summary_emails", v);
-                        },
-                      ),
                     ],
                   ),
                 ),
@@ -807,15 +777,6 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                           final prefs = await SharedPreferences.getInstance();
                           await prefs.setBool('push_notifications', v);
                           await _updateSetting("push_notifications", v);
-                        },
-                      ),
-                      const SizedBox(height: 4),
-                      ToggleRow(
-                        label: "Email",
-                        value: emailNotif,
-                        onChanged: (v) async {
-                          setState(() => emailNotif = v);
-                          await _updateSetting("email_notifications", v);
                         },
                       ),
                       const SizedBox(height: 8),
