@@ -631,66 +631,6 @@ class _SettingsPageState extends State<SettingsPage> {
                       ],
                     ),
                   ),
-
-                  const SizedBox(height: 16),
-
-                  SettingsSection(
-                    title: "Sensors & data",
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const TwoColumnTextRow(
-                          left: "Sensor 1: Online",
-                          right: "Battery: 80%",
-                        ),
-                        const SizedBox(height: 4),
-                        const TwoColumnTextRow(
-                          left: "Sensor 2:",
-                          right: "Battery: N/A",
-                        ),
-                        const SizedBox(height: 4),
-                        const TwoColumnTextRow(
-                          left: "Sensor 3: Online",
-                          right: "Battery: 65%",
-                        ),
-                        const SizedBox(height: 12),
-                        DropdownRow(
-                          label: "Data storage",
-                          value: dataStorage,
-                          onTap: () {
-                            _showDropdownDialog(
-                              "Data Storage",
-                              dataStorage,
-                              [
-                                "1 week",
-                                "2 weeks",
-                                "1 month",
-                                "3 months",
-                                "6 months",
-                                "1 year"
-                              ],
-                              (value) =>
-                                  setState(() => dataStorage = value),
-                              "data_storage",
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 8),
-                        ToggleRow(
-                          label: "Backup to secure cloud",
-                          value: backupToCloud,
-                          onChanged: (v) {
-                            final old = backupToCloud;
-                            setState(() => backupToCloud = v);
-                            _patchSetting({"backup_to_cloud": v}).then((ok) {
-                              if (!ok && mounted) setState(() => backupToCloud = old);
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-
                   const SizedBox(height: 16),
 
                   SettingsSection(
