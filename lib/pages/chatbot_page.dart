@@ -1,5 +1,4 @@
 import "package:feverdream_frontend/config/api_config.dart";
-import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/models/chat_message.dart";
 import "package:feverdream_frontend/widgets/message_bubble.dart";
 import "package:feverdream_frontend/widgets/suggestion_chip.dart";
@@ -9,17 +8,6 @@ import "package:flutter/material.dart";
 import "dart:convert";
 import "dart:async";
 import "package:http/http.dart" as http;
-
-/// ----------------------------------------------
-/// CHATBOT PAGE (TAB 2)
-/// ----------------------------------------------
-
-/// Helper to return from subpages to the correct bottom-nav-item.
-/// Rebuilds HomeScreen to ensure correct state.
-void _openRootHome(BuildContext context, {int index = 0}) {
-  HomeScreen.navigateToTab(index);
-  Navigator.of(context).popUntil((route) => route.isFirst);
-}
 
 class ChatbotPage extends StatefulWidget {
   const ChatbotPage({super.key});

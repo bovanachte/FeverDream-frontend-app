@@ -19,7 +19,7 @@ void _openRootHome(BuildContext context, {int index = 0}) {
 }
 
 class AddChildProfileScreen extends StatefulWidget {
-  /// Auth userId (Firebase UID)
+  // Firebase UID
   final String userId;
 
   const AddChildProfileScreen({
@@ -52,7 +52,7 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
       final uri =
           Uri.parse("$kBackendBaseUrl/parents/profile/${widget.userId}");
       final resp = await http.get(uri);
-
+      // Success state
       if (resp.statusCode == 200) {
         final raw = jsonDecode(resp.body);
         if (raw is! Map<String, dynamic>) {
@@ -76,6 +76,7 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
           _loadingParent = false;
         });
       } else {
+        // Other unknown errors
         setState(() {
           _error =
               "Error ${resp.statusCode}: ${resp.reasonPhrase ?? 'Unknown error'}";
@@ -83,6 +84,7 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
         });
       }
     } catch (e) {
+      // Fail-safe
       setState(() {
         _error = "Could not load parent profile: $e";
         _loadingParent = false;

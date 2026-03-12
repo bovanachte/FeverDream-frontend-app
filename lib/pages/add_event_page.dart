@@ -45,7 +45,6 @@ class _AddEventPageState extends State<AddEventPage> {
   final TextEditingController _doseController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
 
-  /// null means "now" — resolved at save time.
   DateTime? _selectedTime;
 
   bool _saving = false;

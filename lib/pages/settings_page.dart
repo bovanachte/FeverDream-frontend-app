@@ -1,5 +1,6 @@
 import "dart:convert";
 
+import "package:feverdream_frontend/models/parent_settings.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:feverdream_frontend/theme/color_palette.dart";
 import "package:feverdream_frontend/theme/color_palette_notifier.dart";
@@ -16,14 +17,8 @@ import "package:feverdream_frontend/config/api_config.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:http/http.dart" as http;
 
-/// SETTINGS PAGE  (via settings icoontje Home)
-
-/// Helper om vanaf subpagina's terug te keren naar het juiste
-/// bottom‑nav‑item: bouwt gewoon opnieuw een HomeScreen.
 void _openRootHome(BuildContext context, {int index = 0}) {
   HomeScreen.navigateToTab(index);
-  // Pop back to the initial route (StreamBuilder → HomeScreen) rather than
-  // replacing it, so auth state changes (sign out) continue to work.
   Navigator.of(context).popUntil((route) => route.isFirst);
 }
 
@@ -37,24 +32,7 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  // Values mirrored from backend
-  double attentionTemp = 37.5;
-  double feverTemp = 38.0;
-  double highFeverTemp = 38.5;
-  double lowTemp = 35.0;
-
-  bool rapidRiseAlert = true;
-  bool rapidDropAlert = false;
-
-  String repeatAlerts = "Never";
-  String quietHours = "Set quiet hours (e.g. 22:00 - 07:00)";
-
-  String dataStorage = "1 week";
-  bool backupToCloud = true;
-
-  bool useAiDetection = true;
-  bool useDataAnonymously = true;
-
+  ParentSettings _settings = const ParentSettings();
   bool _loading = true;
   String? _error;
 
@@ -65,6 +43,9 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   @override
+  void dispose() {
+    super.dispose();
+  }
 
   Future<String?> _currentUserId() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -76,7 +57,7 @@ class _SettingsPageState extends State<SettingsPage> {
       _loading = true;
       _error = null;
     });
-
+    // Check if user is signed in
     try {
       final userId = await _currentUserId();
       if (userId == null) {
@@ -86,11 +67,11 @@ class _SettingsPageState extends State<SettingsPage> {
         });
         return;
       }
-
+      // Get settings specific to the logged-in parent
       final uri =
           Uri.parse("$kBackendBaseUrl/parents/settings/$userId");
       final resp = await http.get(uri);
-
+      // Success state
       if (resp.statusCode == 200) {
         final raw = jsonDecode(resp.body);
         if (raw is! Map<String, dynamic>) {
@@ -100,40 +81,8 @@ class _SettingsPageState extends State<SettingsPage> {
           });
           return;
         }
-
-        final data = raw;
         setState(() {
-          attentionTemp =
-              (data["attention_temp"] as num?)?.toDouble() ??
-                  attentionTemp;
-          feverTemp =
-              (data["fever_temp"] as num?)?.toDouble() ?? feverTemp;
-          highFeverTemp =
-              (data["high_fever_temp"] as num?)?.toDouble() ??
-                  highFeverTemp;
-          lowTemp =
-              (data["low_temp"] as num?)?.toDouble() ?? lowTemp;
-
-          rapidRiseAlert =
-              (data["rapid_rise_alert"] as bool?) ?? rapidRiseAlert;
-          rapidDropAlert =
-              (data["rapid_drop_alert"] as bool?) ?? rapidDropAlert;
-
-          repeatAlerts =
-              (data["repeat_alerts"] as String?) ?? repeatAlerts;
-          quietHours =
-              (data["quiet_hours"] as String?) ?? quietHours;
-
-          dataStorage =
-              (data["data_storage"] as String?) ?? dataStorage;
-          backupToCloud =
-              (data["backup_to_cloud"] as bool?) ?? backupToCloud;
-
-          useAiDetection =
-              (data["use_ai_detection"] as bool?) ?? useAiDetection;
-          useDataAnonymously =
-              (data["use_data_anonymously"] as bool?) ??
-                  useDataAnonymously;
+          _settings = ParentSettings.fromJson(raw);
           _loading = false;
         });
       } else if (resp.statusCode == 404) {
@@ -540,15 +489,14 @@ Future<void> _deleteAccount() async {
                       children: [
                         LabeledField(
                           label:
-                              "Attention: rising and above ${attentionTemp.toStringAsFixed(1)} °C",
+                              "Attention: rising and above ${_settings.attentionTemp.toStringAsFixed(1)} °C",
                           trailingText:
-                              "${attentionTemp.toStringAsFixed(1)} °C",
+                              "${_settings.attentionTemp.toStringAsFixed(1)} °C",
                           onTap: () {
                             _showTemperatureDialog(
                               "Attention Temperature",
-                              attentionTemp,
-                              (value) => setState(
-                                  () => attentionTemp = value),
+                              _settings.attentionTemp,
+                              (value) => setState(() => _settings = _settings.copyWith(attentionTemp: value)),
                               "attention_temp",
                             );
                           },
@@ -556,15 +504,14 @@ Future<void> _deleteAccount() async {
                         const SizedBox(height: 8),
                         LabeledField(
                           label:
-                              "Fever: above ${feverTemp.toStringAsFixed(1)} °C",
+                              "Fever: above ${_settings.feverTemp.toStringAsFixed(1)} °C",
                           trailingText:
-                              "${feverTemp.toStringAsFixed(1)} °C",
+                              "${_settings.feverTemp.toStringAsFixed(1)} °C",
                           onTap: () {
                             _showTemperatureDialog(
                               "Fever Temperature",
-                              feverTemp,
-                              (value) =>
-                                  setState(() => feverTemp = value),
+                              _settings.feverTemp,
+                              (value) => setState(() => _settings = _settings.copyWith(feverTemp: value)),
                               "fever_temp",
                             );
                           },
@@ -572,15 +519,14 @@ Future<void> _deleteAccount() async {
                         const SizedBox(height: 8),
                         LabeledField(
                           label:
-                              "High fever: above ${highFeverTemp.toStringAsFixed(1)} °C",
+                              "High fever: above ${_settings.highFeverTemp.toStringAsFixed(1)} °C",
                           trailingText:
-                              "${highFeverTemp.toStringAsFixed(1)} °C",
+                              "${_settings.highFeverTemp.toStringAsFixed(1)} °C",
                           onTap: () {
                             _showTemperatureDialog(
                               "High Fever Temperature",
-                              highFeverTemp,
-                              (value) => setState(
-                                  () => highFeverTemp = value),
+                              _settings.highFeverTemp,
+                              (value) => setState(() => _settings = _settings.copyWith(highFeverTemp: value)),
                               "high_fever_temp",
                             );
                           },
@@ -588,14 +534,14 @@ Future<void> _deleteAccount() async {
                         const SizedBox(height: 8),
                         LabeledField(
                           label:
-                              "Low temperature: below ${lowTemp.toStringAsFixed(1)} °C",
+                              "Low temperature: below ${_settings.lowTemp.toStringAsFixed(1)} °C",
                           trailingText:
-                              "${lowTemp.toStringAsFixed(1)} °C",
+                              "${_settings.lowTemp.toStringAsFixed(1)} °C",
                           onTap: () {
                             _showTemperatureDialog(
                               "Low Temperature",
-                              lowTemp,
-                              (value) => setState(() => lowTemp = value),
+                              _settings.lowTemp,
+                              (value) => setState(() => _settings = _settings.copyWith(lowTemp: value)),
                               "low_temp",
                             );
                           },
@@ -603,35 +549,35 @@ Future<void> _deleteAccount() async {
                         const SizedBox(height: 8),
                         ToggleRow(
                           label: "Rapid rise alert",
-                          value: rapidRiseAlert,
+                          value: _settings.rapidRiseAlert,
                           onChanged: (v) {
-                            final old = rapidRiseAlert;
-                            setState(() => rapidRiseAlert = v);
+                            final old = _settings.rapidRiseAlert;
+                            setState(() => _settings = _settings.copyWith(rapidRiseAlert: v));
                             _patchSetting({"rapid_rise_alert": v}).then((ok) {
-                              if (!ok && mounted) setState(() => rapidRiseAlert = old);
+                              if (!ok && mounted) setState(() => _settings = _settings.copyWith(rapidRiseAlert: old));
                             });
                           },
                         ),
                         const SizedBox(height: 4),
                         ToggleRow(
                           label: "Rapid drop alert",
-                          value: rapidDropAlert,
+                          value: _settings.rapidDropAlert,
                           onChanged: (v) {
-                            final old = rapidDropAlert;
-                            setState(() => rapidDropAlert = v);
+                            final old = _settings.rapidDropAlert;
+                            setState(() => _settings = _settings.copyWith(rapidDropAlert: v));
                             _patchSetting({"rapid_drop_alert": v}).then((ok) {
-                              if (!ok && mounted) setState(() => rapidDropAlert = old);
+                              if (!ok && mounted) setState(() => _settings = _settings.copyWith(rapidDropAlert: old));
                             });
                           },
                         ),
                         const SizedBox(height: 8),
                         DropdownRow(
                           label: "Repeat alerts while abnormal",
-                          value: repeatAlerts,
+                          value: _settings.repeatAlerts,
                           onTap: () {
                             _showDropdownDialog(
                               "Repeat Alerts",
-                              repeatAlerts,
+                              _settings.repeatAlerts,
                               [
                                 "Never",
                                 "Every 5 minutes",
@@ -639,8 +585,7 @@ Future<void> _deleteAccount() async {
                                 "Every 30 minutes",
                                 "Every hour"
                               ],
-                              (value) =>
-                                  setState(() => repeatAlerts = value),
+                              (value) => setState(() => _settings = _settings.copyWith(repeatAlerts: value)),
                               "repeat_alerts",
                             );
                           },
@@ -648,12 +593,11 @@ Future<void> _deleteAccount() async {
                         const SizedBox(height: 8),
                         LabeledField(
                           label: "Quiet hours",
-                          trailingText: quietHours,
+                          trailingText: _settings.quietHours,
                           onTap: () {
                             _showQuietHoursPicker(
-                              currentValue: quietHours,
-                              onSave: (value) =>
-                                  setState(() => quietHours = value),
+                              currentValue: _settings.quietHours,
+                              onSave: (value) => setState(() => _settings = _settings.copyWith(quietHours: value)),
                               backendField: "quiet_hours",
                             );
                           },
