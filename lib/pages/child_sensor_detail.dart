@@ -17,7 +17,6 @@ import 'package:flutter/material.dart';
 import 'package:feverdream_frontend/config/api_config.dart';
 import 'package:http/http.dart' as http;
 
-/// Child sensor detail page: one child, one sensor timeline.
 class ChildSensorDetailPage extends StatefulWidget {
   final int childId;
   final int sensorId;
@@ -404,7 +403,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
 
                   const SizedBox(height: 16),
 
-                  // Min / Max / Avg card
+                  // Min / Max / Avg temperature card
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(

@@ -1,7 +1,9 @@
 import "dart:convert";
 
 import "package:feverdream_frontend/config/api_config.dart";
+import "package:feverdream_frontend/models/child_request.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
+import "package:feverdream_frontend/widgets/condition_chip.dart";
 import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
@@ -34,7 +36,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
     _nameController.dispose();
     super.dispose();
   }
-
+  // date of birth picker
   Future<void> _pickDob() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
@@ -61,17 +63,14 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
     }
 
     setState(() => _submitting = true);
-
+    
     try {
-      final dobText = DateFormat('yyyy-MM-dd').format(_selectedDob!);
-      final body = jsonEncode({
-        "name": name,
-        "date_of_birth": dobText,
-        "medical_history": _selectedConditions.isEmpty
-            ? null
-            : _selectedConditions.join(", "),
-        "parent_ids": [widget.parentId],
-      });
+      final body = jsonEncode(ChildRequest(
+        name: name,
+        dateOfBirth: DateFormat('yyyy-MM-dd').format(_selectedDob!),
+        medicalHistory: _selectedConditions.isEmpty ? null : _selectedConditions.join(", "),
+        parentIds: [widget.parentId],
+      ).toJson());
 
       final uri = Uri.parse("$kBackendBaseUrl/children");
       final response = await http.post(
@@ -258,10 +257,10 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                         runSpacing: 8,
                         alignment: WrapAlignment.center,
                         children: [
-                          _buildConditionChip("Premature birth"),
-                          _buildConditionChip("Febrile seizures"),
-                          _buildConditionChip("Diabetes"),
-                          _buildConditionChip("Other")
+                          ConditionChip(label: "Premature birth", selected: _selectedConditions.contains("Premature birth"), onTap: () => _toggleCondition("Premature birth")),
+                          ConditionChip(label: "Febrile seizures", selected: _selectedConditions.contains("Febrile seizures"), onTap: () => _toggleCondition("Febrile seizures")),
+                          ConditionChip(label: "Diabetes", selected: _selectedConditions.contains("Diabetes"), onTap: () => _toggleCondition("Diabetes")),
+                          ConditionChip(label: "Other", selected: _selectedConditions.contains("Other"), onTap: () => _toggleCondition("Other")),
                         ],
                       ),
                       const SizedBox(height: 32),
@@ -296,29 +295,6 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildConditionChip(String label) {
-    final c = AppColors.of(context);
-    final isSelected = _selectedConditions.contains(label);
-    return GestureDetector(
-      onTap: () => _toggleCondition(label),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFB8D4FF) : c.cardBackground,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.black : c.textPrimary,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
         ),
       ),
     );

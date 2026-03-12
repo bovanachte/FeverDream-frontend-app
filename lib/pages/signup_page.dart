@@ -26,6 +26,11 @@ class _SignUpPageState extends State<SignUpPage> {
     super.dispose();
   }
 
+  @override 
+  void initState() {
+    super.initState();
+  }
+
   Future<void> _signUp() async {
     if (!_formKey.currentState!.validate()) return;
 

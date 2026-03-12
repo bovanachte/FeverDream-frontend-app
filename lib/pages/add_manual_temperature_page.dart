@@ -31,10 +31,7 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
 
   final TextEditingController _tempController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
-
-  /// null means "now" — resolved at save time.
   DateTime? _selectedTime;
-
   bool _saving = false;
 
   @override

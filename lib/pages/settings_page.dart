@@ -42,11 +42,6 @@ class _SettingsPageState extends State<SettingsPage> {
     _loadSettings();
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
   Future<String?> _currentUserId() async {
     final user = FirebaseAuth.instance.currentUser;
     return user?.uid;

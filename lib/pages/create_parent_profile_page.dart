@@ -1,7 +1,7 @@
 import "dart:convert";
 
 import "package:feverdream_frontend/config/api_config.dart";
-import "package:feverdream_frontend/models/parent_profile.dart";
+import "package:feverdream_frontend/models/parent_profile_request.dart";
 import "package:feverdream_frontend/theme/temperature_unit_notifier.dart";
 import "package:feverdream_frontend/services/notification_service.dart";
 import "package:feverdream_frontend/pages/onboarding_page.dart";
@@ -45,47 +45,12 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
   bool _isLoading = false;
 
   @override
-  void initState() {
-    super.initState();
-    _loadExistingProfile();
-  }
-
-  @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
     _emergencyContactController.dispose();
     _aboutMeController.dispose();
     super.dispose();
-  }
-
-  Future<void> _loadExistingProfile() async {
-    try {
-      final uri =
-          Uri.parse("$kBackendBaseUrl/parents/profile/${widget.userId}");
-      final response = await http.get(uri);
-      debugPrint("CreateParentProfilePage status: ${response.statusCode}");
-
-      if (response.statusCode == 200) {
-        final profile = ParentProfile.fromJson(
-            jsonDecode(response.body) as Map<String, dynamic>);
-        setState(() {
-          _nameController.text = profile.name;
-          _phoneController.text = profile.phone ?? "";
-          _emergencyContactController.text = profile.emergencyContact ?? "";
-          preferredLanguage = profile.preferredLanguage;
-          temperatureUnit = profile.temperatureUnit;
-          summaryEmails = profile.summaryEmails;
-          pushNotif = profile.pushNotifications;
-          emailNotif = profile.emailNotifications;
-          quietHours = profile.quietHours;
-          _aboutMeController.text = profile.aboutMe ?? "";
-        });
-      }
-      // 404 = geen profiel; negeren en leeg formulier tonen
-    } catch (_) {
-      // Optional: logging/snackbar
-    }
   }
 
   void _showError(String message) {
@@ -104,20 +69,20 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
     final emergencyContact = _emergencyContactController.text.trim();
     final about = _aboutMeController.text.trim();
 
-    final body = jsonEncode({
-      "user_id": widget.userId,
-      "user_email": widget.userEmail,
-      "name": name,
-      "phone": phone.isEmpty ? null : phone,
-      "emergency_contact": emergencyContact.isEmpty ? null : emergencyContact,
-      "preferred_language": preferredLanguage,
-      "temperature_unit": temperatureUnit,
-      "summary_emails": summaryEmails,
-      "push_notifications": pushNotif,
-      "email_notifications": emailNotif,
-      "quiet_hours": quietHours,
-      "about_me": about.isEmpty ? null : about,
-    });
+    final body = jsonEncode(ParentProfileRequest(
+      userId: widget.userId,
+      userEmail: widget.userEmail,
+      name: name,
+      phone: phone.isEmpty ? null : phone,
+      emergencyContact: emergencyContact.isEmpty ? null : emergencyContact,
+      preferredLanguage: preferredLanguage,
+      temperatureUnit: temperatureUnit,
+      summaryEmails: summaryEmails,
+      pushNotifications: pushNotif,
+      emailNotifications: emailNotif,
+      quietHours: quietHours,
+      aboutMe: about.isEmpty ? null : about,
+    ).toJson());
 
     try {
       final uri = Uri.parse("$kBackendBaseUrl/parents/");
@@ -132,8 +97,6 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
       if (!mounted) return;
 
       if (response.statusCode == 201 || response.statusCode == 200) {
-        // Profile now exists — retry FCM token registration which failed
-        // earlier because the profile row didn't exist yet at login time.
         await NotificationService.uploadFcmToken();
         if (!mounted) return;
         Navigator.of(context).pushAndRemoveUntil(
