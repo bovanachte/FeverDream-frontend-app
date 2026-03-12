@@ -197,7 +197,8 @@ class _SignUpPageState extends State<SignUpPage> {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your email';
                       }
-                      if (!value.contains('@')) {
+                      final emailRegex = RegExp(r'^[\w.+\-]+@[\w\-]+\.[a-zA-Z]{2,}$');
+                      if (!emailRegex.hasMatch(value.trim())) {
                         return 'Please enter a valid email';
                       }
                       return null;
