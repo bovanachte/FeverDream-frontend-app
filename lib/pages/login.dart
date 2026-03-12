@@ -1,5 +1,6 @@
 import 'package:feverdream_frontend/pages/signup_page.dart';
 import 'package:feverdream_frontend/pages/forgot_password_page.dart';
+import 'package:feverdream_frontend/services/notification_service.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:feverdream_frontend/widgets/big_button.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +36,7 @@ class _LoginPageState extends State<LoginPage> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
+      await NotificationService.uploadFcmToken();
       // Navigation to home will be handled by auth state listener
     } on FirebaseAuthException catch (e) {
       String message = 'An error occurred';
