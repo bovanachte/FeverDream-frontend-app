@@ -3,14 +3,12 @@ import "dart:convert";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:feverdream_frontend/theme/color_palette.dart";
 import "package:feverdream_frontend/theme/color_palette_notifier.dart";
-import "package:shared_preferences/shared_preferences.dart";
 import "package:feverdream_frontend/theme/font_size_notifier.dart";
 import "package:feverdream_frontend/theme/theme_notifier.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/labeled_field.dart";
 import "package:feverdream_frontend/widgets/settings_section.dart";
 import "package:feverdream_frontend/widgets/toggle_row.dart";
-import "package:feverdream_frontend/widgets/two_column_text_row.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
@@ -196,87 +194,117 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  Future<void> _deleteAccount() async {
-    final c = AppColors.of(context);
+Future<void> _deleteAccount() async {
+  final c = AppColors.of(context);
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: c.dialogBackground,
-        title: Text(
-          "Delete account?",
-          style: TextStyle(color: c.textPrimary),
-        ),
-        content: Text(
-          "This will permanently delete your account and all associated data. This action cannot be undone.",
-          style: TextStyle(color: c.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text("Cancel", style: TextStyle(color: c.textSecondary)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              "Delete",
-              style: TextStyle(color: Colors.pinkAccent),
-            ),
-          ),
-        ],
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: c.dialogBackground,
+      title: Text(
+        "Delete account?",
+        style: TextStyle(color: c.textPrimary),
       ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    // Show loading
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator()),
-    );
-
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) return;
-
-      // TODO: enable when backend endpoint is ready
-      // final uri = Uri.parse("$kBackendBaseUrl/parents/profile/${user.uid}");
-      // await http.delete(uri);
-
-      await user.delete();
-      // authStateChanges() stream in main.dart will navigate to LoginPage
-    } on FirebaseAuthException catch (e) {
-      if (!mounted) return;
-      Navigator.of(context).pop(); // dismiss loading
-      if (e.code == "requires-recent-login") {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              "Please sign out, sign back in, and try again.",
-            ),
-            backgroundColor: Colors.orange,
+      content: Text(
+        "This will permanently delete your account and all associated data. This action cannot be undone.",
+        style: TextStyle(color: c.textSecondary),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text("Cancel", style: TextStyle(color: c.textSecondary)),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text(
+            "Delete",
+            style: TextStyle(color: Colors.pinkAccent),
           ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Failed to delete account: ${e.message}"),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } catch (e) {
+        ),
+      ],
+    ),
+  );
+
+  if (confirmed != true || !mounted) return;
+
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const Center(child: CircularProgressIndicator()),
+  );
+
+  try {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    // Step 1: fetch the parent profile to get the integer parent_id
+    final profileUri = Uri.parse("$kBackendBaseUrl/parents/profile/${user.uid}");
+    final profileResp = await http.get(profileUri);
+
+    if (profileResp.statusCode != 200) {
       if (!mounted) return;
       Navigator.of(context).pop(); // dismiss loading
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Error deleting account: $e"),
+          content: Text("Could not find your profile (${profileResp.statusCode})"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    final profileData = jsonDecode(profileResp.body) as Map<String, dynamic>;
+    final parentId = profileData["id"] as int;
+
+    // Step 2: delete the backend parent profile (handles child unlinking logic)
+    final deleteUri = Uri.parse("$kBackendBaseUrl/parents/$parentId");
+    final deleteResp = await http.delete(deleteUri);
+
+    if (deleteResp.statusCode != 200) {
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Failed to delete profile (${deleteResp.statusCode})"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // Step 3: delete the Firebase account
+    await user.delete();
+    // authStateChanges() in main.dart navigates to LoginPage automatically
+
+  } on FirebaseAuthException catch (e) {
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    if (e.code == "requires-recent-login") {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please sign out, sign back in, and try again."),
+          backgroundColor: Colors.orange,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Failed to delete account: ${e.message}"),
           backgroundColor: Colors.red,
         ),
       );
     }
+  } catch (e) {
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Error deleting account: $e"),
+        backgroundColor: Colors.red,
+      ),
+    );
   }
+}
 
   TimeOfDay _parseTime(String s) {
     final parts = s.split(":");
