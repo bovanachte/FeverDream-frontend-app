@@ -7,6 +7,8 @@ import 'package:feverdream_frontend/pages/login.dart';
 import 'package:feverdream_frontend/pages/onboarding_page.dart';
 import 'package:feverdream_frontend/services/notification_service.dart';
 import 'package:feverdream_frontend/theme/app_theme.dart';
+import 'package:feverdream_frontend/theme/color_palette.dart';
+import 'package:feverdream_frontend/theme/color_palette_notifier.dart';
 import 'package:feverdream_frontend/theme/font_size_notifier.dart';
 import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
 import 'package:feverdream_frontend/theme/theme_notifier.dart';
@@ -27,6 +29,7 @@ Future<void> main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await ThemeNotifier.load();
+  await ColorPaletteNotifier.load();
   await TemperatureUnitNotifier.load();
   await FontSizeNotifier.load();
 
@@ -84,25 +87,35 @@ class MyApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: ThemeNotifier.instance,
       builder: (context, themeMode, _) {
-        return ValueListenableBuilder<FontSizeOption>(
-          valueListenable: FontSizeNotifier.instance,
-          builder: (context, fontSizeOption, _) {
-            return MaterialApp(
-              title: 'Fever Dream',
-              debugShowCheckedModeBanner: false,
-              navigatorKey: NotificationService.navigatorKey,
-              theme: buildLightTheme(),
-              darkTheme: buildDarkTheme(),
-              themeMode: themeMode,
-              builder: (context, child) {
-                return MediaQuery(
-                  data: MediaQuery.of(context).copyWith(
-                    textScaler: TextScaler.linear(fontSizeOption.scaleFactor),
-                  ),
-                  child: child!,
+        return ValueListenableBuilder<ColorPalette>(
+          valueListenable: ColorPaletteNotifier.instance,
+          builder: (context, palette, _) {
+            return ValueListenableBuilder<FontSizeOption>(
+              valueListenable: FontSizeNotifier.instance,
+              builder: (context, fontSizeOption, _) {
+                return MaterialApp(
+                  title: 'Fever Dream',
+                  debugShowCheckedModeBanner: false,
+                  navigatorKey: NotificationService.navigatorKey,
+                  theme: buildLightTheme(palette),
+                  darkTheme: buildDarkTheme(palette),
+                  themeMode: themeMode,
+                  builder: (context, child) {
+                    // Keep status bar icons in sync with the active theme.
+                    final isDark = Theme.of(context).brightness == Brightness.dark;
+                    SystemChrome.setSystemUIOverlayStyle(
+                      isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+                    );
+                    return MediaQuery(
+                      data: MediaQuery.of(context).copyWith(
+                        textScaler: TextScaler.linear(fontSizeOption.scaleFactor),
+                      ),
+                      child: child!,
+                    );
+                  },
+                  home: const _AuthGate(),
                 );
               },
-              home: const _AuthGate(),
             );
           },
         );

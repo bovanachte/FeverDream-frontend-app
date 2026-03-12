@@ -1,3 +1,4 @@
+import 'package:feverdream_frontend/theme/color_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_colors.dart';
@@ -9,14 +10,14 @@ const _pageTransitionsTheme = PageTransitionsTheme(
   },
 );
 
-ThemeData buildDarkTheme() {
-  final colors = AppColors.dark();
+ThemeData buildDarkTheme([ColorPalette palette = ColorPalette.bloom]) {
+  final colors = AppColors.dark(palette);
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
     fontFamily: 'DMSans',
     colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.deepPurple,
+      seedColor: palette.darkAccent,
       brightness: Brightness.dark,
     ),
     scaffoldBackgroundColor: colors.scaffoldBackground,
@@ -30,14 +31,14 @@ ThemeData buildDarkTheme() {
   );
 }
 
-ThemeData buildLightTheme() {
-  final colors = AppColors.light();
+ThemeData buildLightTheme([ColorPalette palette = ColorPalette.bloom]) {
+  final colors = AppColors.light(palette);
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
     fontFamily: 'DMSans',
     colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.deepPurple,
+      seedColor: palette.lightAccent,
       brightness: Brightness.light,
     ),
     scaffoldBackgroundColor: colors.scaffoldBackground,

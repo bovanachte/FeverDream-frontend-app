@@ -1,6 +1,8 @@
 import "dart:convert";
 
 import "package:feverdream_frontend/theme/app_colors.dart";
+import "package:feverdream_frontend/theme/color_palette.dart";
+import "package:feverdream_frontend/theme/color_palette_notifier.dart";
 import "package:shared_preferences/shared_preferences.dart";
 import "package:feverdream_frontend/theme/font_size_notifier.dart";
 import "package:feverdream_frontend/theme/theme_notifier.dart";
@@ -679,7 +681,51 @@ class _SettingsPageState extends State<SettingsPage> {
                                 fontSizeNotifier.setByLabel(value);
                                 setState(() {});
                               },
-                              "font_size", // if you want to persist this too
+                              "font_size",
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          "Colour theme",
+                          style: TextStyle(
+                            color: c.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        ValueListenableBuilder<ColorPalette>(
+                          valueListenable: ColorPaletteNotifier.instance,
+                          builder: (context, selected, _) {
+                            return Row(
+                              children: ColorPalette.values.map((palette) {
+                                final isSelected = palette == selected;
+                                return GestureDetector(
+                                  onTap: () => ColorPaletteNotifier.instance.setPalette(palette),
+                                  child: Tooltip(
+                                    message: palette.label,
+                                    child: AnimatedContainer(
+                                      duration: const Duration(milliseconds: 200),
+                                      margin: const EdgeInsets.only(right: 10),
+                                      width: 32,
+                                      height: 32,
+                                      decoration: BoxDecoration(
+                                        color: palette.swatch,
+                                        shape: BoxShape.circle,
+                                        border: isSelected
+                                            ? Border.all(color: c.textPrimary, width: 2.5)
+                                            : Border.all(color: Colors.transparent, width: 2.5),
+                                        boxShadow: isSelected
+                                            ? [BoxShadow(color: palette.swatch.withValues(alpha: 0.5), blurRadius: 6, spreadRadius: 1)]
+                                            : null,
+                                      ),
+                                      child: isSelected
+                                          ? Icon(Icons.check, size: 16, color: Colors.white.withValues(alpha: 0.9))
+                                          : null,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
                             );
                           },
                         ),
