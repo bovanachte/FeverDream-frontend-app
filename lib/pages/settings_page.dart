@@ -737,39 +737,15 @@ class _SettingsPageState extends State<SettingsPage> {
 
                   // Footer links
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      TextButton(
-                        onPressed: () {
-                          // TODO: open terms
-                        },
-                        child: Text(
-                          "Terms",
-                          style: TextStyle(
-                            color: c.textTertiary,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          // TODO: open privacy
-                        },
-                        child: Text(
-                          "Privacy policy",
-                          style: TextStyle(
-                            color: c.textTertiary,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ),
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [  
                       TextButton(
                         onPressed: _deleteAccount,
                         child: const Text(
                           "Delete my account",
                           style: TextStyle(
                             color: Colors.pinkAccent,
-                            fontSize: 11,
+                            fontSize: 14,
                           ),
                         ),
                       ),

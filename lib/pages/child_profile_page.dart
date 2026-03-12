@@ -17,6 +17,7 @@ import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import 'package:feverdream_frontend/config/api_config.dart';
 import 'package:feverdream_frontend/utils/child_pdf_report.dart';
+import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
 import 'package:http/http.dart' as http;
 
 void _openRootHome(BuildContext context, {int index = 0}) {
@@ -213,7 +214,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
       items.add(FeverProfileItem(
         icon: Icons.thermostat,
         text: "${fp.totalFeverEpisodes} fever episode${fp.totalFeverEpisodes == 1 ? '' : 's'} in the last ${fp.analysisPeriodDays} days"
-            "${fp.highestRecordedTemp != null ? ' · peak ${fp.highestRecordedTemp!.toStringAsFixed(1)} °C' : ''}",
+            "${fp.highestRecordedTemp != null ? ' · peak ${TemperatureUnitNotifier.instance.format(fp.highestRecordedTemp!)}' : ''}",
       ));
     }
 

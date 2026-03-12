@@ -473,13 +473,6 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                                   );
                                 },
                               ),
-                              const SizedBox(height: 8),
-                              ToggleRow(
-                                label: "Summary Emails",
-                                value: summaryEmails,
-                                onChanged: (v) =>
-                                    setState(() => summaryEmails = v),
-                              ),
                             ],
                           ),
                         ),
@@ -496,13 +489,6 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                                 value: pushNotif,
                                 onChanged: (v) =>
                                     setState(() => pushNotif = v),
-                              ),
-                              const SizedBox(height: 4),
-                              ToggleRow(
-                                label: "Email Notifications",
-                                value: emailNotif,
-                                onChanged: (v) =>
-                                    setState(() => emailNotif = v),
                               ),
                               const SizedBox(height: 8),
                               LabeledField(
@@ -526,27 +512,37 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                         _ParentSection(
                           title: "About Me",
                           child: Container(
-                            padding: const EdgeInsets.all(12),
+                            width: double.infinity,
+                            constraints: const BoxConstraints(minHeight: 88),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: c.cardBackground,
                               borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: c.textTertiary.withValues(alpha: 0.3),
+                                width: 1,
+                              ),
                             ),
                             child: TextFormField(
                               controller: _aboutMeController,
                               maxLines: 4,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 hintText:
                                     "Tell us about yourself and your care preferences...",
                                 hintStyle: TextStyle(
-                                  color: Colors.black38,
-                                  fontSize: 13,
+                                  color: c.textTertiary,
+                                  fontSize: 14,
                                 ),
                                 border: InputBorder.none,
                                 contentPadding: EdgeInsets.zero,
                               ),
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 13,
+                              style: TextStyle(
+                                color: c.textPrimary,
+                                fontSize: 14,
+                                height: 1.4,
                               ),
                             ),
                           ),
