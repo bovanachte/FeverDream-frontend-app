@@ -44,7 +44,32 @@ class TemperatureChart extends StatelessWidget {
     final maxY = hasData
         ? (temps.reduce((a, b) => a > b ? a : b) + 0.5).ceilToDouble()
         : 42.0;
-    final xInterval = maxHours > 12 ? 6.0 : maxHours > 4 ? 2.0 : 1.0;
+
+    // For a single reading, center it by spreading the axis symmetrically.
+    final isSinglePoint = spots.length == 1;
+    final halfRange = selectedRangeHours / 2.0;
+    final xMin = isSinglePoint ? -halfRange : 0.0;
+    final xMax = isSinglePoint ? halfRange : (maxHours > 0 ? maxHours : 1.0);
+
+    // Scale label density and format to the selected range.
+    final double xInterval;
+    final String Function(double) xLabel;
+    if (selectedRangeHours >= 168) {
+      xInterval = 24.0;
+      xLabel = (v) => DateFormat('E d').format(first.add(Duration(minutes: (v * 60).round())));
+    } else if (selectedRangeHours >= 72) {
+      xInterval = 12.0;
+      xLabel = (v) => DateFormat('E HH:mm').format(first.add(Duration(minutes: (v * 60).round())));
+    } else if (selectedRangeHours >= 24) {
+      xInterval = 6.0;
+      xLabel = (v) => DateFormat('HH:mm').format(first.add(Duration(minutes: (v * 60).round())));
+    } else if (selectedRangeHours >= 6) {
+      xInterval = 2.0;
+      xLabel = (v) => DateFormat('HH:mm').format(first.add(Duration(minutes: (v * 60).round())));
+    } else {
+      xInterval = 1.0;
+      xLabel = (v) => DateFormat('HH:mm').format(first.add(Duration(minutes: (v * 60).round())));
+    }
 
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 16, 16, 8),
@@ -89,8 +114,8 @@ class TemperatureChart extends StatelessWidget {
                   duration: const Duration(milliseconds: 400),
                   curve: Curves.easeInOut,
                   LineChartData(
-                    minX: 0,
-                    maxX: maxHours > 0 ? maxHours : 1,
+                    minX: xMin,
+                    maxX: xMax,
                     minY: minY,
                     maxY: maxY,
                     lineBarsData: [
@@ -170,11 +195,10 @@ class TemperatureChart extends StatelessWidget {
                           reservedSize: 22,
                           interval: xInterval,
                           getTitlesWidget: (value, meta) {
-                            final dt = first.add(Duration(minutes: (value * 60).round()));
                             return Padding(
                               padding: const EdgeInsets.only(top: 4),
                               child: Text(
-                                DateFormat('HH:mm').format(dt),
+                                xLabel(value),
                                 style: TextStyle(color: c.textTertiary, fontSize: 9),
                               ),
                             );
