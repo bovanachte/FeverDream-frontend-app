@@ -1,7 +1,11 @@
+import "dart:convert";
+
+import "package:feverdream_frontend/config/api_config.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
+import "package:http/http.dart" as http;
 
 /// Helper to navigate back to root home
 void _openRootHome(BuildContext context, {int index = 0}) {
@@ -12,7 +16,14 @@ void _openRootHome(BuildContext context, {int index = 0}) {
 }
 
 class SensorPlacementScreen extends StatefulWidget {
-  const SensorPlacementScreen({super.key});
+  final int childId;
+  final int sensorId;
+
+  const SensorPlacementScreen({
+    super.key,
+    required this.childId,
+    required this.sensorId,
+  });
 
   @override
   State<SensorPlacementScreen> createState() => _SensorPlacementScreenState();
@@ -20,16 +31,24 @@ class SensorPlacementScreen extends StatefulWidget {
 
 class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
 
-  _finishSetup() {
-    
-  }
-
-  _changeBabyIconForTheme() {
-
-  }
-
   String _placement = "Torso";
   bool _seizureDetection = false;
+  bool _saving = false;
+
+  Future<void> _finishSetup() async {
+    setState(() => _saving = true);
+    try {
+      await http.patch(
+        Uri.parse("$kBackendBaseUrl/sensors/${widget.sensorId}"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({"placement": _placement}),
+      );
+    } catch (e) {
+      debugPrint("Failed to save sensor placement: $e");
+    }
+    if (!mounted) return;
+    _openRootHome(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -187,11 +206,9 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 14),
                                 ),
-                                onPressed: () {
-                                  _openRootHome(context, index: 0);
-                                },
-                                child: const Text(
-                                  "Finish Setup",
+                                onPressed: _saving ? null : _finishSetup,
+                                child: Text(
+                                  _saving ? "Saving..." : "Finish Setup",
                                   style: TextStyle(
                                     color: Colors.black,
                                     fontSize: 15,

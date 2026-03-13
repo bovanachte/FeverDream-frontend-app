@@ -14,3 +14,4 @@ import 'dart:io';
 } */
 
 String kBackendBaseUrl = "https://tbc-fever-dream.com/api/v1";
+const String kCompanionBaseUrl = "https://tbc-fever-dream.com/companion/api/v1";

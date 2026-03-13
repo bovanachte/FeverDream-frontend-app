@@ -152,7 +152,7 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
             // fire both requests concurrently
             final results = await Future.wait([
               http.get(Uri.parse("$kBackendBaseUrl/temperature/child/${child.id}")),
-              http.get(Uri.parse("$kBackendBaseUrl/sensors/child/${child.id}")),
+              http.get(Uri.parse("$kCompanionBaseUrl/sensors/?child_id=${child.id}")),
             ]);
 
             // parse temperature response

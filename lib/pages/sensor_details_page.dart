@@ -99,7 +99,7 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
 
   Future<void> _fetchReadings() async {
     final uri = Uri.parse(
-        "$kBackendBaseUrl/temperature/child/${widget.childId}?range_hours=24");
+        "$kBackendBaseUrl/temperature/child/${widget.childId}");
     final resp = await http.get(uri);
     if (resp.statusCode == 200) {
       final raw = jsonDecode(resp.body);
@@ -185,8 +185,8 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
 
     try {
       final uri =
-          Uri.parse("$kBackendBaseUrl/sensors/${widget.sensorId}");
-      final resp = await http.delete(uri);
+          Uri.parse("$kCompanionBaseUrl/sensors/${widget.sensorId}/unpair");
+      final resp = await http.post(uri);
 
       if (!mounted) return;
 

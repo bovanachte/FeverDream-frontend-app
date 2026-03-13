@@ -18,7 +18,9 @@ void _openRootHome(BuildContext context, {int index = 0}) {
 }
 
 class ScanSensorScreen extends StatefulWidget {
-  const ScanSensorScreen({super.key});
+  final int childId;
+
+  const ScanSensorScreen({super.key, required this.childId});
 
   @override
   State<ScanSensorScreen> createState() => _ScanSensorScreenState();
@@ -40,40 +42,39 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
     });
 
     try {
-      final uri = Uri.parse("$kBackendBaseUrl/sensors/discover");
+      final uri = Uri.parse("$kCompanionBaseUrl/sensors/");
       final resp = await http.get(uri);
 
       if (resp.statusCode == 200) {
         final raw = jsonDecode(resp.body);
         if (raw is List) {
+          final all = raw
+              .whereType<Map<String, dynamic>>()
+              .map(Sensor.fromJson)
+              .toList();
+          // Only show unpaired sensors
           setState(() {
-            _sensors = raw
-                .whereType<Map<String, dynamic>>()
-                .map(Sensor.fromJson)
-                .toList();
+            _sensors = all.where((s) => s.childId == null).toList();
           });
+          if (_sensors.isEmpty) {
+            setState(() {
+              _error =
+                  "No unpaired sensors found. Make sure the companion app is running and registered.";
+            });
+          }
         } else {
-          setState(() {
-            _error = "Unexpected response format from server.";
-          });
+          setState(() => _error = "Unexpected response format from server.");
         }
       } else {
         setState(() {
-          _error =
-              "Error ${resp.statusCode}: ${resp.reasonPhrase ?? 'Unknown error'}";
+          _error = "Error ${resp.statusCode}: ${resp.reasonPhrase ?? 'Unknown error'}";
         });
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _error = "Could not scan for sensors: $e";
-      });
+      setState(() => _error = "Could not scan for sensors: $e");
     } finally {
-      if (mounted) {
-        setState(() {
-          _isScanning = false;
-        });
-      }
+      if (mounted) setState(() => _isScanning = false);
     }
   }
 
@@ -91,38 +92,32 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
     });
 
     try {
-      final uri = Uri.parse("$kBackendBaseUrl/sensors/connect");
+      final uri = Uri.parse("$kCompanionBaseUrl/sensors/${_selectedSensor!.id}/pair");
       final resp = await http.post(
         uri,
         headers: {"Content-Type": "application/json"},
-        body: jsonEncode({"sensor_id": _selectedSensor!.id}),
+        body: jsonEncode({"child_id": widget.childId}),
       );
 
       if (resp.statusCode == 200 || resp.statusCode == 201) {
-        // Go to placement step with connected sensor
         if (!mounted) return;
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => SensorPlacementScreen(
+              childId: widget.childId,
+              sensorId: _selectedSensor!.id,
             ),
           ),
         );
       } else {
         setState(() {
-          _error =
-              "Failed to connect: ${resp.statusCode} ${resp.reasonPhrase ?? ''}";
+          _error = "Failed to connect: ${resp.statusCode} ${resp.reasonPhrase ?? ''}";
         });
       }
     } catch (e) {
-      setState(() {
-        _error = "Could not connect to sensor: $e";
-      });
+      setState(() => _error = "Could not connect to sensor: $e");
     } finally {
-      if (mounted) {
-        setState(() {
-          _isConnecting = false;
-        });
-      }
+      if (mounted) setState(() => _isConnecting = false);
     }
   }
 
@@ -131,7 +126,7 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
     final c = AppColors.of(context);
 
     return AppScaffoldWithNav(
-      selectedIndex: 1, // "Add" tab
+      selectedIndex: 1,
       onDestinationSelected: (i) => _openRootHome(context, index: i),
       body: SafeArea(
         child: Column(
@@ -139,8 +134,7 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
           children: [
             // Header
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               color: c.headerBackground,
               child: Row(
                 children: [
@@ -171,15 +165,11 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
             if (_error != null)
               Container(
                 width: double.infinity,
-                color: Colors.red.withOpacity(0.1),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                color: Colors.red.withValues(alpha: 0.1),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Text(
                   _error!,
-                  style: const TextStyle(
-                    color: Colors.red,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: Colors.red, fontSize: 12),
                 ),
               ),
 
@@ -189,8 +179,6 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: 16),
-
-                    // Step 1 Container
                     Expanded(
                       child: Container(
                         padding: const EdgeInsets.all(20),
@@ -201,10 +189,8 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Header with checkmark
                             Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
                                   "1. Scan Sensor",
@@ -224,18 +210,13 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
                                         : c.cardBackground,
                                   ),
                                   child: _sensors.isNotEmpty
-                                      ? const Icon(
-                                          Icons.check,
-                                          size: 16,
-                                          color: Colors.black,
-                                        )
+                                      ? const Icon(Icons.check, size: 16, color: Colors.black)
                                       : const SizedBox.shrink(),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 16),
 
-                            // Scan Sensor Button
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
@@ -244,15 +225,11 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(24),
                                   ),
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 14),
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
                                 ),
-                                onPressed:
-                                    _isScanning ? null : _scanForSensors,
+                                onPressed: _isScanning ? null : _scanForSensors,
                                 child: Text(
-                                  _isScanning
-                                      ? "Scanning..."
-                                      : "Scan for Sensors",
+                                  _isScanning ? "Scanning..." : "Scan for Sensors",
                                   style: const TextStyle(
                                     color: Colors.black,
                                     fontSize: 15,
@@ -263,7 +240,6 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
                             ),
                             const SizedBox(height: 16),
 
-                            // List of discovered sensors
                             if (_sensors.isEmpty && !_isScanning)
                               Text(
                                 "No sensors found yet. Tap \"Scan for Sensors\" to search.",
@@ -278,15 +254,11 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
                                   itemCount: _sensors.length,
                                   itemBuilder: (context, index) {
                                     final s = _sensors[index];
-                                    final isSelected =
-                                        s.id == _selectedSensor?.id;
-
+                                    final isSelected = s.id == _selectedSensor?.id;
                                     return ListTile(
                                       title: Text(
                                         s.name,
-                                        style: TextStyle(
-                                          color: c.textPrimary,
-                                        ),
+                                        style: TextStyle(color: c.textPrimary),
                                       ),
                                       subtitle: s.hardwareId.isNotEmpty
                                           ? Text(
@@ -298,15 +270,9 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
                                             )
                                           : null,
                                       trailing: isSelected
-                                          ? Icon(Icons.radio_button_checked,
-                                              color: c.buttonPink)
-                                          : Icon(Icons.radio_button_off,
-                                              color: c.textSecondary),
-                                      onTap: () {
-                                        setState(() {
-                                          _selectedSensor = s;
-                                        });
-                                      },
+                                          ? Icon(Icons.radio_button_checked, color: c.buttonPink)
+                                          : Icon(Icons.radio_button_off, color: c.textSecondary),
+                                      onTap: () => setState(() => _selectedSensor = s),
                                     );
                                   },
                                 ),
@@ -314,7 +280,6 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
 
                             const SizedBox(height: 16),
 
-                            // Connect button
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
@@ -323,16 +288,11 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(24),
                                   ),
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 14),
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
                                 ),
-                                onPressed: _isConnecting
-                                    ? null
-                                    : _connectToSensor,
+                                onPressed: _isConnecting ? null : _connectToSensor,
                                 child: Text(
-                                  _isConnecting
-                                      ? "Connecting..."
-                                      : "Connect and Continue",
+                                  _isConnecting ? "Connecting..." : "Connect and Continue",
                                   style: const TextStyle(
                                     color: Colors.black,
                                     fontSize: 15,

@@ -136,12 +136,16 @@ class NotificationService {
     if (uid == null) return;
 
     try {
-      await http.put(
+      final resp = await http.put(
         Uri.parse('$kBackendBaseUrl/parents/$uid/fcm-token'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'fcm_token': token}),
       );
-      debugPrint('FCM token registered with backend');
+      if (resp.statusCode == 204) {
+        debugPrint('FCM token registered with backend');
+      } else {
+        debugPrint('FCM token upload failed (${resp.statusCode}): ${resp.body}');
+      }
     } catch (e) {
       debugPrint('Failed to register FCM token with backend: $e');
     }

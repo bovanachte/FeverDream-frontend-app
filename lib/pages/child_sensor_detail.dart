@@ -119,11 +119,8 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
   }
 
   Future<void> _fetchReadings() async {
-    // Fetches the maximum window (1 week) so range buttons can filter client-side.
-    // TODO(performance): replace with a server-side range_hours parameter once
-    // the backend supports it, to avoid over-fetching.
     final uri = Uri.parse(
-        "$kBackendBaseUrl/temperature/child/${widget.childId}?range_hours=168");
+        "$kBackendBaseUrl/temperature/child/${widget.childId}");
     final resp = await http.get(uri);
     if (resp.statusCode == 200) {
       final raw = jsonDecode(resp.body);

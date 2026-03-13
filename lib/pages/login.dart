@@ -37,7 +37,6 @@ class _LoginPageState extends State<LoginPage> {
         password: _passwordController.text,
       );
       await NotificationService.uploadFcmToken();
-      // Navigation to home will be handled by auth state listener
     } on FirebaseAuthException catch (e) {
       String message = 'An error occurred';
       if (e.code == 'user-not-found') {

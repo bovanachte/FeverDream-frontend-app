@@ -127,7 +127,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
 
   Future<void> _fetchSensors() async {
     final uri =
-        Uri.parse("$kBackendBaseUrl/sensors/child/${widget.childId}");
+        Uri.parse("$kCompanionBaseUrl/sensors/?child_id=${widget.childId}");
     final resp = await http.get(uri);
     if (resp.statusCode == 200) {
       final raw = jsonDecode(resp.body);
@@ -559,7 +559,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                               onPressed: () {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
-                                    builder: (_) => ScanSensorScreen(),
+                                    builder: (_) => ScanSensorScreen(childId: widget.childId),
                                   ),
                                 );
                               },
