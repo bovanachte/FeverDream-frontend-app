@@ -5,23 +5,31 @@ import 'package:feverdream_frontend/config/api_config.dart';
 import 'package:feverdream_frontend/models/parent_profile.dart';
 
 class ParentApi {
-  // Load parent profile in order to get numeric parentId from userId
-  static Future<ParentProfile?> getParentProfile(String userId) async {
+  ParentApi({http.Client? client}) : _client = client ?? http.Client();
+
+  final http.Client _client;
+
+  Future<ParentProfile?> getParentProfile(String userId) async {
     final uri = Uri.parse('$kBackendBaseUrl/parents/profile/$userId');
-    final resp = await http.get(uri);
+    final resp = await _client.get(uri);
     if (resp.statusCode == 200) {
       return ParentProfile.fromJson(
-          jsonDecode(resp.body) as Map<String, dynamic>);
+        jsonDecode(resp.body) as Map<String, dynamic>,
+      );
     }
     if (resp.statusCode == 404) {
-      return null; // parent profile not yet created
+      return null;
     }
     throw Exception('Failed to load parent profile (${resp.statusCode})');
   }
 }
 
 class ChildLinkApi {
-  static Future<Map<String, dynamic>> linkExistingChild({
+  ChildLinkApi({http.Client? client}) : _client = client ?? http.Client();
+
+  final http.Client _client;
+
+  Future<Map<String, dynamic>> linkExistingChild({
     required int parentId,
     required String code,
   }) async {
@@ -30,7 +38,7 @@ class ChildLinkApi {
       'parent_id': parentId,
       'code': code,
     });
-    final resp = await http.post(
+    final resp = await _client.post(
       uri,
       headers: {'Content-Type': 'application/json'},
       body: body,
