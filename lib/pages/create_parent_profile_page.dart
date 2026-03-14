@@ -1,12 +1,9 @@
-import "dart:convert";
-
-import "package:feverdream_frontend/config/api_config.dart";
+import "package:feverdream_frontend/api/parent_api.dart";
 import "package:feverdream_frontend/models/parent_profile_request.dart";
 import "package:feverdream_frontend/theme/temperature_unit_notifier.dart";
 import "package:feverdream_frontend/services/notification_service.dart";
 import "package:feverdream_frontend/pages/onboarding_page.dart";
 import "package:flutter/material.dart";
-import "package:http/http.dart" as http;
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/labeled_field.dart";
@@ -69,7 +66,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
     final emergencyContact = _emergencyContactController.text.trim();
     final about = _aboutMeController.text.trim();
 
-    final body = jsonEncode(ParentProfileRequest(
+    final request = ParentProfileRequest(
       userId: widget.userId,
       userEmail: widget.userEmail,
       name: name,
@@ -82,43 +79,22 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
       emailNotifications: emailNotif,
       quietHours: quietHours,
       aboutMe: about.isEmpty ? null : about,
-    ).toJson());
+    );
 
     try {
-      final uri = Uri.parse("$kBackendBaseUrl/parents/");
-      final response = await http.post(
-        uri,
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: body,
-      );
-
+      await ParentApi().createProfile(request);
       if (!mounted) return;
-
-      if (response.statusCode == 201 || response.statusCode == 200) {
-        await NotificationService.uploadFcmToken();
-        if (!mounted) return;
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (_) => OnboardingPage(userId: widget.userId),
-          ),
-          (route) => false,
-        );
-      } else if (response.statusCode == 400) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        _showError(
-          data["detail"]?.toString() ?? "Profile already exists",
-        );
-      } else {
-        _showError(
-          "Error ${response.statusCode}: "
-          "${response.reasonPhrase ?? 'Unknown error'}",
-        );
-      }
+      await NotificationService.uploadFcmToken();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => OnboardingPage(userId: widget.userId),
+        ),
+        (route) => false,
+      );
     } catch (e) {
       if (!mounted) return;
-      _showError("Could not reach server: $e");
+      _showError(e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -320,15 +296,15 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                                 child: Container(
                                   width: 64,
                                   height: 64,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: Color(0xFFB8D4FF),
+                                    color: c.avatarBackground,
                                   ),
                                   alignment: Alignment.center,
-                                  child: const Text(
+                                  child: Text(
                                     "P",
                                     style: TextStyle(
-                                      color: Colors.black,
+                                      color: c.onAccent,
                                       fontSize: 24,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -355,8 +331,8 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                               const SizedBox(height: 12),
                               Text(
                                 "Email: ${widget.userEmail}",
-                                style: const TextStyle(
-                                  color: Color(0xFFFF8EC3),
+                                style: TextStyle(
+                                  color: c.accentPink,
                                   fontSize: 12,
                                 ),
                               ),
@@ -525,7 +501,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                                   onPressed: _saveProfile,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: c.accentPink,
-                                    foregroundColor: Colors.white,
+                                    foregroundColor: c.onAccent,
                                     shape: RoundedRectangleBorder(
                                       borderRadius:
                                           BorderRadius.circular(28),

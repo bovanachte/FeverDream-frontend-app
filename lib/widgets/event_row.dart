@@ -36,7 +36,7 @@ class EventRow extends StatelessWidget {
       sublabel = e.description?.isNotEmpty == true ? e.description : null;
     } else if (type == 'seizure') {
       icon = Icons.bolt_rounded;
-      color = Colors.redAccent;
+      color = c.errorRed;
       label = 'Seizure';
       sublabel = e.description?.isNotEmpty == true ? e.description : null;
     } else {

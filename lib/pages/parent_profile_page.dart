@@ -1,8 +1,7 @@
-import "dart:convert";
-
-import "package:feverdream_frontend/config/api_config.dart";
+import "package:feverdream_frontend/api/child_api.dart";
+import "package:feverdream_frontend/api/parent_api.dart";
+import "package:feverdream_frontend/api/settings_api.dart";
 import "package:feverdream_frontend/models/child.dart";
-import "package:feverdream_frontend/models/parent_profile.dart";
 import "package:feverdream_frontend/theme/temperature_unit_notifier.dart";
 import "package:feverdream_frontend/widgets/about_me_box.dart";
 import "package:feverdream_frontend/widgets/add_child_card.dart";
@@ -17,7 +16,6 @@ import "package:feverdream_frontend/pages/add_child_profile_screen.dart";
 import "package:feverdream_frontend/pages/settings_page.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:firebase_auth/firebase_auth.dart";
-import "package:http/http.dart" as http;
 import "package:shared_preferences/shared_preferences.dart";
 
 class ParentProfilePage extends StatefulWidget {
@@ -29,7 +27,7 @@ class ParentProfilePage extends StatefulWidget {
 
 class _ParentProfilePageState extends State<ParentProfilePage> {
   String preferredLanguage = "English";
-  String temperatureUnit = "°C";
+  String temperatureUnit = TemperatureUnitNotifier.instance.value;
   bool summaryEmails = true;
   bool pushNotif = true;
   bool emailNotif = true;
@@ -44,7 +42,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   bool _loading = true;
   String? _error;
 
-  int? _parentId;
+
   List<Child> _children = [];
   bool _refreshing = false;
 
@@ -59,13 +57,27 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     setState(() => _refreshing = true);
     try {
       final user = FirebaseAuth.instance.currentUser;
-      final ok = await _fetchParentProfile(quiet: true);
-      if (ok && _parentId != null) {
-        await _fetchChildren(_parentId!);
+      if (user == null) return;
+      final profile = await ParentApi().getProfile(user.uid);
+      if (profile == null) return;
+      final results = await Future.wait([
+        ParentApi().getChildren(profile.id),
+        SettingsApi().getSettings(user.uid),
+      ]);
+      final settings = results[1] as dynamic;
+      if (mounted) {
+        setState(() {
+          _name = profile.name.isEmpty ? null : profile.name;
+          _email = profile.userEmail.isEmpty ? null : profile.userEmail;
+          _phone = profile.phone;
+          _emergencyContact = profile.emergencyContact;
+          _aboutMe = profile.aboutMe;
+          _children = results[0] as List<Child>;
+          quietHours = settings.quietHours ?? quietHours;
+        });
       }
-      if (ok && user != null) {
-        await _fetchSettings(user.uid);
-      }
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('quiet_hours', quietHours);
     } catch (e) {
       debugPrint("ParentProfilePage: refresh error $e");
     } finally {
@@ -82,142 +94,49 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
     try {
       final user = FirebaseAuth.instance.currentUser;
-      final parentLoaded = await _fetchParentProfile();
-      if (parentLoaded && _parentId != null) {
-        await _fetchChildren(_parentId!);
+      if (user == null) {
+        setState(() { _error = "Not signed in"; _loading = false; });
+        return;
       }
-      if (parentLoaded && user != null) {
-        await _fetchSettings(user.uid);
+
+      final profile = await ParentApi().getProfile(user.uid);
+      if (profile == null) {
+        final creationTime = user.metadata.creationTime;
+        final accountAge = DateTime.now().difference(creationTime ?? DateTime.now());
+        if (accountAge.inSeconds > 30) {
+          await FirebaseAuth.instance.signOut();
+          setState(() { _error = "Profile not found. Signing out..."; _loading = false; });
+        } else {
+          setState(() { _error = "Profile not yet created. Please complete your profile."; _loading = false; });
+        }
+        return;
       }
-      if (mounted) {
-        setState(() => _loading = false);
-      }
+
+      setState(() {
+        _name = profile.name.isEmpty ? null : profile.name;
+        _email = profile.userEmail.isEmpty ? null : profile.userEmail;
+        _phone = profile.phone;
+        _emergencyContact = profile.emergencyContact;
+        _aboutMe = profile.aboutMe;
+      });
+
+      final results = await Future.wait([
+        ParentApi().getChildren(profile.id),
+        SettingsApi().getSettings(user.uid),
+      ]);
+      final settings = results[1] as dynamic;
+      setState(() {
+        _children = results[0] as List<Child>;
+        quietHours = settings.quietHours ?? quietHours;
+      });
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('push_notifications', pushNotif);
+      await prefs.setString('quiet_hours', quietHours);
+
+      if (mounted) setState(() => _loading = false);
     } catch (e, st) {
       debugPrint("ParentProfilePage: _loadAll exception: $e\n$st");
-      if (mounted) {
-        setState(() {
-          _error = "Could not load profile: $e";
-          _loading = false;
-        });
-      }
-    }
-  }
-
-  Future<bool> _fetchParentProfile({bool quiet = false}) async {
-    debugPrint("ParentProfilePage: _fetchParentProfile start");
-    final user = FirebaseAuth.instance.currentUser;
-    debugPrint("ParentProfilePage: currentUser = $user");
-
-    if (user == null) {
-      setState(() {
-        _error = "Not signed in";
-        _loading = false;
-      });
-      return false;
-    }
-
-    final userId = user.uid;
-    final uri = Uri.parse("$kBackendBaseUrl/parents/profile/$userId");
-    debugPrint("ParentProfilePage: GET $uri");
-
-    try {
-      final response = await http.get(uri);
-      debugPrint(
-        "ParentProfilePage: status=${response.statusCode}, body=${response.body}",
-      );
-
-      if (response.statusCode == 200) {
-        final dynamic raw = jsonDecode(response.body);
-        if (raw is! Map<String, dynamic>) {
-          if (!quiet) setState(() { _error = "Unexpected response format"; _loading = false; });
-          return false;
-        }
-
-        final profile = ParentProfile.fromJson(raw);
-        setState(() {
-          _parentId = profile.id;
-          _name = profile.name.isEmpty ? null : profile.name;
-          _email = profile.userEmail.isEmpty ? null : profile.userEmail;
-          _phone = profile.phone;
-          _emergencyContact = profile.emergencyContact;
-          _aboutMe = profile.aboutMe;
-        });
-        return true;
-      } else if (response.statusCode == 404) {
-        final creationTime = user.metadata.creationTime;
-        final now = DateTime.now();
-        final accountAge = now.difference(creationTime ?? now);
-
-        if (accountAge.inSeconds > 30) {
-          debugPrint(
-              "ParentProfilePage: Profile not found (404) for existing user, signing out");
-          await FirebaseAuth.instance.signOut();
-          if (!quiet) setState(() { _error = "Profile not found. Signing out..."; _loading = false; });
-        } else {
-          debugPrint(
-              "ParentProfilePage: Profile not found (404) but user is brand new, showing error");
-          if (!quiet) setState(() { _error = "Profile not yet created. Please complete your profile."; _loading = false; });
-        }
-        return false;
-      } else {
-        if (!quiet) setState(() { _error = "Error ${response.statusCode}: ${response.reasonPhrase ?? 'Unknown error'}"; _loading = false; });
-        return false;
-      }
-    } catch (e, st) {
-      debugPrint("ParentProfilePage: exception: $e\n$st");
-      if (!quiet) setState(() { _error = "Could not load profile: $e"; _loading = false; });
-      return false;
-    }
-  }
-
-  Future<void> _fetchSettings(String userId) async {
-    final uri = Uri.parse("$kBackendBaseUrl/parents/settings/$userId");
-    try {
-      final response = await http.get(uri);
-      if (response.statusCode == 200 && mounted) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        setState(() {
-          preferredLanguage = data['preferred_language'] as String? ?? preferredLanguage;
-          temperatureUnit = data['temperature_unit'] as String? ?? temperatureUnit;
-          summaryEmails = data['summary_emails'] as bool? ?? summaryEmails;
-          pushNotif = data['push_notifications'] as bool? ?? pushNotif;
-          emailNotif = data['email_notifications'] as bool? ?? emailNotif;
-          quietHours = data['quiet_hours'] as String? ?? quietHours;
-        });
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setBool('push_notifications', pushNotif);
-        await prefs.setString('quiet_hours', quietHours);
-      }
-    } catch (e) {
-      debugPrint("ParentProfilePage: _fetchSettings exception: $e");
-    }
-  }
-
-  Future<void> _fetchChildren(int parentId) async {
-    final uri = Uri.parse("$kBackendBaseUrl/children/parents/$parentId/children");
-    debugPrint("ParentProfilePage: GET children $uri");
-
-    try {
-      final response = await http.get(uri);
-      debugPrint(
-          "ParentProfilePage: children status=${response.statusCode}");
-
-      if (response.statusCode == 200) {
-        final dynamic raw = jsonDecode(response.body);
-        if (raw is List) {
-          setState(() {
-            _children = raw
-                .whereType<Map<String, dynamic>>()
-                .map(Child.fromJson)
-                .toList();
-          });
-        }
-      } else {
-        debugPrint(
-            "ParentProfilePage: failed to load children: ${response.statusCode}");
-      }
-    } catch (e, st) {
-      debugPrint("ParentProfilePage: _fetchChildren exception: $e\n$st");
+      if (mounted) setState(() { _error = "Could not load profile: $e"; _loading = false; });
     }
   }
 
@@ -225,25 +144,13 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;
-      final uri = Uri.parse("$kBackendBaseUrl/parents/settings/${user.uid}");
-      final response = await http.patch(
-        uri,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({key: value}),
-      );
-      if (response.statusCode != 200 && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Failed to save setting (${response.statusCode})"),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      await SettingsApi().updateSettings(user.uid, {key: value});
     } catch (e) {
       debugPrint("ParentProfilePage: _updateSetting exception: $e");
       if (mounted) {
+        final c = AppColors.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error saving: $e"), backgroundColor: Colors.red),
+          SnackBar(content: Text("Error saving: $e"), backgroundColor: c.errorRed),
         );
       }
     }
@@ -253,60 +160,25 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;
-
-      final userId = user.uid;
-      final uri =
-          Uri.parse("$kBackendBaseUrl/parents/profile/$userId");
-      debugPrint("ParentProfilePage: PATCH $uri with {$key: $value}");
-
-      final response = await http.patch(
-        uri,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({key: value}),
-      );
-
-      debugPrint(
-        "ParentProfilePage: update status=${response.statusCode}, body=${response.body}",
-      );
-
-      if (response.statusCode == 200) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Preference saved'),
-              duration: Duration(seconds: 1),
-              backgroundColor: Colors.green,
-            ),
-          );
-        }
-      } else {
-        if (context.mounted) {
-          if (response.statusCode == 405) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                    'Failed to save preferences: Method not implemented'),
-                backgroundColor: Colors.red,
-              ),
-            );
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content:
-                    Text("Failed to save preferences. Try again later."),
-                backgroundColor: Colors.red,
-              ),
-            );
-          }
-        }
+      await ParentApi().updateProfile(user.uid, {key: value});
+      if (mounted) {
+        final c = AppColors.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Preference saved'),
+            duration: const Duration(seconds: 1),
+            backgroundColor: c.successGreen,
+          ),
+        );
       }
     } catch (e) {
       debugPrint("ParentProfilePage: update exception: $e");
-      if (context.mounted) {
+      if (mounted) {
+        final c = AppColors.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error saving preference: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: c.errorRed,
           ),
         );
       }
@@ -496,17 +368,17 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
+                      backgroundColor: c.errorRed,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     onPressed: () => Navigator.of(context).pop(true),
-                    child: const Text(
+                    child: Text(
                       "Remove",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: c.onAccent,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -545,26 +417,18 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     if (confirmed != true || !mounted) return;
 
     try {
-      final uri = Uri.parse("$kBackendBaseUrl/children/$childId");
-      final resp = await http.delete(uri);
+      await ChildApi().deleteChild(childId);
       if (!mounted) return;
-      if (resp.statusCode == 200 || resp.statusCode == 204) {
-        setState(() => _children.removeWhere((c) => c.id == childId));
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("$name removed"), backgroundColor: Colors.green),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Failed to remove $name (${resp.statusCode})"),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      setState(() => _children.removeWhere((c) => c.id == childId));
+      final c = AppColors.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("$name removed"), backgroundColor: c.successGreen),
+      );
     } catch (e) {
       if (mounted) {
+        final c = AppColors.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
+          SnackBar(content: Text("Error: $e"), backgroundColor: c.errorRed),
         );
       }
     }
@@ -689,9 +553,9 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                       Container(
                         width: 64,
                         height: 64,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFFB8D4FF),
+                          color: c.avatarBackground,
                         ),
                         alignment: Alignment.center,
                         child: Text(
@@ -704,8 +568,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                                   .join()
                                   .toUpperCase()
                               : "P",
-                          style: const TextStyle(
-                            color: Colors.black,
+                          style: TextStyle(
+                            color: c.onAccent,
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                           ),
@@ -736,16 +600,16 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                             const SizedBox(height: 8),
                             Text(
                               "Phone: ${_phone ?? 'Not set'}",
-                              style: const TextStyle(
-                                color: Color(0xFFFF8EC3),
+                              style: TextStyle(
+                                color: c.accentPink,
                                 fontSize: 12,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               "Email: ${_email ?? 'Unknown'}",
-                              style: const TextStyle(
-                                color: Color(0xFFFF8EC3),
+                              style: TextStyle(
+                                color: c.accentPink,
                                 fontSize: 12,
                               ),
                             ),
@@ -758,21 +622,22 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                             await FirebaseAuth.instance.signOut();
                           } catch (e) {
                             if (context.mounted) {
+                              final c = AppColors.of(context);
                               ScaffoldMessenger.of(context)
                                   .showSnackBar(
                                 SnackBar(
                                   content:
                                       Text('Error signing out: $e'),
-                                  backgroundColor: Colors.red,
+                                  backgroundColor: c.errorRed,
                                 ),
                               );
                             }
                           }
                         },
-                        child: const Text(
+                        child: Text(
                           "Log Out",
                           style: TextStyle(
-                            color: Color(0xFFFF8EC3),
+                            color: c.accentPink,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),

@@ -4,7 +4,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:feverdream_frontend/config/api_child.dart';
+import 'package:feverdream_frontend/api/child_api.dart';
+import 'package:feverdream_frontend/api/parent_api.dart';
 import 'package:feverdream_frontend/models/parent_profile.dart';
 
 // Eenvoudige fake/mock http.Client die we zelf sturen via onSend
@@ -34,7 +35,7 @@ http.StreamedResponse _stringResponse(
 }
 
 void main() {
-  group('ParentApi.getParentProfile', () {
+  group('ParentApi.getProfile', () {
     test('geeft ParentProfile terug bij status 200', () async {
       final client = MockHttpClient(
         onSend: (request) async {
@@ -57,7 +58,7 @@ void main() {
 
       final api = ParentApi(client: client);
 
-      final result = await api.getParentProfile('USER123');
+      final result = await api.getProfile('USER123');
 
       expect(result, isA<ParentProfile>());
       expect(result!.id, 1);
@@ -76,7 +77,7 @@ void main() {
 
       final api = ParentApi(client: client);
 
-      final result = await api.getParentProfile('UNKNOWN');
+      final result = await api.getProfile('UNKNOWN');
 
       expect(result, isNull);
     });
@@ -94,13 +95,13 @@ void main() {
       final api = ParentApi(client: client);
 
       expect(
-        () => api.getParentProfile('USER123'),
+        () => api.getProfile('USER123'),
         throwsA(isA<Exception>()),
       );
     });
   });
 
-  group('ChildLinkApi.linkExistingChild', () {
+  group('ChildApi.linkExistingChild', () {
     test('geeft JSON map terug bij status 200', () async {
       final client = MockHttpClient(
         onSend: (request) async {
@@ -126,7 +127,7 @@ void main() {
         },
       );
 
-      final api = ChildLinkApi(client: client);
+      final api = ChildApi(client: client);
 
       final result = await api.linkExistingChild(
         parentId: 1,
@@ -149,7 +150,7 @@ void main() {
         },
       );
 
-      final api = ChildLinkApi(client: client);
+      final api = ChildApi(client: client);
 
       expect(
         () => api.linkExistingChild(parentId: 1, code: 'UNKNOWN'),
@@ -173,7 +174,7 @@ void main() {
         },
       );
 
-      final api = ChildLinkApi(client: client);
+      final api = ChildApi(client: client);
 
       expect(
         () => api.linkExistingChild(parentId: 1, code: 'ERR'),

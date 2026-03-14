@@ -1,11 +1,8 @@
-import 'dart:convert';
-
+import 'package:feverdream_frontend/api/child_api.dart';
 import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:feverdream_frontend/config/api_config.dart';
-import 'package:http/http.dart' as http;
 
 /// Helper to navigate back to root home
 void _openRootHome(BuildContext context, {int index = 0}) {
@@ -43,10 +40,11 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
 
     final code = _codeController.text.trim().toUpperCase();
     if (code.isEmpty) {
+      final c = AppColors.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please enter a child code"),
-          backgroundColor: Colors.red,
+        SnackBar(
+          content: const Text("Please enter a child code"),
+          backgroundColor: c.errorRed,
         ),
       );
       return;
@@ -55,51 +53,27 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
     setState(() => _isLinking = true);
 
     try {
-      final uri = Uri.parse("$kBackendBaseUrl/children/link");
-      final body = jsonEncode({
-        "parent_id": widget.parentId,
-        "code": code,
-      });
-
-      final resp = await http.post(
-        uri,
-        headers: {"Content-Type": "application/json"},
-        body: body,
+      await ChildApi().linkExistingChild(
+        parentId: widget.parentId,
+        code: code,
       );
 
       if (!mounted) return;
-
-      if (resp.statusCode == 200) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Child linked successfully"),
-            backgroundColor: Colors.green,
-          ),
-        );
-        _openRootHome(context);
-      } else if (resp.statusCode == 404) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("No child found with this code"),
-            backgroundColor: Colors.red,
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "Failed to link child: ${resp.statusCode} ${resp.reasonPhrase ?? ''}",
-            ),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } catch (e) {
-      if (!mounted) return;
+      final c = AppColors.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Error linking child: $e"),
-          backgroundColor: Colors.red,
+          content: const Text("Child linked successfully"),
+          backgroundColor: c.successGreen,
+        ),
+      );
+      _openRootHome(context);
+    } catch (e) {
+      if (!mounted) return;
+      final c = AppColors.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: c.errorRed,
         ),
       );
     } finally {
@@ -183,8 +157,8 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                       textAlign: TextAlign.center,
                       decoration: InputDecoration(
                         hintText: "e.g. CHILD-5-EMM",
-                        hintStyle: const TextStyle(
-                          color: Colors.white38,
+                        hintStyle: TextStyle(
+                          color: c.textTertiary,
                         ),
                         filled: true,
                         fillColor: c.cardBackground,
@@ -197,8 +171,8 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                           horizontal: 16,
                         ),
                       ),
-                      style: const TextStyle(
-                        color: Color(0xFFB8D4FF),
+                      style: TextStyle(
+                        color: c.buttonBlue,
                         fontSize: 16,
                       ),
                     ),
@@ -216,8 +190,8 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                         onPressed: _isLinking ? null : _linkChild,
                         child: Text(
                           _isLinking ? "Linking..." : "Link Child",
-                          style: const TextStyle(
-                            color: Colors.black,
+                          style: TextStyle(
+                            color: c.onAccent,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),

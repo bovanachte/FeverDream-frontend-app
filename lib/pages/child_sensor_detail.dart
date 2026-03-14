@@ -1,5 +1,6 @@
-import 'dart:convert';
-
+import 'package:feverdream_frontend/api/child_api.dart';
+import 'package:feverdream_frontend/api/event_api.dart';
+import 'package:feverdream_frontend/api/temperature_api.dart';
 import 'package:feverdream_frontend/models/child.dart';
 import 'package:feverdream_frontend/models/child_event.dart';
 import 'package:feverdream_frontend/models/temperature_reading.dart';
@@ -14,8 +15,6 @@ import 'package:feverdream_frontend/widgets/event_row.dart';
 import 'package:feverdream_frontend/widgets/stat_column.dart';
 import 'package:feverdream_frontend/widgets/temperature_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:feverdream_frontend/config/api_config.dart';
-import 'package:http/http.dart' as http;
 
 class ChildSensorDetailPage extends StatefulWidget {
   final int childId;
@@ -87,11 +86,17 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     });
 
     try {
-      await Future.wait([
-        _fetchChild(),
-        _fetchReadings(),
-        _fetchEvents(),
+      final results = await Future.wait([
+        ChildApi().getChild(widget.childId),
+        TemperatureApi().getReadings(widget.childId),
+        EventApi().getEvents(widget.childId),
       ]);
+      setState(() {
+        _child = results[0] as Child;
+        _allReadings = (results[1] as List<TemperatureReading>)
+          ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
+        _events = results[2] as List<ChildEvent>;
+      });
       _computeStats();
       setState(() => _loading = false);
     } catch (e, st) {
@@ -100,62 +105,6 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
         _error = "Failed to load data: $e";
         _loading = false;
       });
-    }
-  }
-
-  Future<void> _fetchChild() async {
-    final uri = Uri.parse("$kBackendBaseUrl/children/${widget.childId}");
-    final resp = await http.get(uri);
-    if (resp.statusCode == 200) {
-      final raw = jsonDecode(resp.body);
-      if (raw is Map<String, dynamic>) {
-        setState(() {
-          _child = Child.fromJson(raw);
-        });
-      }
-    } else {
-      throw Exception("Could not load child (${resp.statusCode})");
-    }
-  }
-
-  Future<void> _fetchReadings() async {
-    final uri = Uri.parse(
-        "$kBackendBaseUrl/temperature/child/${widget.childId}");
-    final resp = await http.get(uri);
-    if (resp.statusCode == 200) {
-      final raw = jsonDecode(resp.body);
-      if (raw is List) {
-        setState(() {
-          _allReadings = raw
-              .whereType<Map<String, dynamic>>()
-              .map(TemperatureReading.fromJson)
-              .toList()
-            ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
-        });
-      }
-    } else {
-      debugPrint(
-          "ChildSensorDetailPage: readings load failed ${resp.statusCode}");
-    }
-  }
-
-  Future<void> _fetchEvents() async {
-    final uri =
-        Uri.parse("$kBackendBaseUrl/events/child/${widget.childId}");
-    final resp = await http.get(uri);
-    if (resp.statusCode == 200) {
-      final raw = jsonDecode(resp.body);
-      if (raw is List) {
-        setState(() {
-          _events = raw
-              .whereType<Map<String, dynamic>>()
-              .map(ChildEvent.fromJson)
-              .toList();
-        });
-      }
-    } else {
-      debugPrint(
-          "ChildSensorDetailPage: events load failed ${resp.statusCode}");
     }
   }
 
@@ -206,7 +155,15 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     if (_refreshing) return;
     setState(() => _refreshing = true);
     try {
-      await Future.wait([_fetchReadings(), _fetchEvents()]);
+      final results = await Future.wait([
+        TemperatureApi().getReadings(widget.childId),
+        EventApi().getEvents(widget.childId),
+      ]);
+      setState(() {
+        _allReadings = (results[0] as List<TemperatureReading>)
+          ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
+        _events = results[1] as List<ChildEvent>;
+      });
       _computeStats();
     } catch (e) {
       debugPrint("ChildSensorDetailPage: refresh error $e");
@@ -297,7 +254,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
         onPressed: _openAddManualTemperature,
         tooltip: "Record temperature",
         backgroundColor: c.buttonPink,
-        child: const Icon(Icons.thermostat, color: Colors.black),
+        child: Icon(Icons.thermostat, color: c.onAccent),
       ),
       body: SafeArea(
         child: Column(
@@ -357,14 +314,14 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                         Container(
                           width: 60,
                           height: 60,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Color(0xFFB8D4FF),
+                            color: c.avatarBackground,
                           ),
                           alignment: Alignment.center,
                           child: Icon(
                             Icons.thermostat,
-                            color: Colors.black,
+                            color: c.onAccent,
                             size: 32,
                           ),
                         ),
@@ -441,11 +398,11 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                           onPressed: _openChildProfile,
-                          icon: const Icon(Icons.person, color: Colors.black, size: 18),
-                          label: const Text(
+                          icon: Icon(Icons.person, color: c.onAccent, size: 18),
+                          label: Text(
                             "Child profile",
                             style: TextStyle(
-                              color: Colors.black,
+                              color: c.onAccent,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
@@ -463,11 +420,11 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                           onPressed: _openAddEvent,
-                          icon: const Icon(Icons.add, color: Colors.black),
-                          label: const Text(
+                          icon: Icon(Icons.add, color: c.onAccent),
+                          label: Text(
                             "Add event",
                             style: TextStyle(
-                              color: Colors.black,
+                              color: c.onAccent,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),

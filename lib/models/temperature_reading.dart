@@ -22,6 +22,14 @@ class TemperatureReading {
         sensorId: json['sensor_id'] as int?,
         value: (json['value'] as num).toDouble(),
         status: json['status'] as String?,
-        recordedAt: DateTime.parse(json['recorded_at'] as String).toLocal(),
+        recordedAt: _parseTimestamp(json['recorded_at'] as String),
       );
+
+  static DateTime _parseTimestamp(String s) {
+    final dt = DateTime.parse(s);
+    if (dt.isUtc) return dt.toLocal();
+    // Backend sends naive UTC timestamps without 'Z' — reinterpret as UTC
+    return DateTime.utc(dt.year, dt.month, dt.day, dt.hour, dt.minute,
+        dt.second, dt.millisecond, dt.microsecond).toLocal();
+  }
 }

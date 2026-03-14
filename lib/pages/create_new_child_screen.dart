@@ -1,13 +1,10 @@
-import "dart:convert";
-
-import "package:feverdream_frontend/config/api_config.dart";
+import "package:feverdream_frontend/api/child_api.dart";
 import "package:feverdream_frontend/models/child_request.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/widgets/condition_chip.dart";
 import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
-import "package:http/http.dart" as http;
 import "package:intl/intl.dart";
 
 /// Helper to navigate back to root home
@@ -65,32 +62,15 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
     setState(() => _submitting = true);
     
     try {
-      final body = jsonEncode(ChildRequest(
+      await ChildApi().createChild(ChildRequest(
         name: name,
         dateOfBirth: DateFormat('yyyy-MM-dd').format(_selectedDob!),
         medicalHistory: _selectedConditions.isEmpty ? null : _selectedConditions.join(", "),
         parentIds: [widget.parentId],
-      ).toJson());
-
-      final uri = Uri.parse("$kBackendBaseUrl/children");
-      final response = await http.post(
-        uri,
-        headers: {"Content-Type": "application/json"},
-        body: body,
-      );
+      ));
 
       if (!mounted) return;
-
-      if (response.statusCode == 201 || response.statusCode == 200) {
-        _openRootHome(context);
-      } else {
-        String message = "Error ${response.statusCode}: ${response.reasonPhrase}";
-        try {
-          final data = jsonDecode(response.body) as Map<String, dynamic>;
-          message = data["detail"]?.toString() ?? message;
-        } catch (_) {}
-        _showError(message);
-      }
+      _openRootHome(context);
     } catch (e) {
       if (mounted) {
         _showError("Could not create child profile: $e");
@@ -179,14 +159,14 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                       TextField(
                         controller: _nameController,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xFFB8D4FF),
+                        style: TextStyle(
+                          color: c.buttonBlue,
                           fontSize: 16,
                         ),
                         decoration: InputDecoration(
                           hintText: "Emma Johnson",
-                          hintStyle: const TextStyle(
-                            color: Colors.white38,
+                          hintStyle: TextStyle(
+                            color: c.textTertiary,
                           ),
                           filled: true,
                           fillColor: c.cardBackground,
@@ -228,7 +208,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                                       ? "Select date of birth"
                                       : DateFormat('d MMM yyyy').format(_selectedDob!),
                                   style: TextStyle(
-                                    color: _selectedDob == null ? Colors.white38 : c.textSecondary,
+                                    color: _selectedDob == null ? c.textTertiary : c.textSecondary,
                                     fontSize: 16,
                                   ),
                                 ),
@@ -279,10 +259,10 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                           onPressed: _submitting
                               ? null
                               : () => _createChildProfile(),
-                          child: const Text(
+                          child: Text(
                             "Create profile",
                             style: TextStyle(
-                              color: Colors.black,
+                              color: c.onAccent,
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),

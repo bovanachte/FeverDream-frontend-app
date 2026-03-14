@@ -1,6 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
 
+import "package:feverdream_frontend/api/parent_api.dart";
+import "package:feverdream_frontend/api/sensor_api.dart";
+import "package:feverdream_frontend/api/temperature_api.dart";
 import "package:feverdream_frontend/pages/child_sensor_detail.dart";
 import "package:feverdream_frontend/pages/login.dart";
 import "package:feverdream_frontend/widgets/fever_alert_dialog.dart";
@@ -8,15 +10,9 @@ import "package:feverdream_frontend/widgets/patient_card.dart";
 import "package:feverdream_frontend/pages/settings_page.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
-import 'package:feverdream_frontend/config/api_config.dart';
-import 'package:feverdream_frontend/models/child.dart';
 import 'package:feverdream_frontend/models/child_summary.dart';
-import 'package:feverdream_frontend/models/parent_profile.dart';
-import 'package:feverdream_frontend/models/sensor.dart';
-import 'package:feverdream_frontend/models/temperature_reading.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:http/http.dart' as http;
 
 /// ----------------------------------------------
 /// HOME LIST (FEVER MONITOR) – TAB 0
@@ -70,18 +66,8 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
     }
 
     try {
-      // Resolve numeric parentId from Firebase UID
-      final profileUri =
-          Uri.parse("$kBackendBaseUrl/parents/profile/${user.uid}");
-      debugPrint(user.uid);
-      final profileResp = await http.get(profileUri);
-      if (profileResp.statusCode != 200) {
-        throw Exception(
-          "Failed to load parent profile: ${profileResp.statusCode}",
-        );
-      }
-      final profile = ParentProfile.fromJson(
-          jsonDecode(profileResp.body) as Map<String, dynamic>);
+      final profile = await ParentApi().getProfile(user.uid);
+      if (profile == null) throw Exception("Parent profile not found");
       _parentId = profile.id;
     } catch (e) {
       if (mounted) {
@@ -120,27 +106,12 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
 
     try {
       // 1) Get children for parent
-      final uri =
-          Uri.parse("$kBackendBaseUrl/children/parents/$_parentId/children");
-      final resp = await http.get(uri);
-
-      if (resp.statusCode != 200) {
-        throw Exception(
-          "Failed to load children: ${resp.statusCode} ${resp.reasonPhrase}",
-        );
-      }
-
-      final raw = jsonDecode(resp.body);
-      if (raw is! List) {
-        throw Exception("Unexpected children response format");
-      }
-
-      final List<Child> children = raw
-          .whereType<Map<String, dynamic>>()
-          .map(Child.fromJson)
-          .toList();
+      final children = await ParentApi().getChildren(_parentId!);
 
       // 2) For each child, fetch latest temp + sensors in parallel
+      final tempApi = TemperatureApi();
+      final sensorApi = SensorApi();
+
       final List<ChildSummary> enriched = await Future.wait(
         children.map((child) async {
           double? latestTemp;
@@ -149,51 +120,32 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
           int? primarySensorId;
 
           try {
-            // fire both requests concurrently
-            final results = await Future.wait([
-              http.get(Uri.parse("$kBackendBaseUrl/temperature/child/${child.id}")),
-              http.get(Uri.parse("$kCompanionBaseUrl/sensors/?child_id=${child.id}")),
-            ]);
+            final readingsFuture = tempApi.getReadings(child.id);
+            final sensorsFuture = sensorApi.getSensorsForChild(child.id);
+            final readings = await readingsFuture;
+            final sensors = await sensorsFuture;
 
-            // parse temperature response
-            final tempResp = results[0];
-            if (tempResp.statusCode == 200) {
-              final tempsRaw = jsonDecode(tempResp.body);
-              if (tempsRaw is List && tempsRaw.isNotEmpty) {
-                final readings = tempsRaw
-                    .whereType<Map<String, dynamic>>()
-                    .map(TemperatureReading.fromJson)
-                    .toList();
-                readings.sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
-                final last = readings.last;
-                latestTemp = last.value;
-                if (readings.length >= 2) {
-                  previousTemp = readings[readings.length - 2].value;
-                }
-                final diff = DateTime.now().difference(last.recordedAt);
-                if (diff.inMinutes < 1) {
-                  lastUpdated = "Now";
-                } else if (diff.inMinutes < 60) {
-                  lastUpdated = "${diff.inMinutes} min ago";
-                } else if (diff.inHours < 24) {
-                  lastUpdated = "${diff.inHours} h ago";
-                } else {
-                  lastUpdated = "${diff.inDays} d ago";
-                }
+            if (readings.isNotEmpty) {
+              readings.sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
+              final last = readings.last;
+              latestTemp = last.value;
+              if (readings.length >= 2) {
+                previousTemp = readings[readings.length - 2].value;
+              }
+              final diff = DateTime.now().difference(last.recordedAt);
+              if (diff.inMinutes < 1) {
+                lastUpdated = "Now";
+              } else if (diff.inMinutes < 60) {
+                lastUpdated = "${diff.inMinutes} min ago";
+              } else if (diff.inHours < 24) {
+                lastUpdated = "${diff.inHours} h ago";
+              } else {
+                lastUpdated = "${diff.inDays} d ago";
               }
             }
 
-            // parse sensors response
-            final sensorsResp = results[1];
-            if (sensorsResp.statusCode == 200) {
-              final sensRaw = jsonDecode(sensorsResp.body);
-              if (sensRaw is List && sensRaw.isNotEmpty) {
-                final sensors = sensRaw
-                    .whereType<Map<String, dynamic>>()
-                    .map(Sensor.fromJson)
-                    .toList();
-                primarySensorId = sensors.first.id;
-              }
+            if (sensors.isNotEmpty) {
+              primarySensorId = sensors.first.id;
             }
           } catch (_) {
             lastUpdated = "Error loading data";

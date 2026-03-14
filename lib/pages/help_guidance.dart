@@ -118,9 +118,9 @@ class _HelpGuidancePageState extends State<HelpGuidancePage> {
                   // Navigate to chatbot tab (index 2)
                   HomeScreen.navigateToTab(2);
                 },
-                child: const Text(
+                child: Text(
                   "Ask the assistant",
-                  style: TextStyle(color: Colors.black),
+                  style: TextStyle(color: c.onAccent),
                 ),
               ),
             ),

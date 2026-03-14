@@ -1,5 +1,5 @@
-import "dart:convert";
-
+import "package:feverdream_frontend/api/parent_api.dart";
+import "package:feverdream_frontend/api/settings_api.dart";
 import "package:feverdream_frontend/models/parent_settings.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:feverdream_frontend/theme/color_palette.dart";
@@ -13,9 +13,7 @@ import "package:feverdream_frontend/widgets/toggle_row.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
-import "package:feverdream_frontend/config/api_config.dart";
 import "package:firebase_auth/firebase_auth.dart";
-import "package:http/http.dart" as http;
 
 void _openRootHome(BuildContext context, {int index = 0}) {
   HomeScreen.navigateToTab(index);
@@ -62,36 +60,11 @@ class _SettingsPageState extends State<SettingsPage> {
         });
         return;
       }
-      // Get settings specific to the logged-in parent
-      final uri =
-          Uri.parse("$kBackendBaseUrl/parents/settings/$userId");
-      final resp = await http.get(uri);
-      // Success state
-      if (resp.statusCode == 200) {
-        final raw = jsonDecode(resp.body);
-        if (raw is! Map<String, dynamic>) {
-          setState(() {
-            _error = "Unexpected settings format";
-            _loading = false;
-          });
-          return;
-        }
-        setState(() {
-          _settings = ParentSettings.fromJson(raw);
-          _loading = false;
-        });
-      } else if (resp.statusCode == 404) {
-        // No settings yet – keep defaults
-        setState(() {
-          _loading = false;
-        });
-      } else {
-        setState(() {
-          _error =
-              "Error ${resp.statusCode}: ${resp.reasonPhrase ?? 'Unknown error'}";
-          _loading = false;
-        });
-      }
+      final settings = await SettingsApi().getSettings(userId);
+      setState(() {
+        _settings = settings;
+        _loading = false;
+      });
     } catch (e, st) {
       debugPrint("SettingsPage: load error $e\n$st");
       setState(() {
@@ -105,33 +78,15 @@ class _SettingsPageState extends State<SettingsPage> {
     try {
       final userId = await _currentUserId();
       if (userId == null) return false;
-
-      final uri =
-          Uri.parse("$kBackendBaseUrl/parents/settings/$userId");
-      final resp = await http.patch(
-        uri,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode(patch),
-      );
-
-      if (resp.statusCode != 200) {
-        if (!mounted) return false;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                "Failed to save setting (${resp.statusCode})"),
-            backgroundColor: Colors.red,
-          ),
-        );
-        return false;
-      }
+      await SettingsApi().updateSettings(userId, patch);
       return true;
     } catch (e) {
       if (!mounted) return false;
+      final c = AppColors.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error saving setting: $e"),
-          backgroundColor: Colors.red,
+          backgroundColor: c.errorRed,
         ),
       );
       return false;
@@ -181,40 +136,24 @@ Future<void> _deleteAccount() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
+    final parentApi = ParentApi();
+
     // Step 1: fetch the parent profile to get the integer parent_id
-    final profileUri = Uri.parse("$kBackendBaseUrl/parents/profile/${user.uid}");
-    final profileResp = await http.get(profileUri);
-
-    if (profileResp.statusCode != 200) {
-      if (!mounted) return;
-      Navigator.of(context).pop(); // dismiss loading
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Could not find your profile (${profileResp.statusCode})"),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    final profileData = jsonDecode(profileResp.body) as Map<String, dynamic>;
-    final parentId = profileData["id"] as int;
-
-    // Step 2: delete the backend parent profile (handles child unlinking logic)
-    final deleteUri = Uri.parse("$kBackendBaseUrl/parents/$parentId");
-    final deleteResp = await http.delete(deleteUri);
-
-    if (deleteResp.statusCode != 200) {
+    final profile = await parentApi.getProfile(user.uid);
+    if (profile == null) {
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Failed to delete profile (${deleteResp.statusCode})"),
-          backgroundColor: Colors.red,
+          content: const Text("Could not find your profile"),
+          backgroundColor: c.errorRed,
         ),
       );
       return;
     }
+
+    // Step 2: delete the backend parent profile (handles child unlinking logic)
+    await parentApi.delete(profile.id);
 
     // Step 3: delete the Firebase account
     await user.delete();
@@ -225,16 +164,16 @@ Future<void> _deleteAccount() async {
     Navigator.of(context).pop();
     if (e.code == "requires-recent-login") {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please sign out, sign back in, and try again."),
-          backgroundColor: Colors.orange,
+        SnackBar(
+          content: const Text("Please sign out, sign back in, and try again."),
+          backgroundColor: c.accentPink,
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Failed to delete account: ${e.message}"),
-          backgroundColor: Colors.red,
+          backgroundColor: c.errorRed,
         ),
       );
     }
@@ -244,7 +183,7 @@ Future<void> _deleteAccount() async {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text("Error deleting account: $e"),
-        backgroundColor: Colors.red,
+        backgroundColor: c.errorRed,
       ),
     );
   }

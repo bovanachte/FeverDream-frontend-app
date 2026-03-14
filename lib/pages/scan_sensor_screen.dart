@@ -1,13 +1,10 @@
-import "dart:convert";
-
+import "package:feverdream_frontend/api/sensor_api.dart";
 import "package:feverdream_frontend/models/sensor.dart";
 import "package:feverdream_frontend/pages/sensor_placement_screen.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
-import "package:feverdream_frontend/config/api_config.dart";
-import "package:http/http.dart" as http;
 
 /// Helper to navigate back to root home
 void _openRootHome(BuildContext context, {int index = 0}) {
@@ -42,32 +39,14 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
     });
 
     try {
-      final uri = Uri.parse("$kCompanionBaseUrl/sensors/");
-      final resp = await http.get(uri);
-
-      if (resp.statusCode == 200) {
-        final raw = jsonDecode(resp.body);
-        if (raw is List) {
-          final all = raw
-              .whereType<Map<String, dynamic>>()
-              .map(Sensor.fromJson)
-              .toList();
-          // Only show unpaired sensors
-          setState(() {
-            _sensors = all.where((s) => s.childId == null).toList();
-          });
-          if (_sensors.isEmpty) {
-            setState(() {
-              _error =
-                  "No unpaired sensors found. Make sure the companion app is running and registered.";
-            });
-          }
-        } else {
-          setState(() => _error = "Unexpected response format from server.");
-        }
-      } else {
+      final all = await SensorApi().getAllSensors();
+      // Only show unpaired sensors
+      setState(() {
+        _sensors = all.where((s) => s.childId == null).toList();
+      });
+      if (_sensors.isEmpty) {
         setState(() {
-          _error = "Error ${resp.statusCode}: ${resp.reasonPhrase ?? 'Unknown error'}";
+          _error = "No unpaired sensors found. Make sure the companion app is running and registered.";
         });
       }
     } catch (e) {
@@ -92,28 +71,17 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
     });
 
     try {
-      final uri = Uri.parse("$kCompanionBaseUrl/sensors/${_selectedSensor!.id}/pair");
-      final resp = await http.post(
-        uri,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({"child_id": widget.childId}),
-      );
+      await SensorApi().pairSensor(_selectedSensor!.id, widget.childId);
 
-      if (resp.statusCode == 200 || resp.statusCode == 201) {
-        if (!mounted) return;
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => SensorPlacementScreen(
-              childId: widget.childId,
-              sensorId: _selectedSensor!.id,
-            ),
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => SensorPlacementScreen(
+            childId: widget.childId,
+            sensorId: _selectedSensor!.id,
           ),
-        );
-      } else {
-        setState(() {
-          _error = "Failed to connect: ${resp.statusCode} ${resp.reasonPhrase ?? ''}";
-        });
-      }
+        ),
+      );
     } catch (e) {
       setState(() => _error = "Could not connect to sensor: $e");
     } finally {
@@ -165,11 +133,11 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
             if (_error != null)
               Container(
                 width: double.infinity,
-                color: Colors.red.withValues(alpha: 0.1),
+                color: c.errorRed.withValues(alpha: 0.1),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Text(
                   _error!,
-                  style: const TextStyle(color: Colors.red, fontSize: 12),
+                  style: TextStyle(color: c.errorRed, fontSize: 12),
                 ),
               ),
 
@@ -210,7 +178,7 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
                                         : c.cardBackground,
                                   ),
                                   child: _sensors.isNotEmpty
-                                      ? const Icon(Icons.check, size: 16, color: Colors.black)
+                                      ? Icon(Icons.check, size: 16, color: c.onAccent)
                                       : const SizedBox.shrink(),
                                 ),
                               ],
@@ -230,8 +198,8 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
                                 onPressed: _isScanning ? null : _scanForSensors,
                                 child: Text(
                                   _isScanning ? "Scanning..." : "Scan for Sensors",
-                                  style: const TextStyle(
-                                    color: Colors.black,
+                                  style: TextStyle(
+                                    color: c.onAccent,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -293,8 +261,8 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
                                 onPressed: _isConnecting ? null : _connectToSensor,
                                 child: Text(
                                   _isConnecting ? "Connecting..." : "Connect and Continue",
-                                  style: const TextStyle(
-                                    color: Colors.black,
+                                  style: TextStyle(
+                                    color: c.onAccent,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w500,
                                   ),

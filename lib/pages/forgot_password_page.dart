@@ -52,7 +52,6 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       body: Container(
@@ -84,7 +83,7 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       onPressed: () => Navigator.pop(context),
                       icon: Icon(
                         Icons.arrow_back,
-                        color: isDark ? Colors.white : c.textPrimary,
+                        color: c.textPrimary,
                       ),
                     ),
                   ),
@@ -109,7 +108,7 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
                     style: TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : c.textPrimary,
+                      color: c.textPrimary,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -122,7 +121,7 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : c.textPrimary,
+                        color: c.textPrimary,
                       ),
                     ),
                   ),
@@ -136,9 +135,7 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
                           : "Enter your email address and we'll send you a link to reset your password.",
                       style: TextStyle(
                         fontSize: 16,
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.7)
-                            : c.textSecondary,
+                        color: c.textSecondary,
                       ),
                     ),
                   ),
@@ -150,19 +147,13 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       controller: emailController,
                       keyboardType: TextInputType.emailAddress,
                       style: TextStyle(
-                        color: isDark ? Colors.white : c.textPrimary,
+                        color: c.textPrimary,
                       ),
                       decoration: InputDecoration(
                         hintText: 'Email Address',
-                        hintStyle: TextStyle(
-                          color: isDark
-                              ? Colors.white.withValues(alpha: 0.5)
-                              : c.textTertiary,
-                        ),
+                        hintStyle: TextStyle(color: c.textTertiary),
                         filled: true,
-                        fillColor: isDark
-                            ? Colors.white.withValues(alpha: 0.1)
-                            : Colors.black.withValues(alpha: 0.05),
+                        fillColor: c.inputFieldBackground,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 24,
                           vertical: 18,
@@ -208,7 +199,7 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
                               onPressed: resetPassword,
                               gradientColors: [
                                 c.linkCyan,
-                                const Color(0xFF29B6F6),
+                                c.buttonBlue,
                               ],
                             ),
                     ),
@@ -235,7 +226,7 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
                         onPressed: () => Navigator.pop(context),
                         gradientColors: [
                           c.linkCyan,
-                          const Color(0xFF29B6F6),
+                          c.buttonBlue,
                         ],
                       ),
                     ),

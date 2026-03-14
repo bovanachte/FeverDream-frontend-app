@@ -1,5 +1,4 @@
-import 'dart:convert';
-
+import 'package:feverdream_frontend/api/event_api.dart';
 import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/models/child_event.dart';
 import 'package:feverdream_frontend/models/event_type.dart';
@@ -10,8 +9,6 @@ import 'package:feverdream_frontend/widgets/rounded_field.dart';
 import 'package:feverdream_frontend/widgets/time_picker_field.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:feverdream_frontend/config/api_config.dart';
-import 'package:http/http.dart' as http;
 
 /// ----------------------------------------------
 /// ADD EVENT PAGE
@@ -98,35 +95,17 @@ class _AddEventPageState extends State<AddEventPage> {
           break;
       }
 
-      final body = jsonEncode(event.toJson());
-
-      final uri = Uri.parse("$kBackendBaseUrl/events/");
-      final resp = await http.post(
-        uri,
-        headers: {"Content-Type": "application/json"},
-        body: body,
-      );
+      await EventApi().createEvent(event);
 
       if (!mounted) return;
-
-      if (resp.statusCode == 201) {
-        Navigator.of(context).pop();
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "Failed to save event: ${resp.statusCode} ${resp.reasonPhrase ?? ''}",
-            ),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
+      final c = AppColors.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error saving event: $e"),
-          backgroundColor: Colors.red,
+          backgroundColor: c.errorRed,
         ),
       );
     } finally {
@@ -286,7 +265,7 @@ class _AddEventPageState extends State<AddEventPage> {
             onPressed: _saving ? null : _saveEvent,
             child: Text(
               _saving ? "Saving..." : "Save event",
-              style: const TextStyle(color: Colors.black),
+              style: TextStyle(color: c.onAccent),
             ),
           ),
         ),
@@ -334,7 +313,7 @@ class _AddEventPageState extends State<AddEventPage> {
             onPressed: _saving ? null : _saveEvent,
             child: Text(
               _saving ? "Saving..." : "Save event",
-              style: const TextStyle(color: Colors.black),
+              style: TextStyle(color: c.onAccent),
             ),
           ),
         ),
@@ -382,7 +361,7 @@ class _AddEventPageState extends State<AddEventPage> {
             onPressed: _saving ? null : _saveEvent,
             child: Text(
               _saving ? "Saving..." : "Save event",
-              style: const TextStyle(color: Colors.black),
+              style: TextStyle(color: c.onAccent),
             ),
           ),
         ),

@@ -1,13 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:feverdream_frontend/config/api_config.dart';
+import 'package:feverdream_frontend/api/parent_api.dart';
 import 'package:feverdream_frontend/pages/child_sensor_detail.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Top-level handler — required by FCM for background messages.
@@ -79,11 +78,7 @@ class NotificationService {
       final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
       try {
-        await http.put(
-          Uri.parse('$kBackendBaseUrl/parents/$uid/fcm-token'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'fcm_token': newToken}),
-        );
+        await ParentApi().updateFcmToken(uid, newToken);
       } catch (e) {
         debugPrint('Failed to update FCM token with backend: $e');
       }
@@ -136,16 +131,8 @@ class NotificationService {
     if (uid == null) return;
 
     try {
-      final resp = await http.put(
-        Uri.parse('$kBackendBaseUrl/parents/$uid/fcm-token'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'fcm_token': token}),
-      );
-      if (resp.statusCode == 204) {
-        debugPrint('FCM token registered with backend');
-      } else {
-        debugPrint('FCM token upload failed (${resp.statusCode}): ${resp.body}');
-      }
+      await ParentApi().updateFcmToken(uid, token);
+      debugPrint('FCM token registered with backend');
     } catch (e) {
       debugPrint('Failed to register FCM token with backend: $e');
     }

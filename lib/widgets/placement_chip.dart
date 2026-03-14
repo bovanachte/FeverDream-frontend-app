@@ -16,7 +16,7 @@ class PlacementChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final bg = selected ? c.buttonBlue : c.cardBackground;
-    final textColor = selected ? Colors.black : c.textSecondary;
+    final textColor = selected ? c.onAccent : c.textSecondary;
 
     return GestureDetector(
       onTap: onTap,

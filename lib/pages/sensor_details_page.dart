@@ -1,5 +1,5 @@
-import 'dart:convert';
-
+import 'package:feverdream_frontend/api/sensor_api.dart';
+import 'package:feverdream_frontend/api/temperature_api.dart';
 import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/models/sensor.dart';
 import 'package:feverdream_frontend/models/temperature_reading.dart';
@@ -8,8 +8,6 @@ import 'package:feverdream_frontend/widgets/big_button.dart';
 import 'package:flutter/material.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
-import 'package:feverdream_frontend/config/api_config.dart';
-import 'package:http/http.dart' as http;
 
 /// Helper to navigate back to HomeScreen
 void _openRootHome(BuildContext context, {int index = 0}) {
@@ -61,14 +59,20 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
     });
 
     try {
-      await Future.wait([
-        _fetchSensor(),
-        _fetchReadings(),
-      ]);
-      _computeStats();
-      if (mounted) {
-        setState(() => _loading = false);
+      final sensor = await SensorApi().getSensor(widget.sensorId);
+      if (!mounted) return;
+      setState(() => _sensor = sensor);
+
+      try {
+        final readings = await TemperatureApi().getReadings(widget.childId);
+        if (!mounted) return;
+        setState(() => _readings = readings);
+      } catch (e) {
+        debugPrint("SensorDetailsPage: readings load failed: $e");
       }
+
+      _computeStats();
+      if (mounted) setState(() => _loading = false);
     } catch (e, st) {
       debugPrint("SensorDetailsPage: exception $e\n$st");
       if (mounted) {
@@ -77,44 +81,6 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
           _loading = false;
         });
       }
-    }
-  }
-
-  Future<void> _fetchSensor() async {
-    final uri =
-        Uri.parse("$kBackendBaseUrl/sensors/${widget.sensorId}");
-    final resp = await http.get(uri);
-    if (resp.statusCode == 200) {
-      final raw = jsonDecode(resp.body);
-      if (raw is Map<String, dynamic>) {
-        if (!mounted) return;
-        setState(() {
-          _sensor = Sensor.fromJson(raw);
-        });
-      }
-    } else {
-      throw Exception("Could not load sensor (${resp.statusCode})");
-    }
-  }
-
-  Future<void> _fetchReadings() async {
-    final uri = Uri.parse(
-        "$kBackendBaseUrl/temperature/child/${widget.childId}");
-    final resp = await http.get(uri);
-    if (resp.statusCode == 200) {
-      final raw = jsonDecode(resp.body);
-      if (raw is List) {
-        if (!mounted) return;
-        setState(() {
-          _readings = raw
-              .whereType<Map<String, dynamic>>()
-              .map(TemperatureReading.fromJson)
-              .toList();
-        });
-      }
-    } else {
-      debugPrint(
-          "SensorDetailsPage: readings load failed ${resp.statusCode}");
     }
   }
 
@@ -184,36 +150,24 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
     setState(() => _disconnecting = true);
 
     try {
-      final uri =
-          Uri.parse("$kCompanionBaseUrl/sensors/${widget.sensorId}/unpair");
-      final resp = await http.post(uri);
+      await SensorApi().unpairSensor(widget.sensorId);
 
       if (!mounted) return;
-
-      if (resp.statusCode == 200 || resp.statusCode == 204) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Sensor disconnected"),
-            backgroundColor: Colors.green,
-          ),
-        );
-        Navigator.of(context).pop();
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "Failed to disconnect sensor (${resp.statusCode})",
-            ),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      final c = AppColors.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text("Sensor disconnected"),
+          backgroundColor: c.successGreen,
+        ),
+      );
+      Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
+      final c = AppColors.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error disconnecting sensor: $e"),
-          backgroundColor: Colors.red,
+          backgroundColor: c.errorRed,
         ),
       );
     } finally {
@@ -356,8 +310,8 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
                                   ? Icons.battery_4_bar
                                   : Icons.power_off,
                               color: isActive
-                                  ? Colors.lightBlue[200]
-                                  : Colors.redAccent,
+                                  ? c.linkCyan
+                                  : c.errorRed,
                               size: 28,
                             ),
                             const SizedBox(width: 8),
@@ -379,7 +333,7 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
                               child: Container(
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFB8D4FF),
+                                  color: c.avatarBackground,
                                   borderRadius:
                                       BorderRadius.circular(12),
                                 ),
@@ -390,15 +344,15 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
                                     Text(
                                       "Last Reading",
                                       style: TextStyle(
-                                        color: Colors.grey[800],
+                                        color: c.textSecondary,
                                         fontSize: 13,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       lastValueStr,
-                                      style: const TextStyle(
-                                        color: Colors.black,
+                                      style: TextStyle(
+                                        color: c.onAccent,
                                         fontSize: 24,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -423,15 +377,15 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
                                     Text(
                                       "Status",
                                       style: TextStyle(
-                                        color: Colors.grey[800],
+                                        color: c.textSecondary,
                                         fontSize: 13,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       statusStr,
-                                      style: const TextStyle(
-                                        color: Colors.black,
+                                      style: TextStyle(
+                                        color: c.onAccent,
                                         fontSize: 24,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -484,8 +438,8 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
                         : "Disconnect Sensor",
                     onPressed:
                         _disconnecting ? null : _onDisconnectPressed,
-                    backgroundColor: const Color(0xFFB8D4FF),
-                    textColor: Colors.black,
+                    backgroundColor: c.avatarBackground,
+                    textColor: c.onAccent,
                   ),
                 ],
               ),

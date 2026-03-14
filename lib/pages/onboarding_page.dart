@@ -150,10 +150,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       ),
                       child: Text(
                         isLastStep ? "Add Your Child" : "Next",
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: c.onAccent,
                         ),
                       ),
                     ),

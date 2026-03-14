@@ -34,8 +34,8 @@ class ChildCardSmall extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             age,
-            style: const TextStyle(
-              color: Color(0xFFFF8EC3),
+            style: TextStyle(
+              color: c.accentPink,
               fontSize: 11,
             ),
           ),

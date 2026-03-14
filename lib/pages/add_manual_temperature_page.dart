@@ -1,6 +1,4 @@
-import 'dart:convert';
-
-import 'package:feverdream_frontend/config/api_config.dart';
+import 'package:feverdream_frontend/api/temperature_api.dart';
 import 'package:feverdream_frontend/models/measurement_type.dart';
 import 'package:feverdream_frontend/models/temperature_request.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
@@ -11,7 +9,6 @@ import 'package:feverdream_frontend/widgets/rounded_field.dart';
 import 'package:feverdream_frontend/widgets/time_picker_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 
 class AddManualTemperaturePage extends StatefulWidget {
   final int childId;
@@ -62,12 +59,13 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
     final minVal = unit.isFahrenheit ? 93.2 : 34.0;
     final maxVal = unit.isFahrenheit ? 108.5 : 42.5;
     if (value < minVal || value > maxVal) {
+      final c = AppColors.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             "Temperature must be between ${minVal.toStringAsFixed(1)} and ${maxVal.toStringAsFixed(1)} ${unit.value}.",
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: c.errorRed,
         ),
       );
       return;
@@ -89,35 +87,17 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
             ? null
             : _noteController.text.trim(),
       );
-      final body = jsonEncode(request.toJson());
-
-      final uri = Uri.parse("$kBackendBaseUrl/temperature/");
-      final resp = await http.post(
-        uri,
-        headers: {"Content-Type": "application/json"},
-        body: body,
-      );
+      await TemperatureApi().addReading(request);
 
       if (!mounted) return;
-
-      if (resp.statusCode == 200 || resp.statusCode == 201) {
-        Navigator.of(context).pop(true);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "Failed to save: ${resp.statusCode} ${resp.reasonPhrase ?? ''}",
-            ),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
+      final c = AppColors.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error saving: $e"),
-          backgroundColor: Colors.red,
+          backgroundColor: c.errorRed,
         ),
       );
     } finally {
@@ -263,8 +243,8 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
                 onPressed: _saving ? null : _save,
                 child: Text(
                   _saving ? "Saving..." : "Save temperature",
-                  style: const TextStyle(
-                    color: Colors.black,
+                  style: TextStyle(
+                    color: c.onAccent,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),

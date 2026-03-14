@@ -21,13 +21,13 @@ class ConditionChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFB8D4FF) : c.cardBackground,
+          color: selected ? c.avatarBackground : c.cardBackground,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.black : c.textPrimary,
+            color: selected ? c.onAccent : c.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.w500,
           ),

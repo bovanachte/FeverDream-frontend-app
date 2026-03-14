@@ -1,11 +1,8 @@
-import "dart:convert";
-
-import "package:feverdream_frontend/config/api_config.dart";
+import "package:feverdream_frontend/api/sensor_api.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
-import "package:http/http.dart" as http;
 
 /// Helper to navigate back to root home
 void _openRootHome(BuildContext context, {int index = 0}) {
@@ -38,11 +35,7 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
   Future<void> _finishSetup() async {
     setState(() => _saving = true);
     try {
-      await http.patch(
-        Uri.parse("$kBackendBaseUrl/sensors/${widget.sensorId}"),
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({"placement": _placement}),
-      );
+      await SensorApi().updateSensor(widget.sensorId, {"placement": _placement});
     } catch (e) {
       debugPrint("Failed to save sensor placement: $e");
     }
@@ -120,10 +113,10 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
                                     shape: BoxShape.circle,
                                     color: c.buttonPink,
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.check,
                                     size: 16,
-                                    color: Colors.black,
+                                    color: c.onAccent,
                                   ),
                                 ),
                               ],
@@ -210,7 +203,7 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
                                 child: Text(
                                   _saving ? "Saving..." : "Finish Setup",
                                   style: TextStyle(
-                                    color: Colors.black,
+                                    color: c.onAccent,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -239,13 +232,13 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFB8D4FF) : c.inputFieldBackground,
+          color: isSelected ? c.avatarBackground : c.inputFieldBackground,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.black : c.textPrimary,
+            color: isSelected ? c.onAccent : c.textPrimary,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),

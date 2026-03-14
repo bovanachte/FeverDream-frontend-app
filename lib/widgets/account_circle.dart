@@ -1,3 +1,4 @@
+import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class AccountCircle extends StatelessWidget {
@@ -8,6 +9,7 @@ class AccountCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Container(
       width: 56,
       height: 56,
@@ -15,8 +17,8 @@ class AccountCircle extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         initials,
-        style: const TextStyle(
-          color: Colors.black,
+        style: TextStyle(
+          color: c.onAccent,
           fontSize: 18,
           fontWeight: FontWeight.bold,
         ),

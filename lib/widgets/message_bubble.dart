@@ -33,7 +33,7 @@ class MessageBubble extends StatelessWidget {
               ? Text(
                   message.text,
                   style: TextStyle(
-                    color: Colors.black,
+                    color: colors.onAccent,
                     fontSize: 13,
                     height: 1.3,
                   ),
@@ -59,7 +59,7 @@ class MessageBubble extends StatelessWidget {
                     code: TextStyle(
                       color: colors.textPrimary,
                       fontSize: 12,
-                      backgroundColor: Colors.black26,
+                      backgroundColor: colors.chipBackground,
                     ),
                     listBullet: TextStyle(
                       color: colors.textPrimary,

@@ -59,7 +59,6 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       body: Container(
@@ -111,7 +110,7 @@ class _LoginPageState extends State<LoginPage> {
                     style: TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : c.textPrimary,
+                      color: c.textPrimary,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -122,14 +121,12 @@ class _LoginPageState extends State<LoginPage> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    style: TextStyle(color: isDark ? Colors.white : c.textPrimary),
+                    style: TextStyle(color: c.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Email',
                       hintStyle: TextStyle(color: c.textTertiary),
                       filled: true,
-                      fillColor: isDark
-                          ? Colors.white.withValues(alpha: 0.1)
-                          : Colors.white.withValues(alpha: 0.7),
+                      fillColor: c.inputFieldBackground,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 18,
@@ -168,14 +165,12 @@ class _LoginPageState extends State<LoginPage> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
-                    style: TextStyle(color: isDark ? Colors.white : c.textPrimary),
+                    style: TextStyle(color: c.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Password',
                       hintStyle: TextStyle(color: c.textTertiary),
                       filled: true,
-                      fillColor: isDark
-                          ? Colors.white.withValues(alpha: 0.1)
-                          : Colors.white.withValues(alpha: 0.7),
+                      fillColor: c.inputFieldBackground,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 18,

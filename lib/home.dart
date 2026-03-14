@@ -3,7 +3,6 @@ import "package:feverdream_frontend/pages/chatbot_page.dart";
 import "package:feverdream_frontend/pages/help_guidance.dart";
 import "package:feverdream_frontend/pages/parent_profile_page.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
-import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
 /// ----------------------------------------------
@@ -67,22 +66,3 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// ----------------------------------------------
-/// PLACEHOLDER PAGES VOOR OVERIGE TABS
-/// ----------------------------------------------
-class AddPlaceholderPage extends StatelessWidget {
-  final String title;
-
-  const AddPlaceholderPage({super.key, required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Center(
-      child: Text(
-        "$title page",
-        style: TextStyle(color: c.textPrimary),
-      ),
-    );
-  }
-}

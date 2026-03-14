@@ -37,6 +37,14 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color medicationBubble;
   final Color chipBackground;
 
+  // ── Semantic ──
+  final Color errorRed;
+  final Color successGreen;
+  /// Background for avatar circles (e.g. child/parent initials).
+  final Color avatarBackground;
+  /// Text/icon colour drawn on top of accent or avatar backgrounds.
+  final Color onAccent;
+
   const AppColors({
     required this.scaffoldBackground,
     required this.cardBackground,
@@ -61,6 +69,10 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.toggleThumb,
     required this.medicationBubble,
     required this.chipBackground,
+    required this.errorRed,
+    required this.successGreen,
+    required this.avatarBackground,
+    required this.onAccent,
   });
 
   /// Convenience accessor from any [BuildContext].
@@ -94,6 +106,10 @@ class AppColors extends ThemeExtension<AppColors> {
         toggleThumb: palette.darkPrimaryButton,
         medicationBubble: const Color(0xFF476B8E),
         chipBackground: const Color(0xFF30313A),
+        errorRed: const Color(0xFFCF6679),
+        successGreen: const Color(0xFF4CAF7D),
+        avatarBackground: const Color(0xFF2E4A6B),
+        onAccent: Colors.white,
       );
 
   // ─────────────────────────── Light palette ──────────────────────────
@@ -122,6 +138,10 @@ class AppColors extends ThemeExtension<AppColors> {
         toggleThumb: palette.lightAccent,
         medicationBubble: const Color(0xFFB8D4FF),
         chipBackground: const Color(0xFFE8E8ED),
+        errorRed: const Color(0xFFB00020),
+        successGreen: const Color(0xFF2E7D32),
+        avatarBackground: const Color(0xFFB8D4FF),
+        onAccent: const Color(0xFF1A1A2E),
       );
 
   // ─────────────────────────── ThemeExtension ─────────────────────────
@@ -151,6 +171,10 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? toggleThumb,
     Color? medicationBubble,
     Color? chipBackground,
+    Color? errorRed,
+    Color? successGreen,
+    Color? avatarBackground,
+    Color? onAccent,
   }) {
     return AppColors(
       scaffoldBackground: scaffoldBackground ?? this.scaffoldBackground,
@@ -176,6 +200,10 @@ class AppColors extends ThemeExtension<AppColors> {
       toggleThumb: toggleThumb ?? this.toggleThumb,
       medicationBubble: medicationBubble ?? this.medicationBubble,
       chipBackground: chipBackground ?? this.chipBackground,
+      errorRed: errorRed ?? this.errorRed,
+      successGreen: successGreen ?? this.successGreen,
+      avatarBackground: avatarBackground ?? this.avatarBackground,
+      onAccent: onAccent ?? this.onAccent,
     );
   }
 
@@ -206,6 +234,10 @@ class AppColors extends ThemeExtension<AppColors> {
       toggleThumb: Color.lerp(toggleThumb, other.toggleThumb, t)!,
       medicationBubble: Color.lerp(medicationBubble, other.medicationBubble, t)!,
       chipBackground: Color.lerp(chipBackground, other.chipBackground, t)!,
+      errorRed: Color.lerp(errorRed, other.errorRed, t)!,
+      successGreen: Color.lerp(successGreen, other.successGreen, t)!,
+      avatarBackground: Color.lerp(avatarBackground, other.avatarBackground, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
     );
   }
 }

@@ -1,5 +1,6 @@
-import 'dart:convert';
-
+import "package:feverdream_frontend/api/child_api.dart";
+import "package:feverdream_frontend/api/event_api.dart";
+import "package:feverdream_frontend/api/sensor_api.dart";
 import "package:feverdream_frontend/models/child.dart";
 import "package:feverdream_frontend/models/child_event.dart";
 import "package:feverdream_frontend/models/fever_profile.dart";
@@ -15,10 +16,8 @@ import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
-import 'package:feverdream_frontend/config/api_config.dart';
 import 'package:feverdream_frontend/utils/child_pdf_report.dart';
 import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
-import 'package:http/http.dart' as http;
 
 void _openRootHome(BuildContext context, {int index = 0}) {
   HomeScreen.navigateToTab(index);
@@ -60,14 +59,19 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
     });
 
     try {
-      await Future.wait([
-        _fetchChild(),
-        _fetchEvents(),
-        _fetchSensors(),
-        _fetchFeverProfile(),
-        _fetchLastWeekFever(),
+      final results = await Future.wait([
+        ChildApi().getChild(widget.childId),
+        EventApi().getEvents(widget.childId),
+        SensorApi().getSensorsForChild(widget.childId),
+        ChildApi().getFeverProfile(widget.childId),
+        ChildApi().refreshLastWeekFever(widget.childId),
       ]);
       setState(() {
+        _child = results[0] as Child;
+        _events = results[1] as List<ChildEvent>;
+        _sensors = results[2] as List<Sensor>;
+        _feverProfile = results[3] as FeverProfile?;
+        _lastWeekFever = results[4] as LastWeekFever?;
         _loading = false;
       });
     } catch (e, st) {
@@ -76,71 +80,6 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
         _error = "Failed to load child profile: $e";
         _loading = false;
       });
-    }
-  }
-
-  Future<void> _fetchChild() async {
-    final uri = Uri.parse("$kBackendBaseUrl/children/${widget.childId}");
-    final resp = await http.get(uri);
-    if (resp.statusCode == 200) {
-      final raw = jsonDecode(resp.body);
-      if (raw is Map<String, dynamic>) {
-        setState(() => _child = Child.fromJson(raw));
-      }
-    } else {
-      throw Exception("Could not load child (${resp.statusCode})");
-    }
-  }
-
-  Future<void> _fetchEvents() async {
-    final uri =
-        Uri.parse("$kBackendBaseUrl/events/child/${widget.childId}");
-    final resp = await http.get(uri);
-    if (resp.statusCode == 200) {
-      final raw = jsonDecode(resp.body);
-      if (raw is List) {
-        setState(() {
-          _events = raw
-              .whereType<Map<String, dynamic>>()
-              .map(ChildEvent.fromJson)
-              .toList();
-        });
-      }
-    } else {
-      debugPrint("ChildProfilePage: events load failed ${resp.statusCode}");
-    }
-  }
-
-
-  Future<void> _fetchFeverProfile() async {
-    final uri = Uri.parse("$kBackendBaseUrl/fever-profile/child/${widget.childId}");
-    final resp = await http.get(uri);
-    if (resp.statusCode == 200) {
-      final raw = jsonDecode(resp.body);
-      if (raw is Map<String, dynamic>) {
-        setState(() => _feverProfile = FeverProfile.fromJson(raw));
-      }
-    } else {
-      debugPrint("ChildProfilePage: fever profile load failed ${resp.statusCode}");
-    }
-  }
-
-  Future<void> _fetchSensors() async {
-    final uri =
-        Uri.parse("$kCompanionBaseUrl/sensors/?child_id=${widget.childId}");
-    final resp = await http.get(uri);
-    if (resp.statusCode == 200) {
-      final raw = jsonDecode(resp.body);
-      if (raw is List) {
-        setState(() {
-          _sensors = raw
-              .whereType<Map<String, dynamic>>()
-              .map(Sensor.fromJson)
-              .toList();
-        });
-      }
-    } else {
-      debugPrint("ChildProfilePage: sensors load failed ${resp.statusCode}");
     }
   }
 
@@ -155,19 +94,6 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
   Color _accountColor(int index) {
     const fallbacks = [Color(0xFFB8D4FF), Color(0xFFFFD6E0), Color(0xFFD4F1C0)];
     return fallbacks[index % fallbacks.length];
-  }
-
-  Future<void> _fetchLastWeekFever() async {
-    final uri = Uri.parse("$kBackendBaseUrl/last-week-fever/child/${widget.childId}/refresh");
-    final resp = await http.post(uri);
-    if (resp.statusCode == 200) {
-      final raw = jsonDecode(resp.body);
-      if (raw is Map<String, dynamic>) {
-        setState(() => _lastWeekFever = LastWeekFever.fromJson(raw));
-      }
-    } else {
-      debugPrint("ChildProfilePage: last week fever load failed ${resp.statusCode}");
-    }
   }
 
   String _formatHour(int h) => '${h.toString().padLeft(2, '0')}:00';
@@ -426,10 +352,10 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                         seizures: _lastWeekFever?.seizureCount ?? 0,
                         medicationDoses: _lastWeekFever?.medicationCount ?? 0,
                       ),
-                      child: const Text(
+                      child: Text(
                         "Save report as PDF",
                         style: TextStyle(
-                          color: Colors.black,
+                          color: c.onAccent,
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
                         ),
@@ -515,7 +441,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor:
-                                    const Color(0xFFB8D4FF),
+                                    c.avatarBackground,
                                 shape: RoundedRectangleBorder(
                                   borderRadius:
                                       BorderRadius.circular(24),
@@ -535,8 +461,8 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                               },
                               child: Text(
                                 firstSensor.name,
-                                style: const TextStyle(
-                                  color: Colors.black,
+                                style: TextStyle(
+                                  color: c.onAccent,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -548,7 +474,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor:
-                                    const Color(0xFFB8D4FF),
+                                    c.avatarBackground,
                                 shape: RoundedRectangleBorder(
                                   borderRadius:
                                       BorderRadius.circular(24),
@@ -563,15 +489,15 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                                   ),
                                 );
                               },
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.add_circle_outline,
-                                color: Colors.black,
+                                color: c.onAccent,
                                 size: 24,
                               ),
-                              label: const Text(
+                              label: Text(
                                 "Add Sensor",
                                 style: TextStyle(
-                                  color: Colors.black,
+                                  color: c.onAccent,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                 ),

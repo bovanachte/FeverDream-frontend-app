@@ -13,7 +13,7 @@ class FeverProfileItem extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: const Color(0xFFFF8EC3), size: 18),
+        Icon(icon, color: c.accentPink, size: 18),
         const SizedBox(width: 8),
         Expanded(
           child: Text(text, style: TextStyle(color: c.textPrimary, fontSize: 13)),

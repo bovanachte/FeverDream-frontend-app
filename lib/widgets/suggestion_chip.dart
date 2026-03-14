@@ -28,8 +28,8 @@ class SuggestionChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: const TextStyle(
-            color: Colors.black,
+          style: TextStyle(
+            color: c.onAccent,
             fontSize: 11,
           ),
         ),

@@ -26,11 +26,6 @@ class _SignUpPageState extends State<SignUpPage> {
     super.dispose();
   }
 
-  @override 
-  void initState() {
-    super.initState();
-  }
-
   Future<void> _signUp() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -82,7 +77,6 @@ class _SignUpPageState extends State<SignUpPage> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
@@ -114,7 +108,7 @@ class _SignUpPageState extends State<SignUpPage> {
                       onPressed: () => Navigator.pop(context),
                       icon: Icon(
                         Icons.arrow_back,
-                        color: isDark ? Colors.white : c.textPrimary,
+                        color: c.textPrimary,
                       ),
                     ),
                   ),
@@ -141,7 +135,7 @@ class _SignUpPageState extends State<SignUpPage> {
                     style: TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : c.textPrimary,
+                      color: c.textPrimary,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -156,7 +150,7 @@ class _SignUpPageState extends State<SignUpPage> {
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : c.textPrimary,
+                        color: c.textPrimary,
                       ),
                     ),
                   ),
@@ -167,12 +161,12 @@ class _SignUpPageState extends State<SignUpPage> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    style: TextStyle(color: isDark ? Colors.white : c.textPrimary),
+                    style: TextStyle(color: c.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Email Address',
-                      hintStyle: TextStyle(color: isDark ? Colors.white.withValues(alpha: 0.5) : c.textTertiary),
+                      hintStyle: TextStyle(color: c.textTertiary),
                       filled: true,
-                      fillColor: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
+                      fillColor: c.inputFieldBackground,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 18,
@@ -211,12 +205,12 @@ class _SignUpPageState extends State<SignUpPage> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
-                    style: TextStyle(color: isDark ? Colors.white : c.textPrimary),
+                    style: TextStyle(color: c.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Password',
-                      hintStyle: TextStyle(color: isDark ? Colors.white.withValues(alpha: 0.5) : c.textTertiary),
+                      hintStyle: TextStyle(color: c.textTertiary),
                       filled: true,
-                      fillColor: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
+                      fillColor: c.inputFieldBackground,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 18,
@@ -254,12 +248,12 @@ class _SignUpPageState extends State<SignUpPage> {
                   TextFormField(
                     controller: _confirmPasswordController,
                     obscureText: true,
-                    style: TextStyle(color: isDark ? Colors.white : c.textPrimary),
+                    style: TextStyle(color: c.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Confirm Password',
-                      hintStyle: TextStyle(color: isDark ? Colors.white.withValues(alpha: 0.5) : c.textTertiary),
+                      hintStyle: TextStyle(color: c.textTertiary),
                       filled: true,
-                      fillColor: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
+                      fillColor: c.inputFieldBackground,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 18,

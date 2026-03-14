@@ -1,13 +1,10 @@
-import "package:feverdream_frontend/config/api_config.dart";
+import "package:feverdream_frontend/api/chatbot_api.dart";
 import "package:feverdream_frontend/models/chat_message.dart";
 import "package:feverdream_frontend/widgets/message_bubble.dart";
 import "package:feverdream_frontend/widgets/suggestion_chip.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
-import "dart:convert";
-import "dart:async";
-import "package:http/http.dart" as http;
 
 class ChatbotPage extends StatefulWidget {
   const ChatbotPage({super.key});
@@ -17,8 +14,6 @@ class ChatbotPage extends StatefulWidget {
 }
 
 class _ChatbotPageState extends State<ChatbotPage> {
-  static const Duration _timeout = Duration(seconds: 15);
-
   final List<ChatMessage> _messages = [];
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -94,49 +89,14 @@ class _ChatbotPageState extends State<ChatbotPage> {
         return;
       }
 
-      final response = await http
-          .post(
-            Uri.parse("$kBackendBaseUrl/chatbot/message"),
-            headers: const {'Content-Type': 'application/json'},
-            body: jsonEncode({'user_id': userId, 'message': text}),
-          )
-          .timeout(_timeout)
-          .catchError((error) {
-        throw http.ClientException('Network timeout or error: $error');
-      });
+      final botReply = await ChatbotApi().sendMessage(userId, text);
 
       if (!mounted) return;
-
-      String botReply;
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        print(data);
-        botReply =
-            data['message']?.toString().trim() ?? 'No response received.';
-      } else {
-        botReply = 'Server error: ${response.statusCode}';
-      }
-
       _addMessage(ChatMessage(text: botReply, isUser: false));
-    } on http.ClientException {
-      _addMessage(
-        ChatMessage(
-          text:
-              'Connection failed. Please check your internet and try again.',
-          isUser: false,
-        ),
-      );
-    } on FormatException {
-      _addMessage(
-        ChatMessage(
-          text: 'Invalid server response. Please try again.',
-          isUser: false,
-        ),
-      );
     } catch (e) {
       _addMessage(
         ChatMessage(
-          text: 'Unexpected error: $e',
+          text: 'Could not reach assistant. Please try again.',
           isUser: false,
         ),
       );

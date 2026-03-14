@@ -1,6 +1,4 @@
-import 'dart:convert';
-
-import 'package:feverdream_frontend/config/api_config.dart';
+import 'package:feverdream_frontend/api/parent_api.dart';
 import 'package:feverdream_frontend/firebase_options.dart';
 import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/pages/login.dart';
@@ -16,7 +14,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -50,30 +47,11 @@ Future<bool> _initAndCheckChildren(String userId) async {
 
 Future<bool> _hasChildren(String userId) async {
   try {
-    final profileRes = await http.get(
-      Uri.parse("$kBackendBaseUrl/parents/profile/$userId"),
-    );
-    // check if the parent profile exists first
-    if (profileRes.statusCode != 200) {
-      return false;
-    } 
-    final data = jsonDecode(profileRes.body) as Map<String, dynamic>;
-    final parentId = data["id"] as int?;
-
-    if (parentId == null) {
-      return false;
-    } 
-
-    // then check if any children exist for that parent
-    final childrenRes = await http.get(
-      Uri.parse("$kBackendBaseUrl/children/parents/$parentId/children"),
-    );
-    if (childrenRes.statusCode != 200) {
-      return false;
-    } 
-
-    final children = jsonDecode(childrenRes.body);
-    return children is List && children.isNotEmpty;
+    final api = ParentApi();
+    final profile = await api.getProfile(userId);
+    if (profile == null) return false;
+    final children = await api.getChildren(profile.id);
+    return children.isNotEmpty;
   } catch (_) {
     return false;
   }

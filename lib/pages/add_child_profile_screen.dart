@@ -1,14 +1,10 @@
-import 'dart:convert';
-
-import 'package:feverdream_frontend/models/parent_profile.dart';
+import 'package:feverdream_frontend/api/parent_api.dart';
 import 'package:feverdream_frontend/pages/add_existing_child_screen.dart';
 import 'package:feverdream_frontend/pages/create_new_child_screen.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
 import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:feverdream_frontend/config/api_config.dart';
-import 'package:http/http.dart' as http;
 
 /// Helper to navigate back to root home
 void _openRootHome(BuildContext context, {int index = 0}) {
@@ -49,42 +45,20 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
     });
 
     try {
-      final uri =
-          Uri.parse("$kBackendBaseUrl/parents/profile/${widget.userId}");
-      final resp = await http.get(uri);
-      // Success state
-      if (resp.statusCode == 200) {
-        final raw = jsonDecode(resp.body);
-        if (raw is! Map<String, dynamic>) {
-          setState(() {
-            _error = "Unexpected response format";
-            _loadingParent = false;
-          });
-          return;
-        }
-        final profile = ParentProfile.fromJson(raw);
+      final profile = await ParentApi().getProfile(widget.userId);
+      if (profile == null) {
+        setState(() {
+          _parentId = null;
+          _error = "Profile not yet created. Please complete your parent profile first.";
+          _loadingParent = false;
+        });
+      } else {
         setState(() {
           _parentId = profile.id;
           _loadingParent = false;
         });
-      } else if (resp.statusCode == 404) {
-        // No parent profile yet
-        setState(() {
-          _parentId = null;
-          _error =
-              "Profile not yet created. Please complete your parent profile first.";
-          _loadingParent = false;
-        });
-      } else {
-        // Other unknown errors
-        setState(() {
-          _error =
-              "Error ${resp.statusCode}: ${resp.reasonPhrase ?? 'Unknown error'}";
-          _loadingParent = false;
-        });
       }
     } catch (e) {
-      // Fail-safe
       setState(() {
         _error = "Could not load parent profile: $e";
         _loadingParent = false;
@@ -144,7 +118,7 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
             if (_error != null)
               Container(
                 width: double.infinity,
-                color: Colors.red.withOpacity(0.1),
+                color: c.errorRed.withValues(alpha: 0.1),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
@@ -152,17 +126,17 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
                     Expanded(
                       child: Text(
                         _error!,
-                        style: const TextStyle(
-                          color: Colors.red,
+                        style: TextStyle(
+                          color: c.errorRed,
                           fontSize: 12,
                         ),
                       ),
                     ),
                     TextButton(
                       onPressed: _loadParentId,
-                      child: const Text(
+                      child: Text(
                         "Retry",
-                        style: TextStyle(color: Colors.red, fontSize: 12),
+                        style: TextStyle(color: c.errorRed, fontSize: 12),
                       ),
                     ),
                   ],
@@ -193,7 +167,7 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFB8D4FF),
+                          backgroundColor: c.avatarBackground,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(24),
                           ),
@@ -216,10 +190,10 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
                                   ),
                                 );
                               },
-                        child: const Text(
+                        child: Text(
                           "Add Existing Child",
                           style: TextStyle(
-                            color: Colors.black,
+                            color: c.onAccent,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
@@ -257,10 +231,10 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
                                   ),
                                 );
                               },
-                        child: const Text(
+                        child: Text(
                           "Create New Child Profile",
                           style: TextStyle(
-                            color: Colors.black,
+                            color: c.onAccent,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
