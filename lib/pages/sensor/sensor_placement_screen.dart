@@ -28,12 +28,20 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
   Future<void> _finishSetup() async {
     setState(() => _saving = true);
     try {
-      await SensorApi().updateSensor(widget.sensorId, {"placement": _placement});
+      await SensorApi().updateSensor(widget.sensorId, {"placement": _placement, "is_active": true});
+      if (!mounted) return;
+      openRootHome(context);
     } catch (e) {
       debugPrint("Failed to save sensor placement: $e");
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Failed to save placement — please try again"),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
-    if (!mounted) return;
-    openRootHome(context);
   }
 
   @override
@@ -115,8 +123,6 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
                               ],
                             ),
                             const SizedBox(height: 24),
-
-                            // --- IMAGE REPLACEMENT START ---
                             Expanded(
                               child: Center(
                                 child: Container(

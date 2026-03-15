@@ -29,11 +29,10 @@ class ChildEvent {
       );
 
   static DateTime _parseTimestamp(String s) {
-    final dt = DateTime.parse(s);
-    if (dt.isUtc) return dt.toLocal();
-    // Backend sends naive UTC timestamps without 'Z' — reinterpret as UTC.
-    return DateTime.utc(dt.year, dt.month, dt.day, dt.hour, dt.minute,
-        dt.second, dt.millisecond, dt.microsecond).toLocal();
+    // Strip any timezone suffix (Z, +HH, +HH:MM) and re-attach 'Z' so the
+    // string is always treated as UTC — the backend stores all timestamps in UTC.
+    final bare = s.replaceFirst(RegExp(r'(Z|[+-]\d{2}(:\d{2})?)$'), '');
+    return DateTime.parse('${bare}Z').toLocal();
   }
 
   factory ChildEvent.fromJson(Map<String, dynamic> json) => ChildEvent(

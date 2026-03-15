@@ -107,6 +107,14 @@ class _FeverMonitorPageState extends State<FeverMonitorPage>
       await _fetchAllChildren(quiet: true);
     } catch (e) {
       debugPrint("FeverMonitorPage: refresh error $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Failed to refresh — check your connection"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _refreshing = false);
     }
