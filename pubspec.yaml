@@ -18,7 +18,6 @@ dependencies:
 
   # Firebase
   firebase_core: ^4.4.0
-  cloud_firestore: ^6.1.2
   firebase_auth: ^6.1.4
   firebase_messaging: ^16.1.1
 
@@ -41,8 +40,6 @@ dependencies:
   pdf: ^3.11.2
   printing: ^5.14.2
 
-  # Bluetooth
-  flutter_blue_plus: ^2.1.0
 
 dev_dependencies:
   flutter_test:
