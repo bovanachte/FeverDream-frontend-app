@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:feverdream_frontend/api/child_api.dart';
 import 'package:feverdream_frontend/api/parent_api.dart';
-import 'package:feverdream_frontend/models/parent_profile.dart';
+import 'package:feverdream_frontend/models/parent/parent_profile.dart';
 
 // Eenvoudige fake/mock http.Client die we zelf sturen via onSend
 class MockHttpClient extends http.BaseClient {

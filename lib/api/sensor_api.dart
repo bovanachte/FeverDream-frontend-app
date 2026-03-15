@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:feverdream_frontend/api/config.dart';
-import 'package:feverdream_frontend/models/sensor.dart';
+import 'package:feverdream_frontend/models/sensor/sensor.dart';
 
 class SensorApi {
   SensorApi({http.Client? client}) : _client = client ?? http.Client();

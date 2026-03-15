@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:feverdream_frontend/api/config.dart';
-import 'package:feverdream_frontend/models/parent_settings.dart';
+import 'package:feverdream_frontend/models/parent/parent_settings.dart';
 
 class SettingsApi {
   SettingsApi({http.Client? client}) : _client = client ?? http.Client();

@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:feverdream_frontend/api/config.dart';
-import 'package:feverdream_frontend/models/child.dart';
-import 'package:feverdream_frontend/models/child_request.dart';
-import 'package:feverdream_frontend/models/fever_profile.dart';
-import 'package:feverdream_frontend/models/last_week_fever.dart';
+import 'package:feverdream_frontend/models/child/child.dart';
+import 'package:feverdream_frontend/models/child/child_request.dart';
+import 'package:feverdream_frontend/models/fever/fever_profile.dart';
+import 'package:feverdream_frontend/models/fever/last_week_fever.dart';
 
 class ChildApi {
   ChildApi({http.Client? client}) : _client = client ?? http.Client();

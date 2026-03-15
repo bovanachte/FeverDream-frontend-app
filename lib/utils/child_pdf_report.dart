@@ -1,7 +1,7 @@
-import 'package:feverdream_frontend/models/child.dart';
-import 'package:feverdream_frontend/models/child_event.dart';
-import 'package:feverdream_frontend/models/event_type.dart';
-import 'package:feverdream_frontend/models/last_week_fever.dart';
+import 'package:feverdream_frontend/models/child/child.dart';
+import 'package:feverdream_frontend/models/child/child_event.dart';
+import 'package:feverdream_frontend/models/chat/event_type.dart';
+import 'package:feverdream_frontend/models/fever/last_week_fever.dart';
 import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';

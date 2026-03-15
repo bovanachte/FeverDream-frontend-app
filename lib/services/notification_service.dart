@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:feverdream_frontend/api/parent_api.dart';
-import 'package:feverdream_frontend/pages/child_sensor_detail.dart';
+import 'package:feverdream_frontend/pages/sensor/child_sensor_detail.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';

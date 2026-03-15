@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:feverdream_frontend/api/config.dart';
-import 'package:feverdream_frontend/models/temperature_reading.dart';
-import 'package:feverdream_frontend/models/temperature_request.dart';
+import 'package:feverdream_frontend/models/sensor/temperature_reading.dart';
+import 'package:feverdream_frontend/models/sensor/temperature_request.dart';
 
 class TemperatureApi {
   TemperatureApi({http.Client? client}) : _client = client ?? http.Client();

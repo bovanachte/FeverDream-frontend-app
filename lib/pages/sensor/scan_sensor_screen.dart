@@ -1,0 +1,278 @@
+import "package:feverdream_frontend/api/sensor_api.dart";
+import "package:feverdream_frontend/models/sensor/sensor.dart";
+import "package:feverdream_frontend/pages/sensor/sensor_placement_screen.dart";
+import "package:feverdream_frontend/widgets/common/app_scaffold.dart";
+import "package:feverdream_frontend/utils/navigation_utils.dart";
+import "package:feverdream_frontend/theme/app_colors.dart";
+import "package:flutter/material.dart";
+
+
+class ScanSensorScreen extends StatefulWidget {
+  final int childId;
+
+  const ScanSensorScreen({super.key, required this.childId});
+
+  @override
+  State<ScanSensorScreen> createState() => _ScanSensorScreenState();
+}
+
+class _ScanSensorScreenState extends State<ScanSensorScreen> {
+  bool _isScanning = false;
+  bool _isConnecting = false;
+  String? _error;
+  List<Sensor> _sensors = [];
+  Sensor? _selectedSensor;
+
+  Future<void> _scanForSensors() async {
+    setState(() {
+      _isScanning = true;
+      _error = null;
+      _sensors = [];
+      _selectedSensor = null;
+    });
+
+    try {
+      final all = await SensorApi().getAllSensors();
+      // Only show unpaired sensors
+      setState(() {
+        _sensors = all.where((s) => s.childId == null).toList();
+      });
+      if (_sensors.isEmpty) {
+        setState(() {
+          _error = "No unpaired sensors found.";
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = "Could not scan for sensors: $e");
+    } finally {
+      if (mounted) setState(() => _isScanning = false);
+    }
+  }
+
+  Future<void> _connectToSensor() async {
+    if (_selectedSensor == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please select a sensor first.")),
+      );
+      return;
+    }
+
+    setState(() {
+      _isConnecting = true;
+      _error = null;
+    });
+
+    try {
+      await SensorApi().pairSensor(_selectedSensor!.id, widget.childId);
+
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => SensorPlacementScreen(
+            childId: widget.childId,
+            sensorId: _selectedSensor!.id,
+          ),
+        ),
+      );
+    } catch (e) {
+      setState(() => _error = "Could not connect to sensor: $e");
+    } finally {
+      if (mounted) setState(() => _isConnecting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+
+    return AppScaffoldWithNav(
+      selectedIndex: 1,
+      onDestinationSelected: (i) => openRootHome(context, index: i),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              color: c.headerBackground,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.arrow_back, color: c.textPrimary),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    "Add Sensor",
+                    style: TextStyle(
+                      color: c.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(),
+                  if (_isScanning || _isConnecting)
+                    const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                ],
+              ),
+            ),
+
+            if (_error != null)
+              Container(
+                width: double.infinity,
+                color: c.errorRed.withValues(alpha: 0.1),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: c.errorRed, fontSize: 12),
+                ),
+              ),
+
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 16),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: c.cardBackground,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "1. Scan Sensor",
+                                  style: TextStyle(
+                                    color: c.textPrimary,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Container(
+                                  width: 24,
+                                  height: 24,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: _sensors.isNotEmpty
+                                        ? c.buttonPink
+                                        : c.cardBackground,
+                                  ),
+                                  child: _sensors.isNotEmpty
+                                      ? Icon(Icons.check, size: 16, color: c.onAccent)
+                                      : const SizedBox.shrink(),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: c.buttonPink,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                ),
+                                onPressed: _isScanning ? null : _scanForSensors,
+                                child: Text(
+                                  _isScanning ? "Scanning..." : "Scan for Sensors",
+                                  style: TextStyle(
+                                    color: c.onAccent,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+
+                            if (_sensors.isEmpty && !_isScanning)
+                              Text(
+                                "No sensors found yet. Tap \"Scan for Sensors\" to search.",
+                                style: TextStyle(
+                                  color: c.textSecondary,
+                                  fontSize: 13,
+                                ),
+                              )
+                            else
+                              Expanded(
+                                child: ListView.builder(
+                                  itemCount: _sensors.length,
+                                  itemBuilder: (context, index) {
+                                    final s = _sensors[index];
+                                    final isSelected = s.id == _selectedSensor?.id;
+                                    return ListTile(
+                                      title: Text(
+                                        s.name,
+                                        style: TextStyle(color: c.textPrimary),
+                                      ),
+                                      subtitle: s.hardwareId.isNotEmpty
+                                          ? Text(
+                                              s.hardwareId,
+                                              style: TextStyle(
+                                                color: c.textSecondary,
+                                                fontSize: 12,
+                                              ),
+                                            )
+                                          : null,
+                                      trailing: isSelected
+                                          ? Icon(Icons.radio_button_checked, color: c.buttonPink)
+                                          : Icon(Icons.radio_button_off, color: c.textSecondary),
+                                      onTap: () => setState(() => _selectedSensor = s),
+                                    );
+                                  },
+                                ),
+                              ),
+
+                            const SizedBox(height: 16),
+
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: c.buttonPink,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                ),
+                                onPressed: _isConnecting ? null : _connectToSensor,
+                                child: Text(
+                                  _isConnecting ? "Connecting..." : "Connect and Continue",
+                                  style: TextStyle(
+                                    color: c.onAccent,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

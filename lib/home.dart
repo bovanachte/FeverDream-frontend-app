@@ -1,8 +1,8 @@
-import "package:feverdream_frontend/pages/fever_monitor.dart";
-import "package:feverdream_frontend/pages/chatbot_page.dart";
-import "package:feverdream_frontend/pages/help_guidance.dart";
-import "package:feverdream_frontend/pages/parent_profile_page.dart";
-import "package:feverdream_frontend/widgets/app_scaffold.dart";
+import "package:feverdream_frontend/pages/monitoring/fever_monitor.dart";
+import "package:feverdream_frontend/pages/chat/chatbot_page.dart";
+import "package:feverdream_frontend/pages/help/help_guidance.dart";
+import "package:feverdream_frontend/pages/parent/parent_profile_page.dart";
+import "package:feverdream_frontend/widgets/common/app_scaffold.dart";
 import "package:flutter/material.dart";
 
 /// ----------------------------------------------

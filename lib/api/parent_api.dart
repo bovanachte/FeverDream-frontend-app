@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:feverdream_frontend/api/config.dart';
-import 'package:feverdream_frontend/models/child.dart';
-import 'package:feverdream_frontend/models/parent_profile.dart';
-import 'package:feverdream_frontend/models/parent_profile_request.dart';
+import 'package:feverdream_frontend/models/child/child.dart';
+import 'package:feverdream_frontend/models/parent/parent_profile.dart';
+import 'package:feverdream_frontend/models/parent/parent_profile_request.dart';
 
 class ParentApi {
   ParentApi({http.Client? client}) : _client = client ?? http.Client();
