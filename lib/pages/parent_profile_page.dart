@@ -1,4 +1,6 @@
 import "package:feverdream_frontend/api/child_api.dart";
+import "package:feverdream_frontend/services/notification_service.dart";
+import "package:feverdream_frontend/utils/profile_utils.dart";
 import "package:feverdream_frontend/api/parent_api.dart";
 import "package:feverdream_frontend/api/settings_api.dart";
 import "package:feverdream_frontend/models/child.dart";
@@ -104,6 +106,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
         final creationTime = user.metadata.creationTime;
         final accountAge = DateTime.now().difference(creationTime ?? DateTime.now());
         if (accountAge.inSeconds > 30) {
+          NotificationService.cancelSubscriptions();
           await FirebaseAuth.instance.signOut();
           setState(() { _error = "Profile not found. Signing out..."; _loading = false; });
         } else {
@@ -133,10 +136,11 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
       await prefs.setBool('push_notifications', pushNotif);
       await prefs.setString('quiet_hours', quietHours);
 
-      if (mounted) setState(() => _loading = false);
     } catch (e, st) {
       debugPrint("ParentProfilePage: _loadAll exception: $e\n$st");
-      if (mounted) setState(() { _error = "Could not load profile: $e"; _loading = false; });
+      if (mounted) setState(() => _error = "Could not load profile: $e");
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -435,30 +439,34 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   }
 
   Future<void> _showAboutMeDialog() async {
+    final c = AppColors.of(context);
     final controller = TextEditingController(text: _aboutMe ?? "");
     final result = await showDialog<String>(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text("About Me"),
+          backgroundColor: c.dialogBackground,
+          title: Text("About Me", style: TextStyle(color: c.textPrimary)),
           content: TextField(
             controller: controller,
             maxLines: 5,
-            decoration: const InputDecoration(
+            style: TextStyle(color: c.textPrimary),
+            decoration: InputDecoration(
               hintText:
                   "Tell us about yourself and your care preferences...",
-              border: OutlineInputBorder(),
+              hintStyle: TextStyle(color: c.textTertiary),
+              border: const OutlineInputBorder(),
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text("Cancel"),
+              child: Text("Cancel", style: TextStyle(color: c.textSecondary)),
             ),
             TextButton(
               onPressed: () =>
                   Navigator.of(context).pop(controller.text),
-              child: const Text("Save"),
+              child: Text("Save", style: TextStyle(color: c.buttonBlue)),
             ),
           ],
         );
@@ -560,13 +568,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         alignment: Alignment.center,
                         child: Text(
                           (_name != null && _name!.isNotEmpty)
-                              ? _name!
-                                  .trim()
-                                  .split(" ")
-                                  .take(2)
-                                  .map((e) => e[0])
-                                  .join()
-                                  .toUpperCase()
+                              ? initials(_name!)
                               : "P",
                           style: TextStyle(
                             color: c.onAccent,
@@ -619,6 +621,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                       TextButton(
                         onPressed: () async {
                           try {
+                            NotificationService.cancelSubscriptions();
                             await FirebaseAuth.instance.signOut();
                           } catch (e) {
                             if (context.mounted) {
@@ -659,20 +662,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                         ..._children.expand((child) {
                           final name = child.name.isEmpty ? "Child" : child.name;
                           final dobStr = child.dateOfBirth;
-                          String ageLabel = "Age: –";
-                          if (dobStr != null) {
-                            try {
-                              final dob = DateTime.parse(dobStr);
-                              final now = DateTime.now();
-                              int years = now.year - dob.year;
-                              final hasBirthday =
-                                  (now.month > dob.month) ||
-                                      (now.month == dob.month && now.day >= dob.day);
-                              if (!hasBirthday) years--;
-                              if (years < 0) years = 0;
-                              ageLabel = "Age: $years";
-                            } catch (_) {}
-                          }
+                          final ageLabel = calculateAge(dobStr);
 
                           return [
                             SizedBox(

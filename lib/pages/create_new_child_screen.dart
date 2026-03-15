@@ -2,18 +2,11 @@ import "package:feverdream_frontend/api/child_api.dart";
 import "package:feverdream_frontend/models/child_request.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
 import "package:feverdream_frontend/widgets/condition_chip.dart";
-import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/utils/navigation_utils.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 import "package:intl/intl.dart";
 
-/// Helper to navigate back to root home
-void _openRootHome(BuildContext context, {int index = 0}) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => HomeScreen()),
-    (route) => false,
-  );
-}
 
 class CreateNewChildScreen extends StatefulWidget {
   final int parentId;
@@ -70,7 +63,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
       ));
 
       if (!mounted) return;
-      _openRootHome(context);
+      openRootHome(context);
     } catch (e) {
       if (mounted) {
         _showError("Could not create child profile: $e");
@@ -101,7 +94,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
     final c = AppColors.of(context);
     return AppScaffoldWithNav(
       selectedIndex: 0,
-      onDestinationSelected: (i) => _openRootHome(context, index: i),
+      onDestinationSelected: (i) => openRootHome(context, index: i),
       body: SafeArea(
         child: Column(
           children: [

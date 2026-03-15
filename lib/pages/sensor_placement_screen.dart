@@ -1,16 +1,9 @@
 import "package:feverdream_frontend/api/sensor_api.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
-import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/utils/navigation_utils.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
-/// Helper to navigate back to root home
-void _openRootHome(BuildContext context, {int index = 0}) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => HomeScreen()),
-    (route) => false,
-  );
-}
 
 class SensorPlacementScreen extends StatefulWidget {
   final int childId;
@@ -40,7 +33,7 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
       debugPrint("Failed to save sensor placement: $e");
     }
     if (!mounted) return;
-    _openRootHome(context);
+    openRootHome(context);
   }
 
   @override
@@ -48,7 +41,7 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
     final c = AppColors.of(context);
     return AppScaffoldWithNav(
       selectedIndex: 1, // "Add" tab
-      onDestinationSelected: (i) => _openRootHome(context, index: i),
+      onDestinationSelected: (i) => openRootHome(context, index: i),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -69,8 +69,8 @@ class FeverAlertDialog extends StatelessWidget {
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(
                   "Noted",
-                  style: TextStyle(
-                    color: c.textPrimary,
+                  style: const TextStyle(
+                    color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),

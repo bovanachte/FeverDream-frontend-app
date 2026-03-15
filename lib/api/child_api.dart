@@ -13,7 +13,9 @@ class ChildApi {
 
   Future<Child> getChild(int childId) async {
     final uri = Uri.parse('$kBackendBaseUrl/children/$childId');
-    final resp = await _client.get(uri);
+    final resp = await _client
+        .get(uri, headers: await authHeaders())
+        .timeout(kApiTimeout);
     if (resp.statusCode == 200) {
       return Child.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
     }
@@ -24,9 +26,9 @@ class ChildApi {
     final uri = Uri.parse('$kBackendBaseUrl/children');
     final resp = await _client.post(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: await authHeaders(json: true),
       body: jsonEncode(request.toJson()),
-    );
+    ).timeout(kApiTimeout);
     if (resp.statusCode == 200 || resp.statusCode == 201) {
       return Child.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
     }
@@ -35,7 +37,9 @@ class ChildApi {
 
   Future<void> deleteChild(int childId) async {
     final uri = Uri.parse('$kBackendBaseUrl/children/$childId');
-    final resp = await _client.delete(uri);
+    final resp = await _client
+        .delete(uri, headers: await authHeaders())
+        .timeout(kApiTimeout);
     if (resp.statusCode != 200 && resp.statusCode != 204) {
       throw Exception('Failed to delete child (${resp.statusCode})');
     }
@@ -48,9 +52,9 @@ class ChildApi {
     final uri = Uri.parse('$kBackendBaseUrl/children/link');
     final resp = await _client.post(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: await authHeaders(json: true),
       body: jsonEncode({'parent_id': parentId, 'code': code}),
-    );
+    ).timeout(kApiTimeout);
     if (resp.statusCode == 200) {
       return jsonDecode(resp.body) as Map<String, dynamic>;
     }
@@ -62,7 +66,9 @@ class ChildApi {
 
   Future<FeverProfile?> getFeverProfile(int childId) async {
     final uri = Uri.parse('$kBackendBaseUrl/fever-profile/child/$childId');
-    final resp = await _client.get(uri);
+    final resp = await _client
+        .get(uri, headers: await authHeaders())
+        .timeout(kApiTimeout);
     if (resp.statusCode == 200) {
       return FeverProfile.fromJson(
           jsonDecode(resp.body) as Map<String, dynamic>);
@@ -74,7 +80,9 @@ class ChildApi {
   Future<LastWeekFever?> refreshLastWeekFever(int childId) async {
     final uri =
         Uri.parse('$kBackendBaseUrl/last-week-fever/child/$childId/refresh');
-    final resp = await _client.post(uri);
+    final resp = await _client
+        .post(uri, headers: await authHeaders())
+        .timeout(kApiTimeout);
     if (resp.statusCode == 200 || resp.statusCode == 201) {
       return LastWeekFever.fromJson(
           jsonDecode(resp.body) as Map<String, dynamic>);

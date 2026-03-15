@@ -1,5 +1,5 @@
-import "package:flutter/material.dart";
 import "package:feverdream_frontend/home.dart";
+import "package:flutter/material.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:feverdream_frontend/widgets/expandable_tile.dart";
 
@@ -8,14 +8,8 @@ import "package:feverdream_frontend/widgets/expandable_tile.dart";
 /// ----------------------------------------------
 ///
 
-class HelpGuidancePage extends StatefulWidget {
+class HelpGuidancePage extends StatelessWidget {
   const HelpGuidancePage({super.key});
-
-  @override
-  State<HelpGuidancePage> createState() => _HelpGuidancePageState();
-}
-
-class _HelpGuidancePageState extends State<HelpGuidancePage> {
 
   @override
   Widget build(BuildContext context) {

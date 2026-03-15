@@ -14,9 +14,9 @@ class ParentApi {
     final uri = Uri.parse('$kBackendBaseUrl/parents/');
     final resp = await _client.post(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: await authHeaders(json: true),
       body: jsonEncode(request.toJson()),
-    );
+    ).timeout(kApiTimeout);
     if (resp.statusCode != 200 && resp.statusCode != 201) {
       final data = jsonDecode(resp.body);
       final detail = data is Map ? data['detail']?.toString() : null;
@@ -26,7 +26,9 @@ class ParentApi {
 
   Future<ParentProfile?> getProfile(String userId) async {
     final uri = Uri.parse('$kBackendBaseUrl/parents/profile/$userId');
-    final resp = await _client.get(uri);
+    final resp = await _client
+        .get(uri, headers: await authHeaders())
+        .timeout(kApiTimeout);
     if (resp.statusCode == 200) {
       return ParentProfile.fromJson(
         jsonDecode(resp.body) as Map<String, dynamic>,
@@ -41,9 +43,9 @@ class ParentApi {
     final uri = Uri.parse('$kBackendBaseUrl/parents/profile/$userId');
     final resp = await _client.patch(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: await authHeaders(json: true),
       body: jsonEncode(patch),
-    );
+    ).timeout(kApiTimeout);
     if (resp.statusCode != 200) {
       throw Exception('Failed to update parent profile (${resp.statusCode})');
     }
@@ -52,7 +54,9 @@ class ParentApi {
   Future<List<Child>> getChildren(int parentId) async {
     final uri =
         Uri.parse('$kBackendBaseUrl/children/parents/$parentId/children');
-    final resp = await _client.get(uri);
+    final resp = await _client
+        .get(uri, headers: await authHeaders())
+        .timeout(kApiTimeout);
     if (resp.statusCode == 200) {
       final list = jsonDecode(resp.body) as List<dynamic>;
       return list
@@ -65,7 +69,9 @@ class ParentApi {
 
   Future<void> delete(int parentId) async {
     final uri = Uri.parse('$kBackendBaseUrl/parents/$parentId');
-    final resp = await _client.delete(uri);
+    final resp = await _client
+        .delete(uri, headers: await authHeaders())
+        .timeout(kApiTimeout);
     if (resp.statusCode != 200 && resp.statusCode != 204) {
       throw Exception('Failed to delete parent (${resp.statusCode})');
     }
@@ -75,9 +81,9 @@ class ParentApi {
     final uri = Uri.parse('$kBackendBaseUrl/parents/$userId/fcm-token');
     final resp = await _client.put(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: await authHeaders(json: true),
       body: jsonEncode({'fcm_token': token}),
-    );
+    ).timeout(kApiTimeout);
     if (resp.statusCode != 200 && resp.statusCode != 204) {
       throw Exception('Failed to update FCM token (${resp.statusCode})');
     }

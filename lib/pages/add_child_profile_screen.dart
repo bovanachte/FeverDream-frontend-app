@@ -2,17 +2,10 @@ import 'package:feverdream_frontend/api/parent_api.dart';
 import 'package:feverdream_frontend/pages/add_existing_child_screen.dart';
 import 'package:feverdream_frontend/pages/create_new_child_screen.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
-import 'package:feverdream_frontend/home.dart';
+import 'package:feverdream_frontend/utils/navigation_utils.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
-/// Helper to navigate back to root home
-void _openRootHome(BuildContext context, {int index = 0}) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => HomeScreen()),
-    (route) => false,
-  );
-}
 
 class AddChildProfileScreen extends StatefulWidget {
   // Firebase UID
@@ -81,7 +74,7 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
 
     return AppScaffoldWithNav(
       selectedIndex: 0,
-      onDestinationSelected: (i) => _openRootHome(context, index: i),
+      onDestinationSelected: (i) => openRootHome(context, index: i),
       body: SafeArea(
         child: Column(
           children: [

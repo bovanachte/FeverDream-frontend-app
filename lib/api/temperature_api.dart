@@ -11,7 +11,9 @@ class TemperatureApi {
 
   Future<List<TemperatureReading>> getReadings(int childId) async {
     final uri = Uri.parse('$kBackendBaseUrl/temperature/child/$childId');
-    final resp = await _client.get(uri);
+    final resp = await _client
+        .get(uri, headers: await authHeaders())
+        .timeout(kApiTimeout);
     if (resp.statusCode == 200) {
       final list = jsonDecode(resp.body) as List<dynamic>;
       return list
@@ -26,9 +28,9 @@ class TemperatureApi {
     final uri = Uri.parse('$kBackendBaseUrl/temperature/');
     final resp = await _client.post(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: await authHeaders(json: true),
       body: jsonEncode(request.toJson()),
-    );
+    ).timeout(kApiTimeout);
     if (resp.statusCode != 200 && resp.statusCode != 201) {
       throw Exception(
           'Failed to add temperature reading (${resp.statusCode})');

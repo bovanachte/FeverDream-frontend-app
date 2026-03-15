@@ -1,5 +1,6 @@
 import 'package:feverdream_frontend/models/temperature_reading.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
+import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -87,9 +88,11 @@ Widget _buildBarChart({
   required List<_Bar> bars,
   required int rangeHours,
   required AppColors c,
+  TemperatureUnitNotifier? unitNotifier,
   double barWidth = 10,
   bool showAllLabels = false,
 }) {
+  final unitFmt = unitNotifier ?? TemperatureUnitNotifier.instance;
   if (bars.isEmpty) {
     return Center(
       child: Text('No data for this period',
@@ -225,7 +228,7 @@ Widget _buildBarChart({
                   fontWeight: FontWeight.normal),
               children: [
                 TextSpan(
-                  text: '${rod.toY.toStringAsFixed(1)}°C',
+                  text: unitFmt.format(rod.toY),
                   style: TextStyle(
                     color: _barColor(rod.toY, c),
                     fontSize: 14,
@@ -389,6 +392,7 @@ class TemperatureChart extends StatelessWidget {
               bars: bars,
               rangeHours: selectedRangeHours,
               c: c,
+              unitNotifier: TemperatureUnitNotifier.instance,
               barWidth: barWidth,
             ),
           ),
@@ -528,6 +532,7 @@ class _FullScreenChartPageState extends State<_FullScreenChartPage> {
                               bars: bars,
                               rangeHours: _rangeHours,
                               c: c,
+                              unitNotifier: TemperatureUnitNotifier.instance,
                               barWidth: barWidth,
                               showAllLabels: true,
                             ),

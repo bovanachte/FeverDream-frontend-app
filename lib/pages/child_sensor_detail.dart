@@ -91,14 +91,21 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
         TemperatureApi().getReadings(widget.childId),
         EventApi().getEvents(widget.childId),
       ]);
+
+      final allReadings = (results[1] as List<TemperatureReading>)
+        ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
+      final stats = _calculateStats(allReadings);
+
       setState(() {
         _child = results[0] as Child;
-        _allReadings = (results[1] as List<TemperatureReading>)
-          ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
+        _allReadings = allReadings;
         _events = results[2] as List<ChildEvent>;
+        _currentTemp = stats.$1;
+        _avg = stats.$2;
+        _min = stats.$3;
+        _max = stats.$4;
+        _loading = false;
       });
-      _computeStats();
-      setState(() => _loading = false);
     } catch (e, st) {
       debugPrint("ChildSensorDetailPage: exception $e\n$st");
       setState(() {
@@ -108,24 +115,14 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     }
   }
 
-  void _computeStats() {
-    final visible = _visibleReadings;
+  /// Pure computation — returns (currentTemp, avg, min, max) without calling setState.
+  (double?, double?, double?, double?) _calculateStats(List<TemperatureReading> allReadings) {
+    if (allReadings.isEmpty) return (null, null, null, null);
 
-    if (_allReadings.isEmpty) {
-      setState(() {
-        _currentTemp = null;
-        _avg = null;
-        _min = null;
-        _max = null;
-      });
-      return;
-    }
+    final lastVal = allReadings.last.value;
+    final cutoff = DateTime.now().subtract(Duration(hours: _selectedRangeHours));
+    final visible = allReadings.where((r) => r.recordedAt.isAfter(cutoff)).toList();
 
-    // Current temp is always the latest reading across all data.
-    final lastVal = _allReadings.last.value;
-
-    // Compute avg, min, max over the visible window.
-    // Stats stay null if the window contains no readings.
     double? avg, mx, mn;
     if (visible.isNotEmpty) {
       double sum = 0;
@@ -138,11 +135,16 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
       avg = sum / visible.length;
     }
 
+    return (lastVal, avg, mn, mx);
+  }
+
+  void _computeStats() {
+    final stats = _calculateStats(_allReadings);
     setState(() {
-      _currentTemp = lastVal;
-      _avg = avg;
-      _max = mx;
-      _min = mn;
+      _currentTemp = stats.$1;
+      _avg = stats.$2;
+      _min = stats.$3;
+      _max = stats.$4;
     });
   }
 
@@ -159,12 +161,17 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
         TemperatureApi().getReadings(widget.childId),
         EventApi().getEvents(widget.childId),
       ]);
+      final allReadings = (results[0] as List<TemperatureReading>)
+        ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
+      final stats = _calculateStats(allReadings);
       setState(() {
-        _allReadings = (results[0] as List<TemperatureReading>)
-          ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
+        _allReadings = allReadings;
         _events = results[1] as List<ChildEvent>;
+        _currentTemp = stats.$1;
+        _avg = stats.$2;
+        _min = stats.$3;
+        _max = stats.$4;
       });
-      _computeStats();
     } catch (e) {
       debugPrint("ChildSensorDetailPage: refresh error $e");
     } finally {
@@ -299,8 +306,10 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
             ),
             const SizedBox(height: 8),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(16),
+              child: RefreshIndicator(
+                onRefresh: _refresh,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
                 children: [
                   // Current temperature card
                   Container(
@@ -461,6 +470,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                 ],
               ),
             ),
+          ),
           ],
         ),
       ),

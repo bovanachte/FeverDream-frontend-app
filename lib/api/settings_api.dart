@@ -10,7 +10,9 @@ class SettingsApi {
 
   Future<ParentSettings> getSettings(String userId) async {
     final uri = Uri.parse('$kBackendBaseUrl/parents/settings/$userId');
-    final resp = await _client.get(uri);
+    final resp = await _client
+        .get(uri, headers: await authHeaders())
+        .timeout(kApiTimeout);
     if (resp.statusCode == 200) {
       return ParentSettings.fromJson(
           jsonDecode(resp.body) as Map<String, dynamic>);
@@ -23,9 +25,9 @@ class SettingsApi {
     final uri = Uri.parse('$kBackendBaseUrl/parents/settings/$userId');
     final resp = await _client.patch(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: await authHeaders(json: true),
       body: jsonEncode(patch),
-    );
+    ).timeout(kApiTimeout);
     if (resp.statusCode == 200) {
       return ParentSettings.fromJson(
           jsonDecode(resp.body) as Map<String, dynamic>);

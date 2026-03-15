@@ -1,5 +1,6 @@
 import 'package:feverdream_frontend/models/child.dart';
 import 'package:feverdream_frontend/models/child_event.dart';
+import 'package:feverdream_frontend/models/event_type.dart';
 import 'package:feverdream_frontend/models/last_week_fever.dart';
 import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
 import 'package:intl/intl.dart';
@@ -36,7 +37,7 @@ Future<void> saveChildReportAsPdf(
     return dayFmt.format(d);
   });
   for (final e in events) {
-    if (e.type != 'seizure') continue;
+    if (e.eventType != EventType.seizure) continue;
     final diff = now.difference(e.occurredAt).inDays;
     if (diff < 0 || diff > 6) continue;
     seizureCounts[6 - diff]++;

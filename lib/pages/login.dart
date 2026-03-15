@@ -263,7 +263,27 @@ class _LoginPageState extends State<LoginPage> {
                   // Privacy Policy Link
                   TextButton(
                     onPressed: () {
-                      // Navigate to privacy policy
+                      showDialog(
+                        context: context,
+                        builder: (_) => AlertDialog(
+                          backgroundColor: c.dialogBackground,
+                          title: Text('Privacy Policy',
+                              style: TextStyle(color: c.textPrimary)),
+                          content: Text(
+                            'Our privacy policy is coming soon. '
+                            'We are committed to protecting your and your '
+                            "children's health data.",
+                            style: TextStyle(color: c.textSecondary),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: Text('OK',
+                                  style: TextStyle(color: c.buttonPink)),
+                            ),
+                          ],
+                        ),
+                      );
                     },
                     child: Text(
                       'Privacy Policy',

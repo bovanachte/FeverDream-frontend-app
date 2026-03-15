@@ -10,7 +10,9 @@ class EventApi {
 
   Future<List<ChildEvent>> getEvents(int childId) async {
     final uri = Uri.parse('$kBackendBaseUrl/events/child/$childId');
-    final resp = await _client.get(uri);
+    final resp = await _client
+        .get(uri, headers: await authHeaders())
+        .timeout(kApiTimeout);
     if (resp.statusCode == 200) {
       final list = jsonDecode(resp.body) as List<dynamic>;
       return list
@@ -25,9 +27,9 @@ class EventApi {
     final uri = Uri.parse('$kBackendBaseUrl/events/');
     final resp = await _client.post(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: await authHeaders(json: true),
       body: jsonEncode(event.toJson()),
-    );
+    ).timeout(kApiTimeout);
     if (resp.statusCode != 200 && resp.statusCode != 201) {
       throw Exception('Failed to create event (${resp.statusCode})');
     }

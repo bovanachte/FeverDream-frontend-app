@@ -7,6 +7,8 @@ import "package:flutter/material.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:feverdream_frontend/widgets/dropdown_row.dart";
 import "package:feverdream_frontend/widgets/labeled_field.dart";
+import "package:feverdream_frontend/utils/time_picker_utils.dart";
+import "package:feverdream_frontend/widgets/parent_section.dart";
 import "package:feverdream_frontend/widgets/toggle_row.dart";
 
 class CreateParentProfilePage extends StatefulWidget {
@@ -102,42 +104,13 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
     }
   }
 
-  TimeOfDay _parseTime(String s) {
-    final parts = s.split(":");
-    return TimeOfDay(
-      hour: int.tryParse(parts[0]) ?? 0,
-      minute: int.tryParse(parts[1]) ?? 0,
-    );
-  }
-
-  String _formatTime(TimeOfDay t) =>
-      "${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}";
-
   Future<void> _showQuietHoursPicker({
     required String currentValue,
     required void Function(String) onSave,
   }) async {
-    final parts = currentValue.split(" - ");
-    final startInitial =
-        parts.length == 2 ? _parseTime(parts[0]) : const TimeOfDay(hour: 22, minute: 0);
-    final endInitial =
-        parts.length == 2 ? _parseTime(parts[1]) : const TimeOfDay(hour: 7, minute: 0);
-
-    final start = await showTimePicker(
-      context: context,
-      initialTime: startInitial,
-      helpText: "Quiet hours start",
-    );
-    if (start == null || !mounted) return;
-
-    final end = await showTimePicker(
-      context: context,
-      initialTime: endInitial,
-      helpText: "Quiet hours end",
-    );
-    if (end == null || !mounted) return;
-
-    onSave("${_formatTime(start)} - ${_formatTime(end)}");
+    final value = await pickQuietHours(context, currentValue: currentValue);
+    if (value == null || !mounted) return;
+    onSave(value);
   }
 
   Future<void> _showTextInputDialog({
@@ -356,7 +329,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                         const SizedBox(height: 24),
 
                         // Care Preferences
-                        _ParentSection(
+                        ParentSection(
                           title: "Care Preferences",
                           child: Column(
                             children: [
@@ -419,7 +392,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                         const SizedBox(height: 16),
 
                         // Notifications
-                        _ParentSection(
+                        ParentSection(
                           title: "Notifications",
                           child: Column(
                             children: [
@@ -448,7 +421,7 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
                         const SizedBox(height: 16),
 
                         // About Me
-                        _ParentSection(
+                        ParentSection(
                           title: "About Me",
                           child: Container(
                             width: double.infinity,
@@ -530,41 +503,3 @@ class _CreateParentProfilePageState extends State<CreateParentProfilePage> {
   }
 }
 
-// Lightweight copy of the section container from ParentProfilePage
-class _ParentSection extends StatelessWidget {
-  final String title;
-  final Widget child;
-
-  const _ParentSection({
-    required this.title,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: c.cardBackground,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: c.textPrimary,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          child,
-        ],
-      ),
-    );
-  }
-}

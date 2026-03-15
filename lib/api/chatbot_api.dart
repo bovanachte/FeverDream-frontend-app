@@ -14,10 +14,10 @@ class ChatbotApi {
     final resp = await _client
         .post(
           uri,
-          headers: {'Content-Type': 'application/json'},
+          headers: await authHeaders(json: true),
           body: jsonEncode({'user_id': userId, 'message': message}),
         )
-        .timeout(const Duration(seconds: 15));
+        .timeout(kApiTimeout);
     if (resp.statusCode == 200) {
       final data = jsonDecode(resp.body) as Map<String, dynamic>;
       return data['response'] as String? ??

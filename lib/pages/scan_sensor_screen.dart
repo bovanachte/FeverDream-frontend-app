@@ -2,17 +2,10 @@ import "package:feverdream_frontend/api/sensor_api.dart";
 import "package:feverdream_frontend/models/sensor.dart";
 import "package:feverdream_frontend/pages/sensor_placement_screen.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
-import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/utils/navigation_utils.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 
-/// Helper to navigate back to root home
-void _openRootHome(BuildContext context, {int index = 0}) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => HomeScreen()),
-    (route) => false,
-  );
-}
 
 class ScanSensorScreen extends StatefulWidget {
   final int childId;
@@ -46,7 +39,7 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
       });
       if (_sensors.isEmpty) {
         setState(() {
-          _error = "No unpaired sensors found. Make sure the companion app is running and registered.";
+          _error = "No unpaired sensors found.";
         });
       }
     } catch (e) {
@@ -95,7 +88,7 @@ class _ScanSensorScreenState extends State<ScanSensorScreen> {
 
     return AppScaffoldWithNav(
       selectedIndex: 1,
-      onDestinationSelected: (i) => _openRootHome(context, index: i),
+      onDestinationSelected: (i) => openRootHome(context, index: i),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

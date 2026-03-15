@@ -1,4 +1,5 @@
 import "package:feverdream_frontend/api/child_api.dart";
+import "package:feverdream_frontend/utils/profile_utils.dart";
 import "package:feverdream_frontend/api/event_api.dart";
 import "package:feverdream_frontend/api/sensor_api.dart";
 import "package:feverdream_frontend/models/child.dart";
@@ -14,15 +15,11 @@ import "package:feverdream_frontend/pages/scan_sensor_screen.dart";
 import "package:feverdream_frontend/pages/sensor_details_page.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
-import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/utils/navigation_utils.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
 import 'package:feverdream_frontend/utils/child_pdf_report.dart';
 import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
 
-void _openRootHome(BuildContext context, {int index = 0}) {
-  HomeScreen.navigateToTab(index);
-  Navigator.of(context).popUntil((route) => route.isFirst);
-}
 
 class ChildProfilePage extends StatefulWidget {
   final int childId;
@@ -81,14 +78,6 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
         _loading = false;
       });
     }
-  }
-
-  String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.length >= 2) {
-      return '${parts.first[0]}${parts[1][0]}'.toUpperCase();
-    }
-    return name.isNotEmpty ? name[0].toUpperCase() : '?';
   }
 
   Color _accountColor(int index) {
@@ -178,7 +167,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
     if (_loading) {
       return AppScaffoldWithNav(
         selectedIndex: 0,
-        onDestinationSelected: (i) => _openRootHome(context, index: i),
+        onDestinationSelected: (i) => openRootHome(context, index: i),
         body: const SafeArea(
           child: Center(child: CircularProgressIndicator()),
         ),
@@ -188,7 +177,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
     if (_error != null || _child == null) {
       return AppScaffoldWithNav(
         selectedIndex: 0,
-        onDestinationSelected: (i) => _openRootHome(context, index: i),
+        onDestinationSelected: (i) => openRootHome(context, index: i),
         body: SafeArea(
           child: Center(
             child: Column(
@@ -208,19 +197,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
     }
 
     final child = _child!;
-    String ageLabel = 'Age: –';
-    if (child.dateOfBirth != null) {
-      try {
-        final dob = DateTime.parse(child.dateOfBirth!);
-        final now = DateTime.now();
-        int years = now.year - dob.year;
-        final hasBirthday = (now.month > dob.month) ||
-            (now.month == dob.month && now.day >= dob.day);
-        if (!hasBirthday) years--;
-        if (years < 0) years = 0;
-        ageLabel = 'Age: $years years';
-      } catch (_) {}
-    }
+    final ageLabel = calculateAge(child.dateOfBirth);
 
     final hasLinkedSensor = _sensors.isNotEmpty;
     final firstSensor = hasLinkedSensor ? _sensors.first : null;
@@ -235,7 +212,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
 
     return AppScaffoldWithNav(
       selectedIndex: 0,
-      onDestinationSelected: (i) => _openRootHome(context, index: i),
+      onDestinationSelected: (i) => openRootHome(context, index: i),
       body: SafeArea(
         child: Column(
           children: [
@@ -422,7 +399,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                                     ),
                                   ],
                                   child: AccountCircle(
-                                    initials: _initials(child.parents[i].name),
+                                    initials: initials(child.parents[i].name),
                                     color: _accountColor(i),
                                   ),
                                 ),

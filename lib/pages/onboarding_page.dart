@@ -19,7 +19,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   static const _steps = [
     _OnboardingStep(
       icon: Icons.celebration_outlined,
-      title: "Welcome to FeverDream!",
+      title: "Welcome to FeverDream",
       description:
           "Your all-in-one companion for monitoring your child's health. "
           "Let's take a quick tour of what you can do.",

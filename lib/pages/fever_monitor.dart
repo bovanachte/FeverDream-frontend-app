@@ -25,7 +25,8 @@ class FeverMonitorPage extends StatefulWidget {
   State<FeverMonitorPage> createState() => _FeverMonitorPageState();
 }
 
-class _FeverMonitorPageState extends State<FeverMonitorPage> {
+class _FeverMonitorPageState extends State<FeverMonitorPage>
+    with WidgetsBindingObserver {
   bool _loading = true;
   String? _error;
   int? _parentId;
@@ -33,6 +34,11 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
   List<ChildSummary> _children = [];
   bool _refreshing = false;
   StreamSubscription<RemoteMessage>? _fcmSubscription;
+  Timer? _autoRefreshTimer;
+
+  final _parentApi = ParentApi();
+  final _tempApi = TemperatureApi();
+  final _sensorApi = SensorApi();
 
   @override
   void initState() {
@@ -41,11 +47,23 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
     _fcmSubscription = FirebaseMessaging.onMessage.listen((message) {
       if (mounted) _showFeverAlert(message);
     });
+    _autoRefreshTimer = Timer.periodic(
+      const Duration(minutes: 5),
+      (_) => _refresh(),
+    );
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _fcmSubscription?.cancel();
+    _autoRefreshTimer?.cancel();
     super.dispose();
   }
 
@@ -106,11 +124,9 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
 
     try {
       // 1) Get children for parent
-      final children = await ParentApi().getChildren(_parentId!);
+      final children = await _parentApi.getChildren(_parentId!);
 
       // 2) For each child, fetch latest temp + sensors in parallel
-      final tempApi = TemperatureApi();
-      final sensorApi = SensorApi();
 
       final List<ChildSummary> enriched = await Future.wait(
         children.map((child) async {
@@ -120,8 +136,8 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
           int? primarySensorId;
 
           try {
-            final readingsFuture = tempApi.getReadings(child.id);
-            final sensorsFuture = sensorApi.getSensorsForChild(child.id);
+            final readingsFuture = _tempApi.getReadings(child.id);
+            final sensorsFuture = _sensorApi.getSensorsForChild(child.id);
             final readings = await readingsFuture;
             final sensors = await sensorsFuture;
 
@@ -161,12 +177,13 @@ class _FeverMonitorPageState extends State<FeverMonitorPage> {
         }),
       );
 
+      if (!mounted) return;
       setState(() {
         _children = enriched;
         if (!quiet) _loading = false;
       });
     } catch (e) {
-      if (!quiet) {
+      if (!quiet && mounted) {
         setState(() {
           _error = e.toString();
           _loading = false;

@@ -77,7 +77,7 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Convenience accessor from any [BuildContext].
   static AppColors of(BuildContext context) {
-    return Theme.of(context).extension<AppColors>()!;
+    return Theme.of(context).extension<AppColors>() ?? AppColors.dark();
   }
 
   // ─────────────────────────── Dark palette ───────────────────────────

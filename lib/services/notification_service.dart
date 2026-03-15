@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -22,6 +23,8 @@ class NotificationService {
 
   static final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
+
+  static StreamSubscription<String>? _tokenRefreshSub;
 
   static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
     'fever_dream_default',
@@ -70,7 +73,7 @@ class NotificationService {
     await _saveToken();
 
     // Listen for token refresh — re-save and re-register with backend
-    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+    _tokenRefreshSub = FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('fcm_token', newToken);
       debugPrint('FCM token refreshed: $newToken');
@@ -95,6 +98,14 @@ class NotificationService {
     if (initialMessage != null) {
       _handleNotificationOpen(initialMessage);
     }
+  }
+
+  /// Cancels the FCM token-refresh subscription.
+  /// Call this on sign-out so the subscription does not attempt to update
+  /// backend tokens for a signed-out user.
+  static void cancelSubscriptions() {
+    _tokenRefreshSub?.cancel();
+    _tokenRefreshSub = null;
   }
 
   /// Re-sends the FCM token to the backend. Call this after a parent profile

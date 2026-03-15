@@ -1,4 +1,6 @@
 import "package:feverdream_frontend/api/parent_api.dart";
+import "package:feverdream_frontend/utils/time_picker_utils.dart";
+import "package:shared_preferences/shared_preferences.dart";
 import "package:feverdream_frontend/api/settings_api.dart";
 import "package:feverdream_frontend/models/parent_settings.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
@@ -12,13 +14,9 @@ import "package:feverdream_frontend/widgets/settings_section.dart";
 import "package:feverdream_frontend/widgets/toggle_row.dart";
 import "package:flutter/material.dart";
 import "package:feverdream_frontend/widgets/app_scaffold.dart";
-import "package:feverdream_frontend/home.dart";
+import "package:feverdream_frontend/utils/navigation_utils.dart";
 import "package:firebase_auth/firebase_auth.dart";
 
-void _openRootHome(BuildContext context, {int index = 0}) {
-  HomeScreen.navigateToTab(index);
-  Navigator.of(context).popUntil((route) => route.isFirst);
-}
 
 class SettingsPage extends StatefulWidget {
   final int previousTabIndex;
@@ -142,6 +140,7 @@ Future<void> _deleteAccount() async {
     final profile = await parentApi.getProfile(user.uid);
     if (profile == null) {
       if (!mounted) return;
+      final c = AppColors.of(context);
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -152,15 +151,17 @@ Future<void> _deleteAccount() async {
       return;
     }
 
-    // Step 2: delete the backend parent profile (handles child unlinking logic)
-    await parentApi.delete(profile.id);
-
-    // Step 3: delete the Firebase account
+    // Step 2: delete the Firebase account first — if this fails (e.g.
+    // requires-recent-login), the backend record is still intact.
     await user.delete();
+
+    // Step 3: delete the backend parent profile (handles child unlinking logic)
+    await parentApi.delete(profile.id);
     // authStateChanges() in main.dart navigates to LoginPage automatically
 
   } on FirebaseAuthException catch (e) {
     if (!mounted) return;
+    final c = AppColors.of(context);
     Navigator.of(context).pop();
     if (e.code == "requires-recent-login") {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -179,6 +180,7 @@ Future<void> _deleteAccount() async {
     }
   } catch (e) {
     if (!mounted) return;
+    final c = AppColors.of(context);
     Navigator.of(context).pop();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -189,48 +191,21 @@ Future<void> _deleteAccount() async {
   }
 }
 
-  TimeOfDay _parseTime(String s) {
-    final parts = s.split(":");
-    return TimeOfDay(
-      hour: int.tryParse(parts[0]) ?? 0,
-      minute: int.tryParse(parts[1]) ?? 0,
-    );
-  }
-
-  String _formatTime(TimeOfDay t) =>
-      "${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}";
-
   Future<void> _showQuietHoursPicker({
     required String currentValue,
     required void Function(String) onSave,
     String? backendField,
   }) async {
-    // Parse "HH:mm - HH:mm"
-    final parts = currentValue.split(" - ");
-    final startInitial =
-        parts.length == 2 ? _parseTime(parts[0]) : const TimeOfDay(hour: 22, minute: 0);
-    final endInitial =
-        parts.length == 2 ? _parseTime(parts[1]) : const TimeOfDay(hour: 7, minute: 0);
+    final value = await pickQuietHours(context, currentValue: currentValue);
+    if (value == null || !mounted) return;
 
-    final start = await showTimePicker(
-      context: context,
-      initialTime: startInitial,
-      helpText: "Quiet hours start",
-    );
-    if (start == null || !mounted) return;
-
-    final end = await showTimePicker(
-      context: context,
-      initialTime: endInitial,
-      helpText: "Quiet hours end",
-    );
-    if (end == null || !mounted) return;
-
-    final value = "${_formatTime(start)} - ${_formatTime(end)}";
     onSave(value);
     if (backendField != null) {
       _patchSetting({backendField: value});
     }
+    // Keep SharedPreferences in sync so NotificationService reads the latest value.
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('quiet_hours', value);
   }
 
   // Show temperature input dialog
@@ -352,7 +327,7 @@ Future<void> _deleteAccount() async {
     if (_loading) {
       return AppScaffoldWithNav(
         selectedIndex: widget.previousTabIndex,
-        onDestinationSelected: (i) => _openRootHome(context, index: i),
+        onDestinationSelected: (i) => openRootHome(context, index: i),
         body: const SafeArea(
           child: Center(child: CircularProgressIndicator()),
         ),
@@ -362,7 +337,7 @@ Future<void> _deleteAccount() async {
     if (_error != null) {
       return AppScaffoldWithNav(
         selectedIndex: widget.previousTabIndex,
-        onDestinationSelected: (i) => _openRootHome(context, index: i),
+        onDestinationSelected: (i) => openRootHome(context, index: i),
         body: SafeArea(
           child: Center(
             child: Column(
@@ -383,7 +358,7 @@ Future<void> _deleteAccount() async {
 
     return AppScaffoldWithNav(
       selectedIndex: widget.previousTabIndex,
-      onDestinationSelected: (i) => _openRootHome(context, index: i),
+      onDestinationSelected: (i) => openRootHome(context, index: i),
       body: SafeArea(
         child: Column(
           children: [
@@ -397,7 +372,7 @@ Future<void> _deleteAccount() async {
                   IconButton(
                     icon: Icon(Icons.arrow_back, color: c.textPrimary),
                     onPressed: () =>
-                        _openRootHome(context, index: widget.previousTabIndex),
+                        openRootHome(context, index: widget.previousTabIndex),
                   ),
                   const SizedBox(width: 8),
                   Text(

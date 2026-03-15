@@ -1,6 +1,6 @@
 import 'package:feverdream_frontend/api/sensor_api.dart';
 import 'package:feverdream_frontend/api/temperature_api.dart';
-import 'package:feverdream_frontend/home.dart';
+import 'package:feverdream_frontend/utils/navigation_utils.dart';
 import 'package:feverdream_frontend/models/sensor.dart';
 import 'package:feverdream_frontend/models/temperature_reading.dart';
 import 'package:feverdream_frontend/theme/temperature_unit_notifier.dart';
@@ -9,13 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 
-/// Helper to navigate back to HomeScreen
-void _openRootHome(BuildContext context, {int index = 0}) {
-  // Navigate to the selected tab first
-  HomeScreen.navigateToTab(index);
-  // Then pop back to the HomeScreen
-  Navigator.of(context).popUntil((route) => route.isFirst);
-}
 
 class SensorDetailsPage extends StatefulWidget {
   final int childId;
@@ -194,7 +187,7 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
     if (_loading) {
       return AppScaffoldWithNav(
         selectedIndex: 0,
-        onDestinationSelected: (i) => _openRootHome(context, index: i),
+        onDestinationSelected: (i) => openRootHome(context, index: i),
         body: const SafeArea(
           child: Center(child: CircularProgressIndicator()),
         ),
@@ -204,7 +197,7 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
     if (_error != null || _sensor == null) {
       return AppScaffoldWithNav(
         selectedIndex: 0,
-        onDestinationSelected: (i) => _openRootHome(context, index: i),
+        onDestinationSelected: (i) => openRootHome(context, index: i),
         body: SafeArea(
           child: Center(
             child: Column(
@@ -237,7 +230,7 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
 
     return AppScaffoldWithNav(
       selectedIndex: 0,
-      onDestinationSelected: (i) => _openRootHome(context, index: i),
+      onDestinationSelected: (i) => openRootHome(context, index: i),
       body: SafeArea(
         child: Column(
           children: [

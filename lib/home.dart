@@ -27,13 +27,13 @@ class _HomeScreenState extends State<HomeScreen> {
   int _profileRefreshKey = 0;
 
   void _onNavTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-      // Refresh ParentProfilePage when navigating to it
-      if (index == 3) {
-        _profileRefreshKey++;
-      }
-    });
+    setState(() => _selectedIndex = index);
+  }
+
+  /// Call this from child pages that modify profile data and need the profile
+  /// tab to reload on next visit (e.g. after editing name or adding a child).
+  void refreshProfile() {
+    setState(() => _profileRefreshKey++);
   }
 
   void navigateToTab(int index) {

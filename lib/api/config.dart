@@ -1,17 +1,16 @@
-// import 'dart:io';
-//
-// String get kBackendBaseUrl {
-//   if (Platform.isAndroid) {
-//     // Android emulator uses 10.0.2.2 to access host machine's localhost
-//     return "http://10.0.2.2:8000/api/v1";
-//   } else if (Platform.isIOS) {
-//     // iOS simulator can access localhost directly
-//     // For physical device, replace 'localhost' with your computer's IP (e.g., "192.168.1.100")
-//     return "http://192.168.1.166:8000/api/v1";
-//   }
-//   // Fallback for other platforms
-//   return "http://localhost:8000/api/v1";
-// }
+import 'package:firebase_auth/firebase_auth.dart';
 
-String kBackendBaseUrl = "https://tbc-fever-dream.com/api/v1";
+const String kBackendBaseUrl = "https://tbc-fever-dream.com/api/v1";
+
+/// Default timeout applied to every HTTP request.
+const kApiTimeout = Duration(seconds: 15);
 const String kCompanionBaseUrl = "https://tbc-fever-dream.com/companion/api/v1";
+
+/// Returns HTTP headers including an Authorization Bearer token if a Firebase user is signed in
+Future<Map<String, String>> authHeaders({bool json = false}) async {
+  final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+  return {
+    if (json) 'Content-Type': 'application/json',
+    if (token != null) 'Authorization': 'Bearer $token',
+  };
+}

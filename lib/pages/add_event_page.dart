@@ -1,5 +1,5 @@
 import 'package:feverdream_frontend/api/event_api.dart';
-import 'package:feverdream_frontend/home.dart';
+import 'package:feverdream_frontend/utils/navigation_utils.dart';
 import 'package:feverdream_frontend/models/child_event.dart';
 import 'package:feverdream_frontend/models/event_type.dart';
 import 'package:feverdream_frontend/widgets/app_scaffold.dart';
@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 /// ADD EVENT PAGE
 /// ----------------------------------------------
 
+
 class AddEventPage extends StatefulWidget {
   final int childId;
 
@@ -26,14 +27,6 @@ class AddEventPage extends StatefulWidget {
   State<AddEventPage> createState() => _AddEventPageState();
 }
 
-/// Helper om vanaf subpagina's terug te keren naar het juiste
-/// bottom-nav-item: bouwt gewoon opnieuw een HomeScreen.
-void _openRootHome(BuildContext context, {int index = 0}) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => HomeScreen()),
-    (route) => false,
-  );
-}
 
 class _AddEventPageState extends State<AddEventPage> {
   EventType _selectedType = EventType.medication;
@@ -122,7 +115,7 @@ class _AddEventPageState extends State<AddEventPage> {
 
     return AppScaffoldWithNav(
       selectedIndex: 0,
-      onDestinationSelected: (i) => _openRootHome(context, index: i),
+      onDestinationSelected: (i) => openRootHome(context, index: i),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
