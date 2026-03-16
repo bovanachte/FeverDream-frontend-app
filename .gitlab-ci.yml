@@ -17,6 +17,7 @@ test:
   script:
     - flutter pub get
     - dart pub global activate junitreport
+    - export PATH="$PATH:$PUB_CACHE/bin"
     - flutter test --machine | tojunit --output TEST-results.xml
   artifacts:
     when: always
