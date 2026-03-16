@@ -1,0 +1,34 @@
+image: ghcr.io/cirruslabs/flutter:stable
+
+stages:
+  - test
+  - build
+
+variables:
+  PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+
+cache:
+  key: flutter-pub-cache
+  paths:
+    - .pub-cache/
+
+test:
+  stage: test
+  script:
+    - flutter pub get
+    - dart pub global activate junitreport
+    - flutter test --machine | tojunit --output TEST-results.xml
+  artifacts:
+    when: always
+    reports:
+      junit: TEST-results.xml
+
+build:
+  stage: build
+  script:
+    - flutter pub get
+    - flutter build apk --debug
+  artifacts:
+    paths:
+      - build/app/outputs/flutter-apk/app-debug.apk
+    expire_in: 1 week
