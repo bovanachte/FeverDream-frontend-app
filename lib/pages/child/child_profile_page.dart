@@ -426,8 +426,8 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                                 padding: const EdgeInsets.symmetric(
                                     vertical: 16),
                               ),
-                              onPressed: () {
-                                Navigator.of(context).push(
+                              onPressed: () async {
+                              await Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => SensorDetailsPage(
                                       childId: widget.childId,
@@ -435,6 +435,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
                                     ),
                                   ),
                                 );
+                              _loadAll();
                               },
                               child: Text(
                                 firstSensor.name,
