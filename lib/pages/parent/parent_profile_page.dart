@@ -335,8 +335,6 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     }
   }
 
-
-  // method still needs to be implemented in backend, temporary method for now
   Future<void> _removeChild(int childId, String name) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -364,7 +362,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  "This will permanently remove $name and all associated data. This cannot be undone.",
+                  "This will unlink $name from your account. If no other parents are linked, the child will be deleted after 14 days.",
                   style: TextStyle(color: c.textSecondary, fontSize: 14),
                 ),
                 const SizedBox(height: 24),
@@ -421,18 +419,40 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     if (confirmed != true || !mounted) return;
 
     try {
-      await ChildApi().deleteChild(childId);
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        throw Exception('Not authenticated');
+      }
+
+      final profile = await ParentApi().getProfile(user.uid);
+      if (profile == null) {
+        throw Exception('Parent profile not found');
+      }
+
+      final result = await ChildApi().unlinkChildFromParent(childId, profile.id);
+
       if (!mounted) return;
+
       setState(() => _children.removeWhere((c) => c.id == childId));
+
       final c = AppColors.of(context);
+      final message = result['message'] ?? '$name removed';
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("$name removed"), backgroundColor: c.successGreen),
+        SnackBar(
+          content: Text(message),
+          backgroundColor: c.successGreen,
+          duration: const Duration(seconds: 4),
+        ),
       );
     } catch (e) {
       if (mounted) {
         final c = AppColors.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error: $e"), backgroundColor: c.errorRed),
+          SnackBar(
+            content: Text("Error: $e"),
+            backgroundColor: c.errorRed,
+          ),
         );
       }
     }
@@ -813,8 +833,3 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
     );
   }
 }
-
-
-
-
-

@@ -90,4 +90,18 @@ class ChildApi {
     if (resp.statusCode == 404) return null;
     throw Exception('Failed to load last week fever (${resp.statusCode})');
   }
+
+  Future<Map<String, dynamic>> unlinkChildFromParent(int childId, int parentId) async {
+    final uri = Uri.parse('$kBackendBaseUrl/parents/$parentId/children/$childId');
+    
+    final resp = await _client
+          .delete(uri, headers: await authHeaders())
+          .timeout(kApiTimeout);
+    
+    if (resp.statusCode == 200) {
+      return jsonDecode(resp.body) as Map<String, dynamic>;
+    } else {
+      throw Exception('Failed to unlink child: ${resp.body}');
+    }
+  }
 }
