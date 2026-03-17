@@ -22,7 +22,7 @@ class TemperatureRequest {
         'sensor_id': sensorId,
         'value': value,
         'measurement_type': measurementType.apiValue,
-        'recorded_at': recordedAt.toIso8601String(),
+        'recorded_at': recordedAt.toUtc().toIso8601String(),
         'note': note,
       };
 }
