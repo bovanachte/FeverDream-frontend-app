@@ -57,7 +57,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
   void _addChild() {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
-        builder: (_) => AddChildProfileScreen(userId: widget.userId),
+        builder: (_) => AddChildProfileScreen(
+          userId: widget.userId,
+          isFromOnboarding: true,
+        ),
       ),
       (route) => false,
     );
@@ -139,9 +142,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       onPressed: isLastStep
                           ? _addChild
                           : () => _controller.nextPage(
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                              ),
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeInOut,
+                            ),
                       style: FilledButton.styleFrom(
                         backgroundColor: c.buttonPink,
                         shape: RoundedRectangleBorder(
@@ -218,11 +221,7 @@ class _FeatureSlide extends StatelessWidget {
           Text(
             description,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
-              color: c.textSecondary,
-              height: 1.5,
-            ),
+            style: TextStyle(fontSize: 16, color: c.textSecondary, height: 1.5),
           ),
         ],
       ),
@@ -262,11 +261,7 @@ class _AddChildSlide extends StatelessWidget {
             "This lets you track their temperature, view personalised "
             "guidance, and keep their health history in one place.",
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
-              color: c.textSecondary,
-              height: 1.5,
-            ),
+            style: TextStyle(fontSize: 16, color: c.textSecondary, height: 1.5),
           ),
         ],
       ),

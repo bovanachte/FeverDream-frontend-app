@@ -3,26 +3,20 @@ import 'package:feverdream_frontend/home.dart';
 import 'package:feverdream_frontend/widgets/common/app_scaffold.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
-
-/// Helper to navigate back to root home
-void _openRootHome(BuildContext context, {int index = 0}) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => HomeScreen()),
-    (route) => false,
-  );
-}
+import 'package:feverdream_frontend/utils/navigation_utils.dart';
 
 class AddExistingChildScreen extends StatefulWidget {
   final int parentId;
+  final bool isFromOnboarding;
 
   const AddExistingChildScreen({
     super.key,
     required this.parentId,
+    this.isFromOnboarding = false,
   });
 
   @override
-  State<AddExistingChildScreen> createState() =>
-      _AddExistingChildScreenState();
+  State<AddExistingChildScreen> createState() => _AddExistingChildScreenState();
 }
 
 class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
@@ -53,10 +47,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
     setState(() => _isLinking = true);
 
     try {
-      await ChildApi().linkExistingChild(
-        parentId: widget.parentId,
-        code: code,
-      );
+      await ChildApi().linkExistingChild(parentId: widget.parentId, code: code);
 
       if (!mounted) return;
       final c = AppColors.of(context);
@@ -66,7 +57,16 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
           backgroundColor: c.successGreen,
         ),
       );
-      _openRootHome(context);
+      if (widget.isFromOnboarding) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (_) => HomeScreen(key: HomeScreen.navigatorKey),
+          ),
+          (route) => false,
+        );
+      } else {
+        openRootHome(context);
+      }
     } catch (e) {
       if (!mounted) return;
       final c = AppColors.of(context);
@@ -89,14 +89,24 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
 
     return AppScaffoldWithNav(
       selectedIndex: 0,
-      onDestinationSelected: (i) => _openRootHome(context, index: i),
+      onDestinationSelected: (i) {
+        if (widget.isFromOnboarding) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (_) => HomeScreen(key: HomeScreen.navigatorKey),
+            ),
+            (route) => false,
+          );
+        } else {
+          openRootHome(context, index: i);
+        }
+      },
       body: SafeArea(
         child: Column(
           children: [
             // Header with back button
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               color: c.headerBackground,
               child: Row(
                 children: [
@@ -136,10 +146,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                     Text(
                       "Enter the child code that was shared with you. "
                       "This will link the existing child profile to your account.",
-                      style: TextStyle(
-                        color: c.textSecondary,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: c.textSecondary, fontSize: 13),
                     ),
                     const SizedBox(height: 24),
                     Text(
@@ -157,9 +164,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                       textAlign: TextAlign.center,
                       decoration: InputDecoration(
                         hintText: "e.g. CHILD-5-EMM",
-                        hintStyle: TextStyle(
-                          color: c.textTertiary,
-                        ),
+                        hintStyle: TextStyle(color: c.textTertiary),
                         filled: true,
                         fillColor: c.cardBackground,
                         border: OutlineInputBorder(
@@ -171,10 +176,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                           horizontal: 16,
                         ),
                       ),
-                      style: TextStyle(
-                        color: c.buttonBlue,
-                        fontSize: 16,
-                      ),
+                      style: TextStyle(color: c.buttonBlue, fontSize: 16),
                     ),
                     const SizedBox(height: 32),
                     SizedBox(
@@ -211,10 +213,7 @@ class _AddExistingChildScreenState extends State<AddExistingChildScreen> {
                     Text(
                       "Ask the other caregiver to open the child profile page and share the code with you. "
                       "Then paste it here to link the profile.",
-                      style: TextStyle(
-                        color: c.textSecondary,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: c.textSecondary, fontSize: 13),
                     ),
                   ],
                 ),

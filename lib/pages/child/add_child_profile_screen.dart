@@ -4,16 +4,18 @@ import 'package:feverdream_frontend/pages/child/create_new_child_screen.dart';
 import 'package:feverdream_frontend/widgets/common/app_scaffold.dart';
 import 'package:feverdream_frontend/utils/navigation_utils.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
+import 'package:feverdream_frontend/home.dart';
 import 'package:flutter/material.dart';
-
 
 class AddChildProfileScreen extends StatefulWidget {
   // Firebase UID
   final String userId;
+  final bool isFromOnboarding;
 
   const AddChildProfileScreen({
     super.key,
     required this.userId,
+    this.isFromOnboarding = false,
   });
 
   @override
@@ -42,7 +44,8 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
       if (profile == null) {
         setState(() {
           _parentId = null;
-          _error = "Profile not yet created. Please complete your parent profile first.";
+          _error =
+              "Profile not yet created. Please complete your parent profile first.";
           _loadingParent = false;
         });
       } else {
@@ -60,9 +63,7 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
   }
 
   void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
   @override
@@ -74,14 +75,24 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
 
     return AppScaffoldWithNav(
       selectedIndex: 0,
-      onDestinationSelected: (i) => openRootHome(context, index: i),
+      onDestinationSelected: (i) {
+        if (widget.isFromOnboarding) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (_) => HomeScreen(key: HomeScreen.navigatorKey),
+            ),
+            (route) => false,
+          );
+        } else {
+          openRootHome(context, index: i);
+        }
+      },
       body: SafeArea(
         child: Column(
           children: [
             // Header with back button
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               color: c.headerBackground,
               child: Row(
                 children: [
@@ -112,17 +123,16 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
               Container(
                 width: double.infinity,
                 color: c.errorRed.withValues(alpha: 0.1),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
                         _error!,
-                        style: TextStyle(
-                          color: c.errorRed,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: c.errorRed, fontSize: 12),
                       ),
                     ),
                     TextButton(
@@ -164,21 +174,22 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(24),
                           ),
-                          padding:
-                              const EdgeInsets.symmetric(vertical: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
                         onPressed: buttonsDisabled
                             ? null
                             : () {
                                 if (_parentId == null) {
                                   _showError(
-                                      "No parent profile found. Please complete your profile first.");
+                                    "No parent profile found. Please complete your profile first.",
+                                  );
                                   return;
                                 }
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => AddExistingChildScreen(
                                       parentId: _parentId!,
+                                      isFromOnboarding: widget.isFromOnboarding,
                                     ),
                                   ),
                                 );
@@ -205,21 +216,22 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(24),
                           ),
-                          padding:
-                              const EdgeInsets.symmetric(vertical: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
                         onPressed: buttonsDisabled
                             ? null
                             : () {
                                 if (_parentId == null) {
                                   _showError(
-                                      "No parent profile found. Please complete your profile first.");
+                                    "No parent profile found. Please complete your profile first.",
+                                  );
                                   return;
                                 }
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => CreateNewChildScreen(
                                       parentId: _parentId!,
+                                      isFromOnboarding: widget.isFromOnboarding,
                                     ),
                                   ),
                                 );
@@ -250,10 +262,7 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
                     Text(
                       "Select this option if your child already has a profile within the app. "
                       "You can easily link their existing information to your account.",
-                      style: TextStyle(
-                        color: c.textSecondary,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: c.textSecondary, fontSize: 13),
                     ),
 
                     const SizedBox(height: 24),
@@ -271,10 +280,7 @@ class _AddChildProfileScreenState extends State<AddChildProfileScreen> {
                     Text(
                       "Choose this option to set up a new profile for your child. "
                       "You'll be asked to enter details such as name, date of birth, and medical history.",
-                      style: TextStyle(
-                        color: c.textSecondary,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: c.textSecondary, fontSize: 13),
                     ),
                   ],
                 ),

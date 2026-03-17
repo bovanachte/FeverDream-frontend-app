@@ -1,4 +1,5 @@
 import "package:feverdream_frontend/api/child_api.dart";
+import "package:feverdream_frontend/home.dart";
 import "package:feverdream_frontend/models/child/child_request.dart";
 import "package:feverdream_frontend/widgets/common/app_scaffold.dart";
 import "package:feverdream_frontend/widgets/fever/condition_chip.dart";
@@ -7,10 +8,14 @@ import "package:feverdream_frontend/theme/app_colors.dart";
 import "package:flutter/material.dart";
 import "package:intl/intl.dart";
 
-
 class CreateNewChildScreen extends StatefulWidget {
   final int parentId;
-  const CreateNewChildScreen({super.key, required this.parentId});
+  final bool isFromOnboarding;
+  const CreateNewChildScreen({
+    super.key,
+    required this.parentId,
+    this.isFromOnboarding = false,
+  });
 
   @override
   State<CreateNewChildScreen> createState() => _CreateNewChildScreenState();
@@ -26,6 +31,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
     _nameController.dispose();
     super.dispose();
   }
+
   // date of birth picker
   Future<void> _pickDob() async {
     final now = DateTime.now();
@@ -53,17 +59,30 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
     }
 
     setState(() => _submitting = true);
-    
+
     try {
-      await ChildApi().createChild(ChildRequest(
-        name: name,
-        dateOfBirth: DateFormat('yyyy-MM-dd').format(_selectedDob!),
-        medicalHistory: _selectedConditions.isEmpty ? null : _selectedConditions.join(", "),
-        parentIds: [widget.parentId],
-      ));
+      await ChildApi().createChild(
+        ChildRequest(
+          name: name,
+          dateOfBirth: DateFormat('yyyy-MM-dd').format(_selectedDob!),
+          medicalHistory: _selectedConditions.isEmpty
+              ? null
+              : _selectedConditions.join(", "),
+          parentIds: [widget.parentId],
+        ),
+      );
 
       if (!mounted) return;
-      openRootHome(context);
+      if (widget.isFromOnboarding) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (_) => HomeScreen(key: HomeScreen.navigatorKey),
+          ),
+          (route) => false,
+        );
+      } else {
+        openRootHome(context);
+      }
     } catch (e) {
       if (mounted) {
         _showError("Could not create child profile: $e");
@@ -74,9 +93,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
   }
 
   void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
   void _toggleCondition(String condition) {
@@ -94,7 +111,18 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
     final c = AppColors.of(context);
     return AppScaffoldWithNav(
       selectedIndex: 0,
-      onDestinationSelected: (i) => openRootHome(context, index: i),
+      onDestinationSelected: (i) {
+        if (widget.isFromOnboarding) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (_) => HomeScreen(key: HomeScreen.navigatorKey),
+            ),
+            (route) => false,
+          );
+        } else {
+          openRootHome(context, index: i);
+        }
+      },
       body: SafeArea(
         child: Column(
           children: [
@@ -152,15 +180,10 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                       TextField(
                         controller: _nameController,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: c.buttonBlue,
-                          fontSize: 16,
-                        ),
+                        style: TextStyle(color: c.buttonBlue, fontSize: 16),
                         decoration: InputDecoration(
                           hintText: "Emma Johnson",
-                          hintStyle: TextStyle(
-                            color: c.textTertiary,
-                          ),
+                          hintStyle: TextStyle(color: c.textTertiary),
                           filled: true,
                           fillColor: c.cardBackground,
                           border: OutlineInputBorder(
@@ -188,7 +211,10 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                       GestureDetector(
                         onTap: _pickDob,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
                           decoration: BoxDecoration(
                             color: c.cardBackground,
                             borderRadius: BorderRadius.circular(12),
@@ -199,14 +225,22 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                                 child: Text(
                                   _selectedDob == null
                                       ? "Select date of birth"
-                                      : DateFormat('d MMM yyyy').format(_selectedDob!),
+                                      : DateFormat(
+                                          'd MMM yyyy',
+                                        ).format(_selectedDob!),
                                   style: TextStyle(
-                                    color: _selectedDob == null ? c.textTertiary : c.textSecondary,
+                                    color: _selectedDob == null
+                                        ? c.textTertiary
+                                        : c.textSecondary,
                                     fontSize: 16,
                                   ),
                                 ),
                               ),
-                              Icon(Icons.calendar_today, size: 18, color: c.textSecondary),
+                              Icon(
+                                Icons.calendar_today,
+                                size: 18,
+                                color: c.textSecondary,
+                              ),
                             ],
                           ),
                         ),
@@ -230,10 +264,30 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
                         runSpacing: 8,
                         alignment: WrapAlignment.center,
                         children: [
-                          ConditionChip(label: "Premature birth", selected: _selectedConditions.contains("Premature birth"), onTap: () => _toggleCondition("Premature birth")),
-                          ConditionChip(label: "Febrile seizures", selected: _selectedConditions.contains("Febrile seizures"), onTap: () => _toggleCondition("Febrile seizures")),
-                          ConditionChip(label: "Diabetes", selected: _selectedConditions.contains("Diabetes"), onTap: () => _toggleCondition("Diabetes")),
-                          ConditionChip(label: "Other", selected: _selectedConditions.contains("Other"), onTap: () => _toggleCondition("Other")),
+                          ConditionChip(
+                            label: "Premature birth",
+                            selected: _selectedConditions.contains(
+                              "Premature birth",
+                            ),
+                            onTap: () => _toggleCondition("Premature birth"),
+                          ),
+                          ConditionChip(
+                            label: "Febrile seizures",
+                            selected: _selectedConditions.contains(
+                              "Febrile seizures",
+                            ),
+                            onTap: () => _toggleCondition("Febrile seizures"),
+                          ),
+                          ConditionChip(
+                            label: "Diabetes",
+                            selected: _selectedConditions.contains("Diabetes"),
+                            onTap: () => _toggleCondition("Diabetes"),
+                          ),
+                          ConditionChip(
+                            label: "Other",
+                            selected: _selectedConditions.contains("Other"),
+                            onTap: () => _toggleCondition("Other"),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 32),
@@ -272,5 +326,4 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
       ),
     );
   }
-
 }
