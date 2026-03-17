@@ -35,12 +35,20 @@ void main() {
     });
 
     test('defaults name to "Sensor" when absent', () {
-      final sensor = Sensor.fromJson({'id': 1, 'hardware_id': 'HW-001', 'is_active': true});
+      final sensor = Sensor.fromJson({
+        'id': 1,
+        'hardware_id': 'HW-001',
+        'is_active': true,
+      });
       expect(sensor.name, 'Sensor');
     });
 
     test('optional fields are null when absent', () {
-      final sensor = Sensor.fromJson({'id': 1, 'hardware_id': 'HW-001', 'is_active': true});
+      final sensor = Sensor.fromJson({
+        'id': 1,
+        'hardware_id': 'HW-001',
+        'is_active': true,
+      });
       expect(sensor.placement, isNull);
       expect(sensor.childId, isNull);
     });
@@ -78,7 +86,16 @@ void main() {
         'value': 37.0,
         'recorded_at': '2026-03-15T14:18:38.682622+00',
       });
-      final expectedLocal = DateTime.utc(2026, 3, 15, 14, 18, 38, 682, 622).toLocal();
+      final expectedLocal = DateTime.utc(
+        2026,
+        3,
+        15,
+        14,
+        18,
+        38,
+        682,
+        622,
+      ).toLocal();
       expect(reading.recordedAt, expectedLocal);
     });
 
@@ -89,7 +106,16 @@ void main() {
         'value': 37.0,
         'recorded_at': '2026-03-15T14:18:38.682622+00:00',
       });
-      final expectedLocal = DateTime.utc(2026, 3, 15, 14, 18, 38, 682, 622).toLocal();
+      final expectedLocal = DateTime.utc(
+        2026,
+        3,
+        15,
+        14,
+        18,
+        38,
+        682,
+        622,
+      ).toLocal();
       expect(reading.recordedAt, expectedLocal);
     });
 
@@ -150,7 +176,7 @@ void main() {
         measurementType: MeasurementType.ear,
         recordedAt: dt,
       ).toJson();
-      expect(json['recorded_at'], dt.toIso8601String());
+      expect(json['recorded_at'], dt.toUtc().toIso8601String());
     });
 
     test('includes null optional fields', () {
