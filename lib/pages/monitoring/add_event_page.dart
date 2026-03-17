@@ -4,7 +4,6 @@ import 'package:feverdream_frontend/models/child/child_event.dart';
 import 'package:feverdream_frontend/models/chat/event_type.dart';
 import 'package:feverdream_frontend/widgets/common/app_scaffold.dart';
 import 'package:feverdream_frontend/widgets/fever/event_type_card.dart';
-import 'package:feverdream_frontend/widgets/fever/medication_bubble.dart';
 import 'package:feverdream_frontend/widgets/common/rounded_field.dart';
 import 'package:feverdream_frontend/widgets/common/time_picker_field.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
@@ -34,6 +33,7 @@ class _AddEventPageState extends State<AddEventPage> {
 
   final TextEditingController _doseController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
+  final TextEditingController _otherMedicationController = TextEditingController();
 
   DateTime? _selectedTime;
 
@@ -43,6 +43,7 @@ class _AddEventPageState extends State<AddEventPage> {
   void dispose() {
     _doseController.dispose();
     _noteController.dispose();
+    _otherMedicationController.dispose();
     super.dispose();
   }
 
@@ -64,7 +65,11 @@ class _AddEventPageState extends State<AddEventPage> {
             type: "medication",
             occurredAt: _selectedTime ?? DateTime.now(),
             description: note,
-            medicationName: _selectedMedication,
+            medicationName: _selectedMedication == "Other"
+                ? (_otherMedicationController.text.trim().isEmpty
+                    ? "Other"
+                    : _otherMedicationController.text.trim())
+                : _selectedMedication,
             medicationDose: _doseController.text.trim().isEmpty
                 ? null
                 : _doseController.text.trim(),
@@ -182,35 +187,48 @@ class _AddEventPageState extends State<AddEventPage> {
     );
   }
 
+  Widget _buildMedicationDropdown(AppColors c) {
+    const options = ["Paracetamol", "Ibuprofen", "Other"];
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: c.cardBackground,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: _selectedMedication,
+          isExpanded: true,
+          dropdownColor: c.cardBackground,
+          style: TextStyle(color: c.textPrimary, fontSize: 14),
+          iconEnabledColor: c.textSecondary,
+          items: options
+              .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+              .toList(),
+          onChanged: (v) {
+            if (v != null) setState(() => _selectedMedication = v);
+          },
+        ),
+      ),
+    );
+  }
+
   Widget _buildMedicationContent() {
     final c = AppColors.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            MedicationBubble(
-              label: "Paracetamol",
-              selected: _selectedMedication == "Paracetamol",
-              onTap: () =>
-                  setState(() => _selectedMedication = "Paracetamol"),
-            ),
-            const SizedBox(width: 8),
-            MedicationBubble(
-              label: "Ibuprofen",
-              selected: _selectedMedication == "Ibuprofen",
-              onTap: () =>
-                  setState(() => _selectedMedication = "Ibuprofen"),
-            ),
-            const SizedBox(width: 8),
-            MedicationBubble(
-              label: "Other",
-              selected: _selectedMedication == "Other",
-              onTap: () => setState(() => _selectedMedication = "Other"),
-            ),
-          ],
-        ),
+        _buildMedicationDropdown(c),
+        if (_selectedMedication == "Other") ...[
+          const SizedBox(height: 12),
+          Text(
+            "Medication name",
+            style: TextStyle(color: c.textSecondary, fontSize: 12),
+          ),
+          const SizedBox(height: 6),
+          RoundedField(controller: _otherMedicationController),
+        ],
         const SizedBox(height: 24),
         Text(
           "Dose (mg)",
