@@ -2,6 +2,7 @@ import "package:feverdream_frontend/api/sensor_api.dart";
 import "package:feverdream_frontend/widgets/common/app_scaffold.dart";
 import "package:feverdream_frontend/utils/navigation_utils.dart";
 import "package:feverdream_frontend/theme/app_colors.dart";
+import "package:feverdream_frontend/theme/theme_notifier.dart";
 import "package:flutter/material.dart";
 
 
@@ -47,6 +48,7 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
+    final isDark = ThemeNotifier.instance.isDark;
     return AppScaffoldWithNav(
       selectedIndex: 1, // "Add" tab
       onDestinationSelected: (i) => openRootHome(context, index: i),
@@ -129,7 +131,9 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
                                   constraints:
                                       const BoxConstraints(maxHeight: 250),
                                   child: Image.asset(
-                                    "assets/images/baby_placement.png",
+                                    isDark
+                                        ? "assets/images/baby_placement.png"
+                                        : "assets/images/babyLightMode.png",
                                     fit: BoxFit.contain,
                                   ),
                                 ),
