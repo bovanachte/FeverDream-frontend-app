@@ -38,14 +38,15 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
   int _selectedRangeHours = 24;
 
   Child? _child;
-  // TODO(performance): _allReadings fetches 1 week of data upfront and filters
-  // client-side. This works for now but is wasteful — the backend should accept
-  // a `range_hours` (or `start`/`end`) parameter and return only the requested
-  // window. Move filtering to the server once the endpoint supports it.
   List<TemperatureReading> _allReadings = [];
   List<ChildEvent> _events = [];
 
-  List<TemperatureReading> get _visibleReadings {
+  double? _currentTemp;
+  double? _avg;
+  double? _min;
+  double? _max;
+
+   List<TemperatureReading> get _visibleReadings {
     if (_allReadings.isEmpty) return [];
     final cutoff = DateTime.now().subtract(Duration(hours: _selectedRangeHours));
     return _allReadings.where((r) => r.recordedAt.isAfter(cutoff)).toList();
@@ -68,10 +69,6 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     }
   }
 
-  double? _currentTemp;
-  double? _avg;
-  double? _min;
-  double? _max;
 
   @override
   void initState() {
@@ -115,7 +112,6 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     }
   }
 
-  /// Pure computation — returns (currentTemp, avg, min, max) without calling setState.
   (double?, double?, double?, double?) _calculateStats(List<TemperatureReading> allReadings) {
     if (allReadings.isEmpty) return (null, null, null, null);
 
@@ -262,6 +258,8 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
     final maxStr = _max != null ? unit.format(_max!) : "--";
     final minStr = _min != null ? unit.format(_min!) : "--";
 
+
+
     return AppScaffoldWithNav(
       selectedIndex: 0,
       onDestinationSelected: onNavTapped,
@@ -402,7 +400,6 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
 
                   const SizedBox(height: 16),
 
-                  // Action buttons
                   Row(
                     children: [
                       Expanded(
@@ -471,10 +468,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
                     )
                   else
                     ..._visibleEvents.map((e) => EventRow(event: e)),
-
                   const SizedBox(height: 80),
-
-
                 ],
               ),
             ),

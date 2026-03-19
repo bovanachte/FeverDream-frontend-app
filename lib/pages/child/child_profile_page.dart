@@ -163,7 +163,6 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-
     if (_loading) {
       return AppScaffoldWithNav(
         selectedIndex: 0,
@@ -198,10 +197,8 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
 
     final child = _child!;
     final ageLabel = calculateAge(child.dateOfBirth);
-
     final hasLinkedSensor = _sensors.isNotEmpty;
     final firstSensor = hasLinkedSensor ? _sensors.first : null;
-
     final historyTags = child.medicalHistory == null
         ? <String>[]
         : child.medicalHistory!
@@ -493,5 +490,4 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
       ),
     );
   }
-
 }

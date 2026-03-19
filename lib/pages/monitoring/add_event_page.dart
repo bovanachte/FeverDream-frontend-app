@@ -9,11 +9,6 @@ import 'package:feverdream_frontend/widgets/common/time_picker_field.dart';
 import 'package:feverdream_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
-/// ----------------------------------------------
-/// ADD EVENT PAGE
-/// ----------------------------------------------
-
-
 class AddEventPage extends StatefulWidget {
   final int childId;
 

@@ -25,6 +25,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
   final TextEditingController _nameController = TextEditingController();
   DateTime? _selectedDob;
   final Set<String> _selectedConditions = {};
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -44,7 +45,7 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
     if (picked != null) setState(() => _selectedDob = picked);
   }
 
-  bool _submitting = false;
+  
 
   Future<void> _createChildProfile() async {
     final name = _nameController.text.trim();
@@ -126,7 +127,6 @@ class _CreateNewChildScreenState extends State<CreateNewChildScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header with back button
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               color: c.headerBackground,
