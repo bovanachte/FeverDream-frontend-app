@@ -32,4 +32,17 @@ extension MeasurementTypeExt on MeasurementType {
       case MeasurementType.ear:      return Icons.hearing_outlined;
     }
   }
+
+  /// Offset in °C added to convert this measurement to a rectal-equivalent
+  /// (core body) temperature before storing to the backend.
+  /// Values are clinical midpoint estimates; rectal is the reference standard.
+  double get coreOffsetCelsius {
+    switch (this) {
+      case MeasurementType.rectal:   return 0.0;
+      case MeasurementType.ear:      return 0.4;
+      case MeasurementType.oral:     return 0.4;
+      case MeasurementType.forehead: return 0.5;
+      case MeasurementType.armpit:   return 0.7;
+    }
+  }
 }

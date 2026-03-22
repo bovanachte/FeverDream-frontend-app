@@ -71,8 +71,10 @@ class _AddManualTemperaturePageState extends State<AddManualTemperaturePage> {
       return;
     }
 
-    // Backend always stores in °C
-    final celsiusValue = unit.isFahrenheit ? (value - 32) * 5 / 9 : value;
+    // Convert to °C, then apply measurement-site offset to get
+    // rectal-equivalent core temperature before sending to the backend.
+    final celsiusValue = (unit.isFahrenheit ? (value - 32) * 5 / 9 : value)
+        + _selectedType.coreOffsetCelsius;
 
     if (_saving) return;
     setState(() => _saving = true);
