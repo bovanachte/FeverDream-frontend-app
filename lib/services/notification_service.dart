@@ -75,6 +75,12 @@ class NotificationService {
       onDidReceiveNotificationResponse: _onNotificationTap,
     );
 
+    // Log permission outcome clearly
+    debugPrint('FCM permission status: ${settings.authorizationStatus}');
+    if (settings.authorizationStatus == AuthorizationStatus.denied) {
+      debugPrint('FCM: notifications denied by user — go to iOS Settings to re-enable');
+    }
+
     // Get and store FCM token, then register it with the backend
     await _saveToken();
 
@@ -124,20 +130,24 @@ class NotificationService {
     if (Platform.isIOS) {
       String? apnsToken = await FirebaseMessaging.instance.getAPNSToken();
 
-      // If the token is null, wait a moment and try again
       if (apnsToken == null) {
-        debugPrint('APNS token is null. Waiting for APNS token...');
-        await Future.delayed(const Duration(seconds: 3));
+        debugPrint('FCM [iOS]: APNS token null on first attempt, waiting 5s...');
+        await Future.delayed(const Duration(seconds: 5));
         apnsToken = await FirebaseMessaging.instance.getAPNSToken();
       }
 
       if (apnsToken == null) {
-        debugPrint('APNS token is still null. Push notifications may not work on this device.');
+        debugPrint('FCM [iOS]: APNS token still null — device may not support push, or entitlement/provisioning is wrong.');
         return;
       }
+      debugPrint('FCM [iOS]: APNS token acquired: $apnsToken');
     }
     final token = await FirebaseMessaging.instance.getToken();
-    if (token == null) return;
+    debugPrint('FCM token: $token');
+    if (token == null) {
+      debugPrint('FCM: getToken() returned null — check Firebase project setup');
+      return;
+    }
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('fcm_token', token);
