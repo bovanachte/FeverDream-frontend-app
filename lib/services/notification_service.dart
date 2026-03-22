@@ -26,6 +26,9 @@ class NotificationService {
 
   static StreamSubscription<String>? _tokenRefreshSub;
 
+  /// Guards against initialize() being called more than once per app lifecycle.
+  static bool _initialized = false;
+
   static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
     'fever_dream_default',
     'Fever Dream Notifications',
@@ -35,6 +38,9 @@ class NotificationService {
 
   /// Call once from main.dart after Firebase.initializeApp().
   static Future<void> initialize() async {
+    if (_initialized) return;
+    _initialized = true;
+
     // Register background handler
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
@@ -221,6 +227,9 @@ class NotificationService {
   }
 
   static void _navigateToChild(int childId) {
+    // Don't navigate if no user is signed in — prevents stale notification
+    // routes from bleeding into a new user's session after sign-out.
+    if (FirebaseAuth.instance.currentUser == null) return;
     navigatorKey.currentState?.push(
       MaterialPageRoute(
         builder: (_) => ChildSensorDetailPage(childId: childId, sensorId: 0),
