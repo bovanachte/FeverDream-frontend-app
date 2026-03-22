@@ -35,6 +35,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
   bool emailNotif = true;
   String quietHours = "22:00 - 07:00";
 
+  int? _parentId;
   String? _name;
   String? _email;
   String? _phone;
@@ -69,6 +70,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
       final settings = results[1] as dynamic;
       if (mounted) {
         setState(() {
+          _parentId = profile.id;
           _name = profile.name.isEmpty ? null : profile.name;
           _email = profile.userEmail.isEmpty ? null : profile.userEmail;
           _phone = profile.phone;
@@ -116,6 +118,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
       }
 
       setState(() {
+        _parentId = profile.id;
         _name = profile.name.isEmpty ? null : profile.name;
         _email = profile.userEmail.isEmpty ? null : profile.userEmail;
         _phone = profile.phone;
@@ -162,9 +165,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
 
   Future<void> _updatePreference(String key, dynamic value) async {
     try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) return;
-      await ParentApi().updateProfile(user.uid, {key: value});
+      if (_parentId == null) return;
+      await ParentApi().updateProfileById(_parentId!, {key: value});
       if (mounted) {
         final c = AppColors.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -289,6 +291,50 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('quiet_hours', newQuietHours);
       await _updateSetting("quiet_hours", newQuietHours);
+    }
+  }
+
+  Future<void> _showPhoneDialog() async {
+    final c = AppColors.of(context);
+    final controller = TextEditingController(text: _phone ?? "");
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: c.dialogBackground,
+        title: Text("Phone Number", style: TextStyle(color: c.textPrimary)),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.phone,
+          style: TextStyle(color: c.textPrimary),
+          decoration: InputDecoration(
+            hintText: "+1 234 567 8900",
+            hintStyle: TextStyle(color: c.textTertiary),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: c.textTertiary),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: c.buttonBlue),
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text("Cancel", style: TextStyle(color: c.textSecondary)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+            child: Text("Save", style: TextStyle(color: c.buttonBlue)),
+          ),
+        ],
+      ),
+    );
+
+    if (result != null && result != _phone) {
+      setState(() => _phone = result.isEmpty ? null : result);
+      await _updatePreference("phone", result.isEmpty ? null : result);
     }
   }
 
@@ -620,12 +666,25 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            Text(
-                              "Phone: ${_phone ?? 'Not set'}",
-                              style: TextStyle(
-                                color: c.accentPink,
-                                fontSize: 12,
-                              ),
+                            Row(
+                              children: [
+                                Text(
+                                  "Phone: ${_phone ?? 'Not set'}",
+                                  style: TextStyle(
+                                    color: c.accentPink,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                GestureDetector(
+                                  onTap: _showPhoneDialog,
+                                  child: Icon(
+                                    Icons.edit,
+                                    size: 12,
+                                    color: c.accentPink,
+                                  ),
+                                ),
+                              ],
                             ),
                             const SizedBox(height: 2),
                             Text(

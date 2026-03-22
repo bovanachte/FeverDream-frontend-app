@@ -51,6 +51,19 @@ class ParentApi {
     }
   }
 
+  Future<void> updateProfileById(
+      int parentId, Map<String, dynamic> patch) async {
+    final uri = Uri.parse('$kBackendBaseUrl/parents/$parentId');
+    final resp = await _client.patch(
+      uri,
+      headers: await authHeaders(json: true),
+      body: jsonEncode(patch),
+    ).timeout(kApiTimeout);
+    if (resp.statusCode != 200) {
+      throw Exception('Failed to update parent profile (${resp.statusCode})');
+    }
+  }
+
   Future<List<Child>> getChildren(int parentId) async {
     final uri =
         Uri.parse('$kBackendBaseUrl/children/parents/$parentId/children');
