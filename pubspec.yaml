@@ -73,10 +73,9 @@ flutter_launcher_icons:
 
 flutter_native_splash:
   color: "#121212"
-  image: "assets/splash/splash_logo.png"
-  android: true
-  ios: true
   color_dark: "#121212"
-  color_android: "#121212"
-  color_ios: "#121212"
-  fullscreen: true
+  image: "assets/icon/app_icon_foreground.png"
+  image_dark: "assets/icon/app_icon_foreground.png"
+  android: false
+  ios: true
+  fullscreen: false
