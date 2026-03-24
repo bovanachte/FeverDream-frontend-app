@@ -103,8 +103,7 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
         _max = stats.$4;
         _loading = false;
       });
-    } catch (e, st) {
-      debugPrint("ChildSensorDetailPage: exception $e\n$st");
+    } catch (e) {
       setState(() {
         _error = "Failed to load data: $e";
         _loading = false;
@@ -169,7 +168,6 @@ class _ChildSensorDetailPageState extends State<ChildSensorDetailPage> {
         _max = stats.$4;
       });
     } catch (e) {
-      debugPrint("ChildSensorDetailPage: refresh error $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

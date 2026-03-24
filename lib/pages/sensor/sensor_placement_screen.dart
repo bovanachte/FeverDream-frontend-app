@@ -33,7 +33,6 @@ class _SensorPlacementScreenState extends State<SensorPlacementScreen> {
       if (!mounted) return;
       openRootHome(context);
     } catch (e) {
-      debugPrint("Failed to save sensor placement: $e");
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(

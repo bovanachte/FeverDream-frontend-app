@@ -71,8 +71,7 @@ class _ChildProfilePageState extends State<ChildProfilePage> {
         _lastWeekFever = results[4] as LastWeekFever?;
         _loading = false;
       });
-    } catch (e, st) {
-      debugPrint("ChildProfilePage: exception $e\n$st");
+    } catch (e) {
       setState(() {
         _error = "Failed to load child profile: $e";
         _loading = false;

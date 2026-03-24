@@ -13,9 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Top-level handler — required by FCM for background messages.
 /// Must be outside any class.
 @pragma('vm:entry-point')
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  debugPrint('FCM background message: ${message.messageId}');
-}
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {}
 
 class NotificationService {
   static final GlobalKey<NavigatorState> navigatorKey =
@@ -45,12 +43,11 @@ class NotificationService {
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
     // Request permission (Android 13+ needs runtime permission)
-    final settings = await FirebaseMessaging.instance.requestPermission(
+    await FirebaseMessaging.instance.requestPermission(
       alert: true,
       badge: true,
       sound: true,
     );
-    debugPrint('FCM permission: ${settings.authorizationStatus}');
 
     // Create Android notification channel
     await _localNotifications
@@ -75,12 +72,6 @@ class NotificationService {
       onDidReceiveNotificationResponse: _onNotificationTap,
     );
 
-    // Log permission outcome clearly
-    debugPrint('FCM permission status: ${settings.authorizationStatus}');
-    if (settings.authorizationStatus == AuthorizationStatus.denied) {
-      debugPrint('FCM: notifications denied by user — go to iOS Settings to re-enable');
-    }
-
     // Get and store FCM token, then register it with the backend
     await _saveToken();
 
@@ -88,15 +79,12 @@ class NotificationService {
     _tokenRefreshSub = FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('fcm_token', newToken);
-      debugPrint('FCM token refreshed: $newToken');
 
       final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
       try {
         await ParentApi().updateFcmToken(uid, newToken);
-      } catch (e) {
-        debugPrint('Failed to update FCM token with backend: $e');
-      }
+      } catch (_) {}
     });
 
     // Foreground messages
@@ -131,27 +119,17 @@ class NotificationService {
       String? apnsToken = await FirebaseMessaging.instance.getAPNSToken();
 
       if (apnsToken == null) {
-        debugPrint('FCM [iOS]: APNS token null on first attempt, waiting 5s...');
         await Future.delayed(const Duration(seconds: 5));
         apnsToken = await FirebaseMessaging.instance.getAPNSToken();
       }
 
-      if (apnsToken == null) {
-        debugPrint('FCM [iOS]: APNS token still null — device may not support push, or entitlement/provisioning is wrong.');
-        return;
-      }
-      debugPrint('FCM [iOS]: APNS token acquired: $apnsToken');
+      if (apnsToken == null) return;
     }
     final token = await FirebaseMessaging.instance.getToken();
-    debugPrint('FCM token: $token');
-    if (token == null) {
-      debugPrint('FCM: getToken() returned null — check Firebase project setup');
-      return;
-    }
+    if (token == null) return;
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('fcm_token', token);
-    debugPrint('FCM token stored: $token');
 
     // Register token with backend so the server can send alerts to this device
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -159,10 +137,7 @@ class NotificationService {
 
     try {
       await ParentApi().updateFcmToken(uid, token);
-      debugPrint('FCM token registered with backend');
-    } catch (e) {
-      debugPrint('Failed to register FCM token with backend: $e');
-    }
+    } catch (_) {}
   }
 
   /// Returns true if the current time falls within quiet hours.
@@ -200,15 +175,8 @@ class NotificationService {
     final prefs = await SharedPreferences.getInstance();
     final pushEnabled = prefs.getBool('push_notifications') ?? true;
 
-    if (!pushEnabled) {
-      debugPrint('Push disabled — suppressing foreground notification');
-      return;
-    }
-
-    if (_isQuietHours(prefs)) {
-      debugPrint('Quiet hours active — suppressing foreground notification');
-      return;
-    }
+    if (!pushEnabled) return;
+    if (_isQuietHours(prefs)) return;
 
     final notification = message.notification;
     if (notification == null) return;
@@ -248,20 +216,16 @@ class NotificationService {
   }
 
   static void _handleNotificationOpen(RemoteMessage message) {
-    debugPrint('Notification opened: ${message.data}');
     final childId = int.tryParse(message.data['child_id'] ?? '');
     if (childId != null) _navigateToChild(childId);
   }
 
   static void _onNotificationTap(NotificationResponse response) {
-    debugPrint('Local notification tapped, payload: ${response.payload}');
     if (response.payload == null) return;
     try {
       final data = jsonDecode(response.payload!) as Map<String, dynamic>;
       final childId = int.tryParse(data['child_id'] ?? '');
       if (childId != null) _navigateToChild(childId);
-    } catch (e) {
-      debugPrint('Failed to parse notification payload: $e');
-    }
+    } catch (_) {}
   }
 }

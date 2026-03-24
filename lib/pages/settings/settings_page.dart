@@ -63,8 +63,7 @@ class _SettingsPageState extends State<SettingsPage> {
         _settings = settings;
         _loading = false;
       });
-    } catch (e, st) {
-      debugPrint("SettingsPage: load error $e\n$st");
+    } catch (e) {
       setState(() {
         _error = "Could not load settings: $e";
         _loading = false;

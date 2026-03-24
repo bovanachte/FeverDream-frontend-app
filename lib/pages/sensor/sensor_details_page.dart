@@ -60,14 +60,13 @@ class _SensorDetailsPageState extends State<SensorDetailsPage> {
         final readings = await TemperatureApi().getReadings(widget.childId);
         if (!mounted) return;
         setState(() => _readings = readings);
-      } catch (e) {
-        debugPrint("SensorDetailsPage: readings load failed: $e");
+      } catch (_) {
+        // readings are optional — sensor details still shown without them
       }
 
       _computeStats();
       if (mounted) setState(() => _loading = false);
-    } catch (e, st) {
-      debugPrint("SensorDetailsPage: exception $e\n$st");
+    } catch (e) {
       if (mounted) {
         setState(() {
           _error = "Failed to load sensor details: $e";

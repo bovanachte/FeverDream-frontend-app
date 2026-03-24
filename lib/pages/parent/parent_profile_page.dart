@@ -82,8 +82,8 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
       }
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('quiet_hours', quietHours);
-    } catch (e) {
-      debugPrint("ParentProfilePage: refresh error $e");
+    } catch (_) {
+      // silently ignore — UI retains last loaded state
     } finally {
       if (mounted) setState(() => _refreshing = false);
     }
@@ -139,8 +139,7 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
       await prefs.setBool('push_notifications', pushNotif);
       await prefs.setString('quiet_hours', quietHours);
 
-    } catch (e, st) {
-      debugPrint("ParentProfilePage: _loadAll exception: $e\n$st");
+    } catch (e) {
       if (mounted) setState(() => _error = "Could not load profile: $e");
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -153,7 +152,6 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
       if (user == null) return;
       await SettingsApi().updateSettings(user.uid, {key: value});
     } catch (e) {
-      debugPrint("ParentProfilePage: _updateSetting exception: $e");
       if (mounted) {
         final c = AppColors.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -178,7 +176,6 @@ class _ParentProfilePageState extends State<ParentProfilePage> {
         );
       }
     } catch (e) {
-      debugPrint("ParentProfilePage: update exception: $e");
       if (mounted) {
         final c = AppColors.of(context);
         ScaffoldMessenger.of(context).showSnackBar(

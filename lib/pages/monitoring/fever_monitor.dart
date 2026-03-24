@@ -106,7 +106,6 @@ class _FeverMonitorPageState extends State<FeverMonitorPage>
     try {
       await _fetchAllChildren(quiet: true);
     } catch (e) {
-      debugPrint("FeverMonitorPage: refresh error $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
